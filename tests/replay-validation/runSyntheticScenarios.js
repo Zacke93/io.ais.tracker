@@ -614,6 +614,14 @@ const U70_SCENARIOS = [
  *  - noticeForms: {bro: [form, …]} — notisernas form för bron i tidsordning:
  *    'närmar', 'precis' ("har precis passerat"), 'tyst' ("passerade … under
  *    AIS-tystnad") eller 'annan' (U37 del 2, formregeln)
+ *  - noticeEtas: {bro: [eta, …]} — notisernas eta-token för bron i tidsordning
+ *    (−1 = okänd, 0 = "strax"); U98
+ *  - noticeAfterCrossingS: {bro: [minS, maxS]} — båtens första notis för bron
+ *    kommer mellan minS och maxS s EFTER den första sanna korsningen (U98:
+ *    låser den kända gränsen att notisen kommer efter korsningen när zonen
+ *    hoppas över)
+ *  - textSequence: [RegExp, …] — brotextens övergångar innehåller texter som
+ *    matchar mönstren i den ordningen (andra texter får ligga emellan); U98
  *  - toleratedInvariants: [RegExp] — fatala invariantrader som scenariot
  *    medvetet tål. Bara för KÄNDA fel utanför scenariots fråga, med motivering
  *    vid scenariot (U14-vakterna: passagelogikens falska bokföring vid linjen)
@@ -892,6 +900,52 @@ function u93Glapp(seed, mmsi, name, dir, landning, expect, { sog = 5.8, vanta = 
         });
       }
     },
+    expect,
+  };
+}
+
+/**
+ * U98 (dirigentens beslut 2026-12-01, omgång 12, spår S): KÄND GRÄNS, notisen
+ * efter korsningen när 300 m-zonen hoppas över. Ett fartyg går söderut i
+ * `sog` kn med täta positioner (var 30:e s), sedan en AISHub-position
+ * `foreM` m före bron (levererad `fixLagS` s efter sin fixtid) och nästa
+ * position `efterM` m efter bron, lika långt i tid som sträckan tar i farten.
+ * Med `efterAishub` är också positionen efter linjen en AISHub-position (en
+ * till i samma takt), annars en aisstream-position; därefter täta positioner
+ * genom kanalen. Positionerna ligger på farledens mittlinje utan brus;
+ * förloppet är fältets (fältprov 4), namnen och MMSI är påhittade.
+ */
+function u98Zonhopp(seed, mmsi, name, shipName, bridgeS, {
+  foreM, efterM, fixLagS, efterAishub = false, sog = 9.5,
+}, expect) {
+  const v = sog * 0.5144;
+  const tatt = v * 30;
+  const glappS = (foreM + efterM) / v;
+  const A = bridgeS + foreM;
+  const B = bridgeS - efterM;
+  // Starten ligger ett helt antal täta steg norr om A och minst 600 m norr
+  // om Stallbackabron, så att det täta benet slutar exakt på A.
+  const startS = A + Math.ceil((S_STALLBACKA + 600 - A) / tatt) * tatt;
+  const legs = [
+    { toS: A + 0.5, speedKn: sog, intervalS: 30 },
+    {
+      toS: B + 0.5, speedKn: sog, intervalS: glappS, fixLagS,
+    },
+  ];
+  let C = B;
+  if (efterAishub) {
+    C = B - (foreM + efterM);
+    legs.push({
+      toS: C + 0.5, speedKn: sog, intervalS: glappS, fixLagS,
+    });
+  }
+  legs.push({ toS: 100, speedKn: sog, intervalS: 30 });
+  return {
+    name,
+    seed,
+    vessels: [{
+      mmsi, name: shipName, startS, jitterM: 0, legs,
+    }],
     expect,
   };
 }
@@ -6944,6 +6998,61 @@ const SCENARIOS = [
       openingBeforeEachPassage: ['Stridsbergsbron'],
     },
   },
+  // KÄND GRÄNS, U98 (omgång 12, spår S): zonen hoppas över vid en målbro.
+  // Fältfallet (fältprov 4, 2026-12-01): söderut i 9,5 kn, en AISHub-position
+  // 352 m före Stridsbergsbron (levererad 26 s efter sin fixtid) och nästa 90 s
+  // senare 88 m efter bron. Ingen position i 300 m-zonen, så notisen kommer på
+  // positionen efter linjen, efter korsningen, i passerad form ("har precis
+  // passerat", eta −1). Öppningsvarningen har gått före korsningen. I allt
+  // inspelat underlag 27 av 1 049 broöverfarter med notis, i median 8 s efter
+  // korsningen. Prövat och avstått: notis på framräknad tid, zon som följer
+  // farten och framräkning av AISHub-positionens ålder (docs/ARCHITECTURE.md,
+  // "Känd gräns: notisen efter korsningen"). Scenariot låser dagens utfall och
+  // ska ändras den dag gränsen rättas (U13).
+  u98Zonhopp(9401, '940100001', 'zonhopp-söderut-9,5kn-352m-före-88m-efter-Stridsbergsbron (känd gräns, U98)',
+    'SYNT-ZONHOPP-S', S_STRIDSBERG, {
+      foreM: 352, efterM: 88, fixLagS: 26, efterAishub: true,
+    }, {
+      noticeForms: { Stridsbergsbron: ['precis'], Järnvägsbron: ['närmar'] },
+      noticeEtas: { Stridsbergsbron: [-1] },
+      noticeAfterCrossingS: { Stridsbergsbron: [5, 40] },
+      maxNotifiedPerBridge: { Stridsbergsbron: 1 },
+      expectedOpenings: ['Stridsbergsbron', 'Klaffbron'],
+      deadlineFiredOpenings: ['Stridsbergsbron'],
+      openingLeadS: { Stridsbergsbron: 120 },
+      textSequence: [/mot Stridsbergsbron, beräknad broöppning strax/, /^En båt på väg mot Klaffbron/],
+    }),
+  // KÄND GRÄNS, U98, och den öppna frågan "passerad form redan på
+  // passagefixen" (ägarfråga 4, docs/ARCHITECTURE.md vid FIX U). Fältfallet
+  // (fältprov 4, 2026-11-27): söderut i ca 10 kn, en AISHub-position 331 m före
+  // Stallbackabron och nästa (aisstream) 77 s senare strax bortom bron. Notisen
+  // kommer på den positionen, några sekunder efter korsningen, men i formen
+  // "närmar sig …, beräknad ankomst strax" (eta 0), fast positionen ligger
+  // bortom linjen. 4 gånger i allt inspelat underlag, alla vid Stallbackabron,
+  // 3–8 s efter korsningen. Scenariot låser dagens form och ska ändras den dag
+  // ägarfrågan besvaras eller gränsen rättas (U13).
+  u98Zonhopp(9402, '940200002', 'zonhopp-söderut-9,5kn-331m-före-35m-efter-Stallbackabron (känd gräns, U98)',
+    'SYNT-ZONHOPP-B', S_STALLBACKA, { foreM: 331, efterM: 35, fixLagS: 27 }, {
+      noticeForms: { Stallbackabron: ['närmar'] },
+      noticeEtas: { Stallbackabron: [0] },
+      noticeAfterCrossingS: { Stallbackabron: [1, 20] },
+      maxNotifiedPerBridge: { Stallbackabron: 1 },
+      expectedOpenings: ['Stridsbergsbron', 'Klaffbron'],
+      openingLeadS: { Stridsbergsbron: 120 },
+    }),
+  // U98, motfall: samma båt och samma glesa takt, men AISHub-positionen ligger
+  // 250 m före Stridsbergsbron, inne i zonen. Notisen kommer på den, före
+  // korsningen, i vanlig form.
+  u98Zonhopp(9403, '940300003', 'zonhopp-motfall-position-250m-före-Stridsbergsbron-i-zonen (U98, motfall)',
+    'SYNT-ZON-MOTFALL', S_STRIDSBERG, {
+      foreM: 250, efterM: 190, fixLagS: 26, efterAishub: true,
+    }, {
+      noticeForms: { Stridsbergsbron: ['närmar'] },
+      approachNoticeLeadS: { Stridsbergsbron: 30 },
+      maxNotifiedPerBridge: { Stridsbergsbron: 1 },
+      expectedOpenings: ['Stridsbergsbron', 'Klaffbron'],
+      openingLeadS: { Stridsbergsbron: 120 },
+    }),
 ];
 
 function runScenario(scenario) {
@@ -7326,6 +7435,50 @@ function checkExpectations(scenario, result, truthPaths = {}, samples = []) {
         const texts = notifications.filter((n) => n.bridge === bridge).map((n) => `"${n.message}"`).join(', ');
         problems.push(`NOTISFORM vid ${bridge}: [${got.join(', ')}] ≠ [${forms.join(', ')}] (${texts})`);
       }
+    }
+  }
+  // U98 (omgång 12): notisernas eta-token per bro, i tidsordning.
+  if (e.noticeEtas) {
+    for (const [bridge, etas] of Object.entries(e.noticeEtas)) {
+      const got = notifications.filter((n) => n.bridge === bridge).sort((x, y) => x.t - y.t).map((n) => n.eta);
+      if (JSON.stringify(got) !== JSON.stringify(etas)) {
+        problems.push(`NOTISENS ETA vid ${bridge}: [${got.join(', ')}] ≠ [${etas.join(', ')}]`);
+      }
+    }
+  }
+  // U98 (omgång 12): båtens första notis för bron kommer [minS, maxS] s efter
+  // hennes första sanna korsning (generatorns bana). Låser den kända gränsen.
+  if (e.noticeAfterCrossingS) {
+    for (const [bridge, [minS, maxS]] of Object.entries(e.noticeAfterCrossingS)) {
+      const sBridge = METRICS.cum[PATH_INDEX[bridge]];
+      let provade = 0;
+      for (const [mmsi, truthPath] of Object.entries(truthPaths || {})) {
+        const [first] = truthCrossings(truthPath, sBridge);
+        if (!first) continue;
+        provade++;
+        const crossingMs = BASE_TIME_MS + first.tS * 1000;
+        const n = notifications.filter((x) => x.bridge === bridge && String(x.mmsi) === mmsi)
+          .sort((x, y) => x.t - y.t)[0];
+        const efterS = n ? (n.t - crossingMs) / 1000 : null;
+        if (efterS === null || efterS < minS || efterS > maxS) {
+          problems.push(`NOTISEN MOT KORSNINGEN vid ${bridge} (${mmsi}): `
+            + `${efterS === null ? 'ingen notis' : `${Math.round(efterS)} s efter`} den sanna korsningen, förväntat ${minS}–${maxS} s efter`);
+        }
+      }
+      if (provade === 0) problems.push(`NOTISEN MOT KORSNINGEN vid ${bridge}: ingen sann korsning att pröva`);
+    }
+  }
+  // U98 (omgång 12): brotextens följd. Mönstren ska matcha övergångar i ordning.
+  if (e.textSequence) {
+    const texts = (result.bridgeTextTransitions || []).map((x) => x.text || '');
+    let i = 0;
+    for (const re of e.textSequence) {
+      while (i < texts.length && !re.test(texts[i])) i++;
+      if (i >= texts.length) {
+        problems.push(`BROTEXTENS FÖLJD: ingen text som matchar ${re} (i ordning)`);
+        break;
+      }
+      i++;
     }
   }
   // U44 punkt 3 (omgång 4): notisernas riktningsfält per bro, i tidsordning
