@@ -3267,9 +3267,9 @@ module.exports = [
       + '(4) KÄND GRÄNS, U62: SKAGERN 210548000 1/12, "Inga båtar" 14:45:18–14:50:56 under väntan norr om '
       + 'Klaffbron, mellan "på väg mot Stridsbergsbron" och "väntar vid Järnvägsbron på väg mot '
       + 'Stridsbergsbron" (INV-14W WARN); första inspelade fallet där båten sedan gick vidare (Stridsbergsbron '
-      + 'korsad 23 min senare). Frågan prövas på nytt i omgång 12, se docs/faltgranskning-2026-11-14.md avsnitt 21. '
+      + 'korsad 23 min senare). Frågan prövades på nytt i omgång 12 (U101), se docs/faltgranskning-2026-11-14.md avsnitt 21.5. '
       + '(5) KÄND GRÄNS, U60 och U97: minutsiffran efter väntan och kryp, SKAGERN "om 23" 15:03:26 med 5,0 min '
-      + 'kvar till korsningen; FROG CYGNUS, MERIT och ORANESS i mindre skala. Se avsnitt 21. '
+      + 'kvar till korsningen; FROG CYGNUS, MERIT och ORANESS i mindre skala. Se avsnitt 21.6 (U100). '
       + '(6) RÄTT I STUNDEN, ingen åtgärd: PILOT 761 265606970 gjorde två utflykter 1/12 12:30–13:17. Notis vid '
       + 'Kanalinfarten 12:33:02 vid avgång från kajen (U51) och vid Olidebron 13:10:29 på 223 m (hon vände '
       + 'söder om bron utan att korsa linjen), inga varningar, och texten "En båt på väg mot Klaffbron, '
@@ -3280,7 +3280,7 @@ module.exports = [
       + 'without canal history (quay start in zone, leaving canal) - no candidate, alltså FP8-gaten som läser '
       + 'episodankaret (ARCHITECTURE, kajstartare i zonen). Hon lade ut från kajen inne i zonen, korsade ingen '
       + 'bro och lämnade inte kanalen. Buggjägarens T1-utslag för besöket är registrerat som '
-      + 'KANALINFARTEN-KAJSTART-ATERKOMST. '
+      + 'KANALINFARTEN-KAJSTART-ÅTERKOMST. '
       + 'När en rättning gör utfallen rättare låses de om enligt U13.',
   },
 ];

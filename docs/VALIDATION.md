@@ -76,7 +76,7 @@ Eller stegen var för sig:
 |---|---|---|
 | Enhetstester | `npm test > /tmp/ais-jest.log 2>&1` (läs sedan slutraderna) | Alla tester passerar, exitkod 0 och inga öppna handtag. Aktuellt antal står i körningens sammanfattning. Omdirigeringen bevarar Jest:s exitkod; en pipe till `tail` gör inte det. |
 | Korpusarna | `npm run replay:all` | Samtliga korpusar (aktuellt antal och timmar står i skriptets utskrift) ger EXAKT facit-antal notiser + exakt (mmsi,bro)-fördelning + exakt (mmsi,bro,riktning)-fördelning + EXAKT bridge_text-transitionsström (golden-text/) + alla invarianter. Ofullständig fångst redovisas separat och får bara utgöra regression för bevarade sampel. |
-| Syntetiska | `npm run replay:synthetic` | 256 scenarier (gap, U-svängar även med gles AIS, GPS-hopp, kajliggare, köer i Kajens kapsel (U23), köer vid målbron (U65), sog=null, omstart, 2h-prune-stillaliggare, krypfart förbi passerad bro, återfödelse med kurs i dödbandet, köer i Kajens kapsel (U23) …) håller sina kontrakt. OBS: "rena" = inga FATALA utslag; WARN-invarianter (t.ex. INV-18) är informativa och fäller inte. Se §Syntetiska scenarier nedan för omstartsscenariots särskilda placeringskrav. |
+| Syntetiska | `npm run replay:synthetic` | 265 scenarier (gap, U-svängar även med gles AIS, GPS-hopp, kajliggare, köer i Kajens kapsel (U23), köer vid målbron (U65), sog=null, omstart, 2h-prune-stillaliggare, krypfart förbi passerad bro, återfödelse med kurs i dödbandet, köer i Kajens kapsel (U23) …) håller sina kontrakt. OBS: "rena" = inga FATALA utslag; WARN-invarianter (t.ex. INV-18) är informativa och fäller inte. Se §Syntetiska scenarier nedan för omstartsscenariots särskilda placeringskrav. |
 | Öppningsgrindarna | `npm run replay:openings` | ETAPP 6: det proaktiva lagret (`bridge_opening_soon`). **O1** varje målbropassage i SAMTLIGA korpusar (låsta som olåsta — antalet står i skriptets utskrift, inte här) har en öppningsvarning FÖRE passagen — varje miss klassad mot rådata (oklassad = rött); en KONVOJTÄCKNING underkänns om bron bevisligen öppnat och stängt för någon annan emellan. **O2** varje varning utan passage inom 20 min klassas mot rådata (KAJVOBBEL och UTANFÖR_HORISONTEN = rött; avbruten approach, gles anflygning och garantipris = accepterade) — även SEN_PASSAGE-hinken klassas. **O2b** (S14, 2026-08-23) SAMMA fantommätning mot RÅDATAFACIT (A2, `gt-passages`) i stället för appens egna passager — O1b:s mönster: appens passageregistreringar delar grindarnas blindfläck, så en varning kan kallas BEKRÄFTAD av appens egen bokföring medan rådatan inte känner korsningen. Serierna redovisas BREDVID varandra (annars går körningsloggar inte att jämföra bakåt). `inferred`-poster (korsning bevisad, tidpunkt = fönster) bär ALDRIG hinkindelningen utan hamnar i egen hink INFERRERAD_TID — hinkarna ÄR en tidsfönstermätning. **O2b är INFORMATIV: den ändrar inte exitkoden** (grinden ligger kvar på appserien precis som O1:s täckning i fas A); `OPENING_GT_STRICT` flyttar den hit när fas C är klar. Vid införandet: 0 röda i BÅDA serierna, 118 av 360 varningar byter hink (98 blir omätbara `inferred`) och EN varning byter åt det farliga hållet (JAATTEN II @ Stridsbergsbron i 20260708-21h — samma fall INV-21 redan fäller). **O3** A/B-nattens båda armar: 6/6 öppningar varnade före, konvojen som EN varning, boat_near byte-identisk med nattens facit. Dessutom **avfyrningsfönstret** (`t − dueMs` inom två tick — kontraktet "avfyra så sent som garantin tillåter") och **ledtidsgolvet** (hårt golv 60 s; tunnare än utlovade 150 s rapporteras). **Varningens ålder** (V1, 2026-11-13) rapporteras som WARN och fäller inte, se stycket under tabellen. |
 | Soaken | `node tests/replay-validation/runSoak.js` | 72 h blandtrafik: 0 processfel, inga läckor, fatala invarianter rena |
 | Driftens minutloop | `npm run replay:monitoring` | Samma 72 h med riktig monitoring/stale-städning även efter omstarter; samtliga timers avvecklade efter shutdown |
@@ -2412,7 +2412,8 @@ egen logg är facit, och replayn återger dess notiser, varningar och texter uta
 innehållsskillnad. Utfallen är klassade i noten (kända gränser U98, U79/U56, U62,
 U60/U97; PILOT 761:s återkomst utan notis rätt enligt U99), och ledtiderna där
 mäts mot rådatans korsning i positionernas egen tid (`gt.tFix`). Regressionstestet
-är `tests/november27-field-corpus.test.js`; det mäter i samma tid. De delade
+är `tests/november27-field-corpus.test.js`; det mäter i samma tid. Genomgången och
+granskningen står i `docs/faltgranskning-2026-11-14.md` §21 (21.1 och 21.8). De delade
 filerna fick bara den nya id-posten, och alla äldre
 golden-, GT- och korpusfiler har samma SHA-256 som före. **Banken har därmed 26
 låsta korpusar, 623,5 h**, alla med låsta öppningar, 13 med fullt händelsefacit
@@ -2589,6 +2590,15 @@ adversariella granskningen 2026-08-10: selektiva noter på 7 korpusar).
   24 scenarier**, samma rader. De elva nya scenarierna (en båt utan fartvärde som sänder
   glest, U89; den omvända kilen och dess motfall, U93) lägger inte till några, och inget av
   de 245 äldre scenarierna ändrar utfall.
+  **Efter omgång 12 (2026-12-01, 265 scenarier): baslinjen är 27 rader i 26
+  scenarier**, de 25 äldre raderna oförändrade och två nya INV-14W-rader i de låsande
+  scenarierna för U101: "köare-i-farleden-210m-norr-om-Klaffbron-tappar-målbron" (9,0
+  min "Inga båtar", just den kända gränsen U62/U101) och
+  "liggare-i-farleden-210m-norr-om-Klaffbron-3h" (180 min, liggaren som hålls utanför
+  texten, samma slag som U52-scenarierna). De övriga sju nya scenarierna (zonen som
+  hoppas över, U98; köaren som hålls av kö-zonen, U101; siffran efter kryp och efter en
+  kort väntan, U100 och U97) lägger inte till några, och inget av de 256 äldre
+  scenarierna ändrar utfall.
 - **O1:s missklassificerare (`classifyMiss`)** kräver nu KORROBORERAT rörelsebevis i tre
   led (position ≥ MOVEMENT_PROOF_NET_M från första horisontsampel; etablerad stillhets-
   vistelse ≥ ARM_STALE_TTL_MS inom 50 m + tätt fixpar med implicerad fart < 0,5 kn ⇒

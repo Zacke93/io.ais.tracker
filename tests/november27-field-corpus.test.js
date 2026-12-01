@@ -208,7 +208,8 @@ describe('Fältprov 4 (27/11–1/12): notiserna och varningarna mot rådatan, oc
   test('KÄND GRÄNS, U62 och U60/U97: SKAGERN ur texten under väntan och "om 23" med 5 min kvar', () => {
     // U62: "Inga båtar" 14:45:18–14:50:56 medan SKAGERN låg still norr om
     // Klaffbron; hon gick sedan vidare och korsade Stridsbergsbron 23 min
-    // senare. Frågan prövas på nytt i omgång 12 (fältgranskningen avsnitt 21).
+    // senare. Frågan prövades på nytt i omgång 12: U62 står kvar (U101,
+    // fältgranskningen avsnitt 21.5); siffran efter kryp är U100 (21.6).
     const text = replay.bridgeTextTransitions;
     const gap = text.findIndex((t) => t.iso === '2026-12-01T14:45:18.091Z');
     expect(gap).toBeGreaterThan(0);

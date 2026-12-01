@@ -6058,7 +6058,14 @@ kan ha varit en verklig hängning (31 missar i rad är osannolikt med oberoende
 missar), och det är skälet till att gränsen inte ligger högre: marginalen mot
 fältets flest under en frisk tystnad (24) är 7. (3) Inte mätt: hur ofta en hängd
 prenumeration med frisk pong faktiskt inträffar; ingen sådan har setts i
-fält. (4) Ett klocksteg bakåt skjuter upp taket lika mycket (`sinceAt` mäts med
+fält. Fältprov 4 (104 h, 2026-11-27–12-01) gav ett lågt belägg om premissen:
+AISstreams tystnader kommer i klumpar (härlett). Med oberoende missar väntas
+cirka 0,4 tystnader som når beviset på 104 h; utfallet var 2 (2026-11-28 från
+04:33 och från 17:12 UTC, båda utan båt i kanalen). Vakten startade om tre
+gånger (06:04:39, 18:43:52 och 19:24:53 UTC), ingen av omstarterna lagade något
+mätbart, och var och en kostade 0,2 min utan anslutning. Regeln ändras inte: en
+högre gräns skulle försena lagningen av en verklig hängning (omgång 12, spår D).
+(4) Ett klocksteg bakåt skjuter upp taket lika mycket (`sinceAt` mäts med
 `Date.now()`), samma mekanism som dagens tröskel; framåt släpper taket direkt.
 Klocksteg är en känd gräns (U72). (5) Beviskontot sparas inte: efter en
 appomstart räknas beviset och taket från starten. Två dokumenterade gränser som
@@ -6109,7 +6116,9 @@ mer än 1 h går trappans redan passerade nivåer ut i samma tick som basnotisen
 (två notiser samtidigt), som i basen när ett avbrott upptäcks sent (fältprov 1,
 11/11 06:55: `:1h`, `:4h` och basnotisen inom 17 ms). Att i stället markera
 passerade nivåer som skickade rör ägarens trappa och är inte gjort (granskningen
-N-2). (2) Gränsfallet 14/11 hade minst 31 nya AISHub-positioner på 23,3 min,
+N-2). Sedd i fält första gången 2026-11-28 19:10:53 UTC (fältprov 4): efter 118 min
+tystnad gick basnotisen och entimmesnivån ut inom 6 ms, två nästan lika notiser i
+samma sekund. (2) Gränsfallet 14/11 hade minst 31 nya AISHub-positioner på 23,3 min,
 under gränsen 40. (3) Ett klocksteg bakåt skjuter upp taket (U72). Loggraden
 `[FEED_SILENT]` säger när tiden passerats men beviset saknas. Låst av
 `tests/u73-larm-bevis.test.js`.
