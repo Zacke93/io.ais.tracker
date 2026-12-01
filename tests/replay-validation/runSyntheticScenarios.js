@@ -896,6 +896,142 @@ function u93Glapp(seed, mmsi, name, dir, landning, expect, { sog = 5.8, vanta = 
   };
 }
 
+// ---------------------------------------------------------------------------
+// U101 (dirigentens beslut 2026-12-01, omgång 12 spår K): KÖAREN I FARLEDEN
+// NORR OM KLAFFBRON (känd gräns U62)
+// ---------------------------------------------------------------------------
+// Fältprov 4 (2026-12-01): ett fartyg norrut korsade Klaffbron, stannade i
+// farleden ca 210 m norr om bron, strax utanför Kajens kajzon (36–43 m från
+// kapselns axel, radien är 30 m) och ca 1 000 m från Stridsbergsbron, utanför
+// kö-zonen. Klaffbrons skyddszon är upphävd (F21: passerad och inte målbro),
+// ANCHOR_BLOCK fäller tilldelningen och målbron tas bort (LOW_SPEED) efter
+// nådafristen. Texten sade "Inga båtar …" i 5,5 min tills hon kröp vidare;
+// hon korsade Stridsbergsbron 23 min efter borttagningen. U62 och U101: ingen
+// rättning, eftersom "nyss korsad målbro" inte skiljer en väntare från en
+// liggare på samma plats (9413). Positionerna och namnen nedan är egna; bara
+// förloppet är fältets. Scenarierna låser dagens utfall som känd gräns:
+// ändras regeln (t.ex. prototypen "nyss korsad målbro, högst 10 min" ur
+// omgång 12) ska 9411 och 9413 läsas om och låsas om först efter en ny
+// mätning (U13), inte justeras till det nya utfallet.
+const U101_FARTYG_N = (mmsi, name, stoppLegs) => ({
+  mmsi,
+  name,
+  startS: S_KANALINFARTEN - 500,
+  jitterM: 3,
+  legs: [
+    { toS: S_KLAFFBRON + 140, speedKn: 5, intervalS: 60 },
+    ...stoppLegs,
+    { toS: S_STRIDSBERG + 700, speedKn: 6, intervalS: 60 },
+  ],
+});
+// Gemensamt för alla tre: en notis per punkt ("närmar sig"), två passager och
+// en öppningsvarning före varje passage av Klaffbron och Stridsbergsbron.
+const U101_EN_PER_BRO = {
+  Kanalinfarten: 1, Olidebron: 1, Klaffbron: 1, Järnvägsbron: 1, Stridsbergsbron: 1,
+};
+const U101_GEMENSAMT = {
+  minTargetPassages: 2,
+  minNotifiedPerBridge: U101_EN_PER_BRO,
+  maxNotifiedPerBridge: U101_EN_PER_BRO,
+  noticeForms: {
+    Kanalinfarten: ['närmar'],
+    Olidebron: ['närmar'],
+    Klaffbron: ['närmar'],
+    Järnvägsbron: ['närmar'],
+    Stridsbergsbron: ['närmar'],
+  },
+  openingBeforeEachPassage: ['Klaffbron', 'Stridsbergsbron'],
+};
+const U101_SCENARIOS = [
+  // 9411: köaren i farleden 210 m norr om Klaffbron (fältfallet). Stopp 9 min i
+  // 0,1 kn med fast kurs, 20 m i sidled från ruttlinjen (där ligger hon 37–43 m från
+  // Kajens axel, utanför kajzonen), sedan kryp 0,5 → 1,5 kn och vidare.
+  // Låser: Stridsbergsbron i texten före stoppet, "Inga båtar …" (ingen båt mot
+  // Stridsbergsbron) mitt i stoppet, texten tillbaka när hon kryper, en notis
+  // per bro och varningen för Stridsbergsbron före korsningen. Väntad WARN:
+  // INV-14W (lång DEFAULT-sandwich, 9 min), som är just den kända gränsen.
+  {
+    name: 'köare-i-farleden-210m-norr-om-Klaffbron-tappar-målbron (känd gräns, U62/U101)',
+    seed: 9411,
+    vessels: [U101_FARTYG_N('941100001', 'SYNT-U101-KOARE', [
+      {
+        toS: S_KLAFFBRON + 210, speedKn: 1.5, intervalS: 60, lateralM: 20,
+      },
+      {
+        stopS: 9 * 60, stopIntervalS: 60, stopSog: 0.1, stopCogDeg: 20, lateralM: 20,
+      },
+      {
+        toS: S_KLAFFBRON + 260, speedKn: 0.5, intervalS: 60, lateralM: 20,
+      },
+      { toS: S_KLAFFBRON + 450, speedKn: 1.5, intervalS: 60 },
+    ])],
+    expect: {
+      ...U101_GEMENSAMT,
+      // Klaffbron passeras ca 1 020 s in, målbron tas bort ca 1 260 s och kommer
+      // tillbaka ca 1 800 s när hon kryper (mätt på 375f806, deterministiskt).
+      textCountWindows: [
+        {
+          bridge: 'Stridsbergsbron', fromS: 1030, toS: 1250, min: 1,
+        },
+        {
+          bridge: 'Stridsbergsbron', fromS: 1290, toS: 1780, max: 0,
+        },
+        {
+          bridge: 'Stridsbergsbron', fromS: 1810, toS: 2510, min: 1,
+        },
+      ],
+    },
+  },
+  // 9412: motfallet som dagens skydd klarar: samma fartyg väntar i stället
+  // 190 m söder om Järnvägsbron (ca 450 m från Stridsbergsbron, inne i
+  // kö-zonen och Järnvägsbrons skyddszon) och står kvar i texten hela väntan.
+  {
+    name: 'köare-190m-före-Järnvägsbron-inne-i-kö-zonen (motfall U101)',
+    seed: 9412,
+    vessels: [U101_FARTYG_N('941200002', 'SYNT-U101-KOZON', [
+      { toS: S_JARNVAG - 190, speedKn: 4, intervalS: 60 },
+      {
+        stopS: 12 * 60, stopIntervalS: 60, stopSog: 0.1, stopCogDeg: 20,
+      },
+      { toS: S_JARNVAG - 100, speedKn: 1.5, intervalS: 60 },
+    ])],
+    expect: {
+      ...U101_GEMENSAMT,
+      noDefaultWhileStopped: true,
+      textCountWindows: [{
+        bridge: 'Stridsbergsbron', fromS: 970, toS: 2330, min: 1,
+      }],
+    },
+  },
+  // 9413: priset som stoppade rättningen (U101): ett fartyg som korsar
+  // Klaffbron och lägger sig på samma plats som 9411 men blir liggande i 3 h
+  // ska inte visas som väntande; i dag hålls hon utanför texten under hela
+  // liggtiden. Prototypen "nyss korsad målbro" visade en sådan liggare som
+  // "väntar vid Järnvägsbron" i ca 6 min (byggda världar, omgång 12).
+  // Väntad WARN: INV-14W (lång DEFAULT-sandwich, 180 min), som för de förtöjda
+  // båtarna i U52-scenarierna.
+  {
+    name: 'liggare-i-farleden-210m-norr-om-Klaffbron-3h (motfall U101)',
+    seed: 9413,
+    vessels: [U101_FARTYG_N('941300003', 'SYNT-U101-LIGGARE', [
+      {
+        toS: S_KLAFFBRON + 210, speedKn: 1.5, intervalS: 60, lateralM: 20,
+      },
+      {
+        stopS: 3 * 3600, stopIntervalS: 60, stopSog: 0, stopCogDeg: 20, lateralM: 20,
+      },
+      { toS: S_KLAFFBRON + 450, speedKn: 1.5, intervalS: 60 },
+    ])],
+    expect: {
+      ...U101_GEMENSAMT,
+      // Målbron tas bort ca 1 260 s in; hon lägger ut efter 3 h (ca 12 060 s).
+      textCountWindows: [{
+        bridge: 'Stridsbergsbron', fromS: 1290, toS: 12000, max: 0,
+      }],
+    },
+  },
+];
+
 const SCENARIOS = [
   {
     name: 'ren-nord-normal',
@@ -6944,6 +7080,7 @@ const SCENARIOS = [
       openingBeforeEachPassage: ['Stridsbergsbron'],
     },
   },
+  ...U101_SCENARIOS,
 ];
 
 function runScenario(scenario) {
