@@ -285,6 +285,10 @@ Moduler (ansvar / ägda tillstånd / in-ut):
   en omkörning) rensar den: där var basens notis falsk (OSPREY-klassen, en 30–55 s
   gammal fix 15–34 m bortom linjen) och C2:s passerade form står kvar, ofta 39–130 s
   senare. Den klassen är känd och ägarfråga 4 (passerad form redan på passagefixen).
+  I inspelad trafik (omgång 12, U98) kom "närmar sig" från en position mer än 10 m bortom
+  linjen 4 gånger i bankens 25 korpusar, fältkörningarna k1–k4 och fältprov 4, alla vid
+  Stallbackabron, 11–30 m bortom linjen och 3–8 s efter korsningen; ingen ändring nu
+  (scenariot 9402 låser formen, med en position 33 m bortom linjen).
   **Känd lucka (nattjakten F10 r3, 2026-11-16):** med fönstret aktivt väntar parbrons
   bokföring på nästa fix. Vänder båten före den och nästa fix ligger på ankomstsidan,
   bokförs parbron aldrig och ingen notis går för den (värld 2737, NORDVIND 13 m bortom
@@ -718,6 +722,29 @@ senare. Ingen rättning är lättare att lita på än felet: N1 saknar en positi
 grunda en notis på, N2 skulle kräva en avgångsnotis 0,5–1,5 km från punkten,
 och N3 en svagare vändningsbekräftelse. N1 låses av scenariot "(känd gräns, U70)";
 U44 del 3 har egna scenarier.
+
+**Känd gräns: notisen efter korsningen när zonen hoppas över (beslut U98, 2026-12-01).**
+Notisen kräver en position inne i 300 m-zonen. När positionerna kommer var 60–130:e
+sekund och båten går 6–10 kn kan zonen hoppas över (ingen position i den), eller så
+kommer AISHub-positionen i zonen fram först efter korsningen (den är 20–70 s gammal när
+den levereras). Notisen kommer då på första positionen bortom linjen, som "har precis
+passerat" eller, om positionen ligger under bron, som "närmar sig … strax". I inspelad
+trafik (bankens 25 korpusar, fältkörningarna k1–k4 och fältprov 4, korsningen räknad på
+positionernas egen tid) gällde det 27 av 1 049 broöverfarter med notis (sommar 15 av 790,
+vinter 12 av 259), i median 8 s och som mest 68 s efter korsningen; 13 av de 27 vid
+Stallbackabron, som inte öppnar. Öppningsvarningen kom före korsningen i alla 9 fall vid
+Klaffbron och Stridsbergsbron (fältprov 4, 2026-12-01 01:27 UTC: en båt i 9,5 kn med
+positionerna 352 m före och 93 m efter Stridsbergsbron, räknat längs farleden, fick "har
+precis passerat" 25 s efter korsningen; varningen hade gått 290 s före). De långa förseningarna i sommarens
+korpusar (193 notiser efter korsningen) är tystnad i källan, gränsen U70 ovan, inte den här
+mekanismen. Prövat och avstått: notis på framräknad tid (rättar 23 men flyttar 635
+notiser, 43 mer än 5 min för tidigt, 16 nya utan passage), zon som följer farten (rättar 6,
+ger en falsk notis för en ensam position 512 m bort och bryter INV-11) och framräkning av
+AISHub-positionens ålder (rättar 12, flyttar 88 notiser och 8 låsta korpusar och gör 23
+påståenden i `measure:eta` sämre, mot U28). Det enda som vore värt en egen omgång är
+åldersframräkningen i både notisen och notisens eta-token, mätt mot U28. Låst av scenarierna
+"(känd gräns, U98)" (9401 vid Stridsbergsbron, 9402 vid Stallbackabron) och motfallet
+"(U98, motfall)" (9403, en position inne i zonen ger notisen före korsningen).
 
 ### Kandidatval (:4022), dedup-lagren och tokens (`_triggerBoatNearFlowForBridge`:4424)
 
