@@ -920,8 +920,9 @@ function u100Kryp(seed, mmsi, name, kryp, efter, expect, { intervalS = 65, fixLa
  * positioner (omgång 11:s u95Vantan). Båten kommer i 5 kn, bromsar in (1,5 och
  * 0,7 kn) och ligger still 120 m norr om bron i två sampel (0,3 kn, AIS var
  * 65:e sekund), så att fartbufferten före släppet är [0,7; 0,3; 0,3] och
- * familj E inte känner igen avgången. Släppet rapporteras med 2,3 kn på
- * väntplatsen; nästa position ligger 90 m söder om bron i 4,7 kn.
+ * familj E inte känner igen avgången. Släppet rapporteras med 2,3 kn 90 m
+ * norr om bron (30 m närmare än väntplatsen); nästa position ligger 97 m söder
+ * om bron i 4,7 kn.
  */
 function u97Vantan(seed, mmsi, name, expect) {
   const J = METRICS.cum[3];
@@ -941,11 +942,15 @@ function u97Vantan(seed, mmsi, name, expect) {
         { toS: METRICS.cum[2] - 600, speedKn: 4.7, intervalS: 65 },
       ],
     }],
+    // Släppfixet (första rörliga värdet efter stoppet) rapporteras med 2,3 kn och
+    // flyttas 30 m närmare bron, som i fältet (84 m från bron mot 113 m i
+    // stillasamplet). Då är fartbufferten familj E:s enda spärr, inte också
+    // kravet att båten är närmare målbron än i stillheten (_departsFromStillness).
     patchSamples: (samples) => {
       const own = samples.filter((x) => x.mmsi === mmsi);
-      own.forEach((r, i) => {
-        if (i > 0 && own[i - 1].sog < 0.5 && r.sog >= 1) r.sog = 2.3;
-      });
+      const i = own.findIndex((r, k) => k > 0 && own[k - 1].sog < 0.5 && r.sog >= 1);
+      const p = pointAt(PATH, METRICS, J + 90);
+      own[i].sog = 2.3; own[i].lat = p.lat; own[i].lon = p.lon;
     },
     expect,
   };
@@ -7076,8 +7081,9 @@ const SCENARIOS = [
   // prövades och avstods: 9 påståenden i measure:eta blev sämre. Här samma
   // geometri med egna positioner: i dag står "om 11" kvar över passagen (5,0
   // till 6,0 min för högt) och kortet säger 11 där 6,0 min återstår. minErrMin
-  // låser att texten efter passagen ligger minst 4,5 min för högt; U95 gav
-  // "om 8 → 7" och kortet 8 och fäller det.
+  // låser att texten efter passagen ligger minst 4,5 min för högt. Både U95 och
+  // en familj E-gräns på 1,0 kn i stället för 0,5 fäller det (släppfixet ligger
+  // närmare bron än stillheten, som i fältet, så bufferten är den enda spärren).
   // Scenariot ska ändras den dag gränsen rättas (U13).
   u97Vantan(9423, '942300001', 'kort-väntan-norr-om-Järnvägsbron-söderut-passage-i-4,7kn (känd gräns, U97)', {
     etaTruthAlong: [

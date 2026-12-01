@@ -3896,7 +3896,9 @@ inspelade trafiken blev 5 påståenden i `measure:eta` bättre och inget sämre,
 i 864 byggda världar där en båt kryper i 1,0–1,4 kn, rycker till 2,8–4,5 kn och
 väntar igen blev texten sämre i 526 min mot 159 rättare, uppstegen om minst 2 min
 gick från 12 till 104 och ny klart för låg text stod i 59,5 min. Med 4 kn i
-stället för 5 halverades priset men stod kvar. Regeln kan inte skilja ett ryck
+stället för 5 minskade uppstegen (till 54) och den för låga texten (till 25 min)
+till ungefär hälften, men texten blev fortfarande sämre i 400,5 min mot 139,5
+rättare. Regeln kan inte skilja ett ryck
 från en avgång (samma lärdom som U56, U60 och U95); för kortet är det ett
 engångspris, för texten inte. Låst i scenarierna
 "kryp-1,4kn-ryck-60m-i-3,5kn-och-ny-väntan-300m-före-Järnvägsbron (känd gräns,
