@@ -896,6 +896,61 @@ function u93Glapp(seed, mmsi, name, dir, landning, expect, { sog = 5.8, vanta = 
   };
 }
 
+/**
+ * U100 (omgång 12): en båt norrut som kryper mot Järnvägsbron och sedan tar upp
+ * farten. Egna positioner, AISHub-takt (`intervalS`, fixen `fixLagS` s gamla).
+ * `kryp` = benen fram till och med krypet; `efter` = benen därefter.
+ */
+function u100Kryp(seed, mmsi, name, kryp, efter, expect, { intervalS = 65, fixLagS = 20 } = {}) {
+  const legs = [...kryp, ...efter].map((leg) => ({
+    ...leg, intervalS, fixLagS, ...(leg.stopS ? { stopIntervalS: intervalS } : {}),
+  }));
+  return {
+    name,
+    seed,
+    vessels: [{
+      mmsi, name: `SYNT-U100-${String(seed).slice(-2)}`, startS: METRICS.cum[1] - 300, legs,
+    }],
+    expect,
+  };
+}
+
+/**
+ * U97 (omgång 11, fältprov 4): kort väntan norr om Järnvägsbron söderut, egna
+ * positioner (omgång 11:s u95Vantan). Båten kommer i 5 kn, bromsar in (1,5 och
+ * 0,7 kn) och ligger still 120 m norr om bron i två sampel (0,3 kn, AIS var
+ * 65:e sekund), så att fartbufferten före släppet är [0,7; 0,3; 0,3] och
+ * familj E inte känner igen avgången. Släppet rapporteras med 2,3 kn på
+ * väntplatsen; nästa position ligger 90 m söder om bron i 4,7 kn.
+ */
+function u97Vantan(seed, mmsi, name, expect) {
+  const J = METRICS.cum[3];
+  return {
+    name,
+    seed,
+    vessels: [{
+      mmsi,
+      name: `SYNT-U97-${String(seed).slice(-2)}`,
+      startS: METRICS.cum[4] + 1300,
+      legs: [
+        { toS: J + 200, speedKn: 5, intervalS: 65 },
+        { toS: J + 140, speedKn: 1.5, intervalS: 65 },
+        { toS: J + 120, speedKn: 0.7, intervalS: 65 },
+        { stopS: 130, stopIntervalS: 65, stopSog: 0.3 },
+        { toS: J - 90, speedKn: 4.7, intervalS: 90 },
+        { toS: METRICS.cum[2] - 600, speedKn: 4.7, intervalS: 65 },
+      ],
+    }],
+    patchSamples: (samples) => {
+      const own = samples.filter((x) => x.mmsi === mmsi);
+      own.forEach((r, i) => {
+        if (i > 0 && own[i - 1].sog < 0.5 && r.sog >= 1) r.sog = 2.3;
+      });
+    },
+    expect,
+  };
+}
+
 const SCENARIOS = [
   {
     name: 'ren-nord-normal',
@@ -6944,6 +6999,102 @@ const SCENARIOS = [
       openingBeforeEachPassage: ['Stridsbergsbron'],
     },
   },
+  // ---------------------------------------------------------------------------
+  // KÄND GRÄNS (U100, omgång 12): brotexten följer inte öppningskortets tal.
+  // Fältprov 4: en båt norrut kröp mot Järnvägsbron och tog sedan upp farten;
+  // texten sade "om 11" medan öppningsvarningen för Stridsbergsbron sade 3 min
+  // (fartökningsregeln) och var rätt. Att låta texten följa regelns tal prövades
+  // och avstods (ARCHITECTURE, "Känd gräns: texten och öppningsvarningen kan
+  // säga olika tal"): rycksvepet gav sämre text och nya uppsteg. Scenarierna
+  // låser dagens beteende med egna positioner och påhittade namn; de ska
+  // ändras den dag gränsen rättas, efter ett nytt rycksvep (U13).
+  // ---------------------------------------------------------------------------
+  // 9421: kryp 1,4 kn mot Järnvägsbron, ryck 60 m i 3,5 kn 300 m före bron och
+  // tio minuter ny väntan (rycksvepets värld 1760; AISHub-takt 60 s, fixen 20 s
+  // gamla). I dag: kortet för Stridsbergsbron "3" på rycket där 14,4 min
+  // återstår (fartökningsregelns kända pris), texten "om 7 → 6" där 14,6 → 12,6
+  // återstår och sedan vänttexten. Med texten efter regelns tal blir det "om 3"
+  // (11,6 min för lågt) och ett uppsteg när båten står still: maxUnderMin 9
+  // fäller det. cardMaxUnderMin 12 låser att kortets pris inte växer.
+  u100Kryp(9421, '942100001', 'kryp-1,4kn-ryck-60m-i-3,5kn-och-ny-väntan-300m-före-Järnvägsbron (känd gräns, U100)', [
+    { toS: METRICS.cum[3] - 550, speedKn: 5.5 },
+    { toS: METRICS.cum[3] - 400, speedKn: 2.0 },
+    { toS: METRICS.cum[3] - 300, speedKn: 1.4 },
+  ], [
+    { toS: METRICS.cum[3] - 240, speedKn: 3.5 },
+    { stopS: 600, stopSog: 0.7 },
+    { toS: METRICS.cum[3] - 190, speedKn: 2.2 },
+    { toS: METRICS.cum[4] + 500, speedKn: 5.5 },
+  ], {
+    etaTruthAlong: [{
+      mmsi: '942100001', fromS: METRICS.cum[3] - 300, durationS: 240, bridge: 'Stridsbergsbron', maxUnderMin: 9, cardMaxUnderMin: 12,
+    }],
+    expectedOpenings: ['Stridsbergsbron'],
+    maxOpeningsPerBridge: { Stridsbergsbron: 1 },
+    maxNotifiedPerBridge: { Järnvägsbron: 1, Stridsbergsbron: 1 },
+    noticeForms: { Järnvägsbron: ['närmar'], Stridsbergsbron: ['närmar'] },
+  }, { intervalS: 60 }),
+  // 9422: avgång efter kryp som i fältfallet: kryp 0,9 kn, sedan 1,7, 2,5, 3,4,
+  // 5,1 och 6,5 kn med ett fix per fart (AISHub-takt 65 s, fixen 20 s gamla).
+  // Fartökningsregeln slår till på fixet i 3,4 kn 321 m före Järnvägsbron. I dag
+  // säger kortet för Stridsbergsbron "3" där 3,3 min återstår (rätt), medan
+  // texten säger "om 8 → 6" där 3,7 → 2,6 återstår och "om 10 → 9" före det.
+  // minErrMin låser att texten efter regelns fix ligger minst 3,5 min för högt;
+  // en text som följer kortet fäller scenariot. Kortets gränser låser att det
+  // fortfarande är rätt.
+  u100Kryp(9422, '942200001', 'kryp-0,9kn-sedan-1,7-2,5-3,4-5,1kn-förbi-Järnvägsbron (känd gräns, U100)', [
+    { toS: METRICS.cum[3] - 700, speedKn: 4.5 },
+    { toS: METRICS.cum[3] - 650, speedKn: 1.5 },
+    { toS: METRICS.cum[3] - 458, speedKn: 0.9 },
+  ], [
+    { toS: METRICS.cum[3] - 403, speedKn: 1.7 },
+    { toS: METRICS.cum[3] - 321, speedKn: 2.5 },
+    { toS: METRICS.cum[3] - 209, speedKn: 3.4 },
+    { toS: METRICS.cum[3] - 41, speedKn: 5.1 },
+    { toS: METRICS.cum[4] + 500, speedKn: 6.5 },
+  ], {
+    etaTruthAlong: [{
+      mmsi: '942200001',
+      fromS: METRICS.cum[3] - 300,
+      toS: METRICS.cum[4],
+      bridge: 'Stridsbergsbron',
+      maxUnderMin: 1,
+      maxOverMin: 7,
+      minErrMin: 3.5,
+      cardMaxUnderMin: 1,
+      cardMaxOverMin: 1,
+    }],
+    expectedOpenings: ['Stridsbergsbron'],
+    maxOpeningsPerBridge: { Stridsbergsbron: 1 },
+    maxNotifiedPerBridge: { Järnvägsbron: 1, Stridsbergsbron: 1 },
+    noticeForms: { Järnvägsbron: ['närmar'], Stridsbergsbron: ['närmar'] },
+  }),
+  // KÄND GRÄNS (U97, omgång 11): för hög siffra efter en kort väntan vid en
+  // mellanbro. Fältprov 4: en båt söderut låg still drygt två minuter 120 m norr
+  // om Järnvägsbron, passerade bron i 4,7 kn och fick "om 11" och kortet 11 där
+  // 6 min återstod till Klaffbron. U95 (passagen av mellanbron som avgångsbevis)
+  // prövades och avstods: 9 påståenden i measure:eta blev sämre. Här samma
+  // geometri med egna positioner: i dag står "om 11" kvar över passagen (5,0
+  // till 6,0 min för högt) och kortet säger 11 där 6,0 min återstår. minErrMin
+  // låser att texten efter passagen ligger minst 4,5 min för högt; U95 gav
+  // "om 8 → 7" och kortet 8 och fäller det.
+  // Scenariot ska ändras den dag gränsen rättas (U13).
+  u97Vantan(9423, '942300001', 'kort-väntan-norr-om-Järnvägsbron-söderut-passage-i-4,7kn (känd gräns, U97)', {
+    etaTruthAlong: [
+      // Från positionen efter passagen (90 m söder om bron): texten.
+      {
+        mmsi: '942300001', fromS: METRICS.cum[3] - 91, toS: METRICS.cum[2], bridge: 'Klaffbron', maxUnderMin: 1, maxOverMin: 7, minErrMin: 4.5,
+      },
+      // Från brolinjen: kortet, som går på positionen efter passagen.
+      {
+        mmsi: '942300001', fromS: METRICS.cum[3], toS: METRICS.cum[2], bridge: 'Klaffbron', maxUnderMin: 1, cardMaxUnderMin: 1, cardMaxOverMin: 6,
+      },
+    ],
+    expectedOpenings: ['Klaffbron'],
+    maxOpeningsPerBridge: { Klaffbron: 1 },
+    maxNotifiedPerBridge: { Järnvägsbron: 1, Klaffbron: 1 },
+    noticeForms: { Järnvägsbron: ['närmar'], Klaffbron: ['närmar'] },
+  }),
 ];
 
 function runScenario(scenario) {
