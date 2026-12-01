@@ -6999,9 +6999,12 @@ const SCENARIOS = [
     },
   },
   // KÄND GRÄNS, U98 (omgång 12, spår S): zonen hoppas över vid en målbro.
-  // Fältfallet (fältprov 4, 2026-12-01): söderut i 9,5 kn, en AISHub-position
-  // 352 m före Stridsbergsbron (levererad 26 s efter sin fixtid) och nästa 90 s
-  // senare 88 m efter bron. Ingen position i 300 m-zonen, så notisen kommer på
+  // Scenariots egna (påhittade) positioner, med fältfallets geometri: söderut i
+  // 9,5 kn, en AISHub-position 352 m före Stridsbergsbron längs farleden
+  // (levererad 26 s efter sin fixtid) och nästa 90 s senare 88 m efter bron
+  // (88 m är valt så att glappet blir 90 s). Som jämförelse fältfallet
+  // (fältprov 4, 2026-12-01): 352 m före och 93 m efter längs farleden, 354 m
+  // och 94 m räknat till brons punkt. Ingen position i 300 m-zonen, så notisen kommer på
   // positionen efter linjen, efter korsningen, i passerad form ("har precis
   // passerat", eta −1). Öppningsvarningen har gått före korsningen. I allt
   // inspelat underlag 27 av 1 049 broöverfarter med notis, i median 8 s efter
@@ -7024,12 +7027,15 @@ const SCENARIOS = [
     }),
   // KÄND GRÄNS, U98, och den öppna frågan "passerad form redan på
   // passagefixen" (ägarfråga 4, docs/ARCHITECTURE.md vid FIX U). Fältfallet
-  // (fältprov 4, 2026-11-27): söderut i ca 10 kn, en AISHub-position 331 m före
-  // Stallbackabron och nästa (aisstream) 77 s senare strax bortom bron. Notisen
-  // kommer på den positionen, några sekunder efter korsningen, men i formen
-  // "närmar sig …, beräknad ankomst strax" (eta 0), fast positionen ligger
-  // bortom linjen. 4 gånger i allt inspelat underlag, alla vid Stallbackabron,
-  // 3–8 s efter korsningen. Scenariot låser dagens form och ska ändras den dag
+  // (fältprov 4, 2026-11-27): söderut i ca 10 kn, en AISHub-position 338 m från
+  // Stallbackabrons punkt och nästa (aisstream) 77 s senare 35 m från punkten,
+  // 30 m bortom brolinjen. Scenariots egna (påhittade) positioner ligger 331 m
+  // före och 35 m efter bron längs farleden; den andra är 34 m från punkten och
+  // 33 m bortom linjen. Notisen kommer på den positionen, några sekunder efter
+  // korsningen, men i formen "närmar sig …, beräknad ankomst strax" (eta 0),
+  // fast positionen ligger bortom linjen. I allt inspelat underlag 4 gånger,
+  // alla vid Stallbackabron, 11–30 m bortom linjen och 3–8 s efter korsningen;
+  // scenariot ligger alltså något längre bortom än de fyra fallen. Scenariot låser dagens form och ska ändras den dag
   // ägarfrågan besvaras eller gränsen rättas (U13).
   u98Zonhopp(9402, '940200002', 'zonhopp-söderut-9,5kn-331m-före-35m-efter-Stallbackabron (känd gräns, U98)',
     'SYNT-ZONHOPP-B', S_STALLBACKA, { foreM: 331, efterM: 35, fixLagS: 27 }, {

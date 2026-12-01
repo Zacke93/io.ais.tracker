@@ -288,7 +288,7 @@ Moduler (ansvar / ägda tillstånd / in-ut):
   I inspelad trafik (omgång 12, U98) kom "närmar sig" från en position mer än 10 m bortom
   linjen 4 gånger i bankens 25 korpusar, fältkörningarna k1–k4 och fältprov 4, alla vid
   Stallbackabron, 11–30 m bortom linjen och 3–8 s efter korsningen; ingen ändring nu
-  (scenariot 9402 låser formen).
+  (scenariot 9402 låser formen, med en position 33 m bortom linjen).
   **Känd lucka (nattjakten F10 r3, 2026-11-16):** med fönstret aktivt väntar parbrons
   bokföring på nästa fix. Vänder båten före den och nästa fix ligger på ankomstsidan,
   bokförs parbron aldrig och ingen notis går för den (värld 2737, NORDVIND 13 m bortom
@@ -734,8 +734,8 @@ positionernas egen tid) gällde det 27 av 1 049 broöverfarter med notis (sommar
 vinter 12 av 259), i median 8 s och som mest 68 s efter korsningen; 13 av de 27 vid
 Stallbackabron, som inte öppnar. Öppningsvarningen kom före korsningen i alla 9 fall vid
 Klaffbron och Stridsbergsbron (fältprov 4, 2026-12-01 01:27 UTC: en båt i 9,5 kn med
-positionerna 352 m före och 93 m efter Stridsbergsbron fick "har precis passerat" 25 s
-efter korsningen; varningen hade gått 290 s före). De långa förseningarna i sommarens
+positionerna 352 m före och 93 m efter Stridsbergsbron, räknat längs farleden, fick "har
+precis passerat" 25 s efter korsningen; varningen hade gått 290 s före). De långa förseningarna i sommarens
 korpusar (193 notiser efter korsningen) är tystnad i källan, gränsen U70 ovan, inte den här
 mekanismen. Prövat och avstått: notis på framräknad tid (rättar 23 men flyttar 635
 notiser, 43 mer än 5 min för tidigt, 16 nya utan passage), zon som följer farten (rättar 6,
