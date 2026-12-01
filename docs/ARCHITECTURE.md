@@ -3890,7 +3890,8 @@ och i scenarierna "kryp-0,7kn-i-kön-… (känd gräns, U60 avstått)" och
 "kryp-0,7kn-ryck-60m-och-ny-väntan (känd gräns, U60 avstått)"; en krypregel
 fäller dem och ska låsas om först efter ett nytt rycksvep.
 
-**Köare 300–800 m före en bro får inget eget skydd (U62, mätning 2026-11-24).**
+**Köare 300–800 m före en bro får inget eget skydd (U62, mätning 2026-11-24;
+omprövad efter fältprov 4 i U101, 2026-12-01).**
 En båt som stannar mer än 300 m från närmaste bro och utanför kö-zonen (600 m
 från målbron) behåller målbron bara så länge något skydd gäller; i praktiken är
 det kursbruset (manöverskyddet). Med stadig kurs fäller 2-READINGS och
@@ -3898,27 +3899,60 @@ fartgrinden henne, målbron tas bort efter nådafristen (`TARGET_CHANGE` med
 etiketten LOW_SPEED eller STOPPED) och hon lämnar texten efter 1–3 minuter.
 GPS-brus kan ge henne målbron tillbaka en stund (återinträdesbeviset kräver 10 m
 närmande), så texten kan visa en siffra och sedan tappa henne igen. Mätt över
-bankens 25 korpusar och de tre fältkörningarna (28 körningar): målbron togs bort
-för låg fart eller stopp 10 gånger, och ingen av båtarna korsade bron inom 60
-minuter (fem låg kvar i timmar, två vände). Av 57 väntor i farleden som slutade
-med passage inom en timme låg 54 inom 300 m från en öppningsbar bro, där
-skyddszonen håller kvar målbron; två låg längre ut (ANTJE 432 m, KINNE 354 m),
-kröp i 1,4–1,5 kn och visades hela tiden; den sista är slutet på PILOT 761:s två
-timmar vid Stallbackabron (förtöjningsklassad). Väntarna stod i texten 94 % av
-tiden, och ingen lucka i texten i underlaget har den här orsaken. Två
+bankens 25 korpusar, fältkörningarna k1–k4 och fältprov 4 (30 körningar, 888 h):
+målbron togs bort för låg fart eller stopp 11 gånger. Tio av båtarna korsade inte
+bron inom 60 minuter (fem låg kvar i timmar, två vände). Den elfte är ett
+fartyg i fältprov 4 (2026-12-01): hon korsade Klaffbron norrut, låg still i cirka
+tolv minuter i farleden cirka 200 m norr om Klaffbron och 1 030 m från
+Stridsbergsbron, strax utanför Kajens kajzon (36–43 m från kapselns axel) och
+utanför kö-zonen, med Klaffbrons skyddszon upphävd av F21. Hon tappade målbron
+(ANCHOR_BLOCK, LOW_SPEED), texten sade "Inga båtar" i 5,5 minuter tills hon
+drev mot bron, och hon korsade Stridsbergsbron 23 minuter efter borttagningen.
+Det är den enda luckan i underlaget med den här orsaken. Av 41 stopp i farleden
+norrut efter Klaffbron låg 39 659–1 082 m norr om Klaffbron, i kö-zonen eller
+inom 300 m från Järnvägsbron eller Stridsbergsbron, där målbron hålls kvar;
+ANTJE (435 m) kröp och visades hela tiden. Söderut finns inget stopp i det
+oskyddade bandet mellan Järnvägsbron och kö-zonen vid Klaffbron. Av 57 väntor i
+farleden som slutade med passage inom en timme (mätningen 2026-11-24) låg 54
+inom 300 m från en öppningsbar bro, där skyddszonen håller kvar målbron; två låg
+längre ut (ANTJE 432 m, KINNE 354 m), kröp i 1,4–1,5 kn och visades hela tiden;
+den sista är slutet på PILOT 761:s två timmar vid Stallbackabron
+(förtöjningsklassad). Väntarna stod i texten 94 % av tiden. Tre
 ändringar prövades som prototyper och avstods: kö-zonen vidgad till 800 m, också
 mot en mellanbro, stängde ingen lucka i inspelad trafik och gav tre falska
 episoder i fältkörningarna (PILOT 761 och PRICKBJORN "på väg" i 6–24 minuter
 medan de låg still i timmar; i byggda världar 42 % kortare luckor för väntare
 mot 6–12 minuter falsk text per liggare, vändare eller drivare); att ett tappat
 mål inte tömmer restidens historik och stillhetsläget ändrade ingenting i
-inspelad trafik. I bandet 300–800 m går en väntare inte att skilja från en
-lotsbåt eller långliggare med det appen ser (2 väntare mot 2 långliggare och 2
+inspelad trafik; och (U101) att behålla målbron i högst 10 minuter efter
+passagen av en målbro, för en stilla båt utanför kajzonerna med den andra
+målbron som mål (prövad med 10, 15, 20 och 30 minuter). Den stänger fältfallets
+lucka med rätt vänttext ("En båt väntar vid Järnvägsbron på väg mot
+Stridsbergsbron") och ändrar ingenting annat i de 30 körningarna, med alla fyra
+tidstak (inga notiser eller varningar). Grindarna kördes med 30 minuter: inga
+låsta facit flyttade och `measure:eta` 3 268 av 3 268 påståenden oförändrade.
+Den är alltså ofarlig i inspelad trafik.
+Men "nyss korsad målbro" skiljer inte en väntare från en liggare: av åtta stopp
+utanför alla skydd efter en färsk passage (2,5–11 minuter efter korsningen) var
+två väntare, båda i farleden, och sex liggare eller vändare, alla i Kajens eller
+Gästhamnens kajzon. I de byggda scenarierna gav regeln fyra liggare i farleden
+falsk "väntar vid Järnvägsbron" i 6 minuter var med 10 minuters tak: 24 minuter
+falsk text mot 18 minuter där en båt som fortsatte stod i texten (16 av dem
+"ETA okänd", 2 med för låg siffra). Skillnaden mot en liggare vilar alltså på kajzonens kant (radien
+30 m), och regeln hjälper inte en båt som väntar inne i kajzonen. Den är avstådd
+tills ett andra fältfall finns (U101). I bandet 300–800 m går en väntare inte
+att skilja från en lotsbåt eller långliggare med det appen ser (2 väntare mot 2 långliggare och 2
 vändare i underlaget; ingen stoppad båt sände navstatus för ankar eller
 förtöjning), och riktningen är FP9-H′:s: hellre tyst än falsk måltext. Felet
 finns i byggda världar (scenariot "en-fartspik-i-30min-väntan-600m-norr-om-
 Klaffbron (känd gräns, U59)": "Inga båtar" i tolv minuter) och står kvar som känd
-gräns.
+gräns. Fältfallet är låst i scenarierna "köare-i-farleden-210m-norr-om-Klaffbron-
+tappar-målbron (känd gräns, U62/U101)" (målbron tas bort och texten säger "Inga
+båtar" under stoppet), "köare-320m-före-Järnvägsbron-hålls-av-kö-zonen
+(motfall U101)" (samma väntan 320 m före Järnvägsbron, där bara kö-zonen håller
+kvar målbron, står kvar i texten) och "liggare-i-farleden-
+210m-norr-om-Klaffbron-3h (motfall U101)" (en liggare på samma plats hålls
+utanför texten). Med regeln ovan fäller det första och det tredje.
 
 **Känd gräns: U30 mäter stillheten med farten (U64, mätning 2026-11-24).**
 Läget "ETA okänd" kräver att stillhetsklockan (`vessel._stationarySince`) har
