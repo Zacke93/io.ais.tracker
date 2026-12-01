@@ -5430,7 +5430,7 @@ U99); S `29f0106` och `e17e117` (scenarierna 9401–9403 och stycket om U98 i `d
 sammanslagna i `199aafd`; K `dcfb323` och `088547d` (scenarierna 9411–9413 och U62-stycket
 omskrivet), sammanslagna i `d9539eb`; E `415dc9c` och `f19a639` (scenarierna 9421–9423 och styckena
 om U97 och U100), sammanslagna i `2fb7da7`; antalet scenarier (265), WARN-baslinjen, driftens två
-meningar under U66 och U73 och granskarens två anmärkningar på `7a439ea` i ``b6abfd7``; det här
+meningar under U66 och U73 och granskarens två anmärkningar på `7a439ea` i `b6abfd7`; det här
 avsnittet i en egen dokumentcommit och slutbatteriet (21.10) i en sista. De tre scenariocommitsen
 granskades av en oberoende granskare: S godkänd, K och E godkända med villkor (K: motfallet 9412
 prövade Järnvägsbrons skyddszon i stället för kö-zonen, och två meningar sade mer än som var mätt;
@@ -5742,3 +5742,31 @@ hål; inga omstarter av appen i fält; varningen efter väntan vid Järnvägsbro
 2. Texten säger "strax" medan notisen för målbron säger 5–8 min i tio fall i underlaget: inte
    utrett.
 3. Punkterna i 20.8 "till nästa omgång" står kvar.
+
+### 21.10 Slutbatteriet
+
+Kört 2026-12-01 kl. 22:35–23:14 lokal tid i integrationsgrenens arbetskopia på spetsen `3bff4cf`,
+med de tunga stegen genom kön. Det är spetsen före den här dokumentcommiten, som bara rör
+dokumentationen. Alla 16 steg slutade med kod 0. Jämförelsen görs mot slutbatteriet i omgång 11
+(20.9).
+
+| Steg | Utfall |
+|---|---|
+| `npm run lint` | 0 fel, samma 4 varningar som omgång 11 |
+| hela jest (`--detectOpenHandles`) | 461 sviter, 7 291 test gröna, 2 överhoppade (omgång 11: 459 och 7 276; skillnaden är regressionstestet för `20261127-104h` och mutanttestet för registerposten U99) |
+| `replay:all`, med och utan monitoring | alla 26 låsta korpusar matchar facit; de 25 äldre raderna identiska med omgång 11; `20261127-104h` 74 av 74 notiser, 269 övergångar, 24 varningar, rent, med de tre kända INV-14W-raderna |
+| `replay:synthetic` | 265 scenarier rena; de 256 äldre raderna identiska med omgång 11; 27 WARN-rader i 26 scenarier (de två nya är INV-14W i två av scenarierna för U101) |
+| `replay:openings` | de äldre raderna identiska med omgång 11; `20261127-104h` FULL TÄCKNING 24 av 24, inga fantomer, och raden TUNN LEDTID för MERIT (134 s mot appens bokförda passage, 21.2) |
+| soak och `replay:monitoring` (72 h) | stabila, 0 processfel |
+| `measure:eta` | de 25 äldre korpusarnas tal identiska med omgång 11; `20261127-104h`: 322 påståenden, 296 mätta, median 1,08 min, p90 3,97 min, 70,6 % inom 2 min |
+| fassvepet, med och utan monitoring | 26 korpusar gröna, den nya med sex varianter; i övrigt identiskt med omgång 11 |
+| omstartssvepet (`replay:restart`) | identiskt med omgång 11; inga processfel och inga timers kvar efter `onUninit` |
+| `hunt:selftest` | grönt (26 av 26); bankkalibreringen T1 12 utslag, alla registrerade, bland dem den nya posten KANALINFARTEN-KAJSTART-ÅTERKOMST |
+| snabbjakten | 46 utslag (omgång 11: 45); det nya är lotsbåtens återkomst i `20261127-104h`, som den nya posten klassar som DESIGN; bankspåret 52 fasvarianter, 50 rena (två nya för korpusen, båda rena); kandidater 0, som i omgång 11 |
+| standardjakten | 219 utslag (omgång 11: 218), samma skillnad; sanningsspåret oförändrat (206 råa utslag); bankspåret 182 fasvarianter, 177 rena; kandidaterna samma kluster med 5 utslag som i omgång 11 |
+| `git status --porcelain` | tom |
+
+**Nattjakten ingår inte i det här batteriet.** Omgången ändrar ingen appkod, så appens utfall i de
+byggda världarna kan inte ha ändrats. Det som kan ha ändrats är klassningen: den nya registerposten
+för U99 ska inte svälja kandidater i byggda världar. Dirigenten kör nattjakten efteråt för att pröva
+just det.
