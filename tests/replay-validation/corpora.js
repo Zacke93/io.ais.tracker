@@ -3210,4 +3210,59 @@ module.exports = [
       + 'När ETA-etappen (U28) eller en rättning av spärren gör utfallen rättare låses de om enligt U13. '
       + 'Se docs/faltgranskning-2026-11-14.md §10 och tests/november14-field-corpus.test.js.',
   },
+  {
+    id: '20261127-104h',
+    jsonl: path.join(CORPORA_DATA_DIR, 'ais-replay-20261127-112651.jsonl'),
+    appLog: path.join(LOGS_DIR, 'app-20261127-112651.log'),
+    hours: 104.37,
+    locked: true,
+    lockOpenings: true,
+    lockEvents: true,
+    expectedNotifications: 74,
+    note: 'Låst 2026-12-01: fältprov 4, appversion a7e83bb (omgång 9) på ägarens Homey Pro, '
+      + '2026-11-27T10:27:30.578Z–2026-12-01T18:49:33.372Z (506087 loggrader, 3071 AIS-poster: '
+      + '2467 från AISHub och 604 från AISstream), stoppad ordnat. Bankens första vinterkorpus och första '
+      + 'korpus med båda källorna i appens egen fusion som låses ur en numrerad fångst (U71). '
+      + 'Riktad nyregistrering (VALIDATION §Riktad nyregistrering); inga andra korpusars referenser rörda. '
+      + 'jsonl och inspelat startminne är byteexakta kopior: jsonl:en läkt ur loggen med captureJournal.js '
+      + '--jsonl och ombyggd med grep+sed ger samma SHA-256, och startminnet är lika med --state ur loggen. '
+      + 'Integritetsgrinden OK mot hela källoggen, samma dom på a7e83bb och 375f806: 3071 av 3071 rader '
+      + 'identiska med loggens sampel, intern källbokföring OK (1252 bootförankrade AISHub-kontroller, '
+      + '1251 fusionsfönster), inga tidshål (311217 intervall, största lucka 30 s), en appstart, en '
+      + 'fångstström med 3588 poster och 0 återställda ur omsändningarna, ingen ändrad loggnivå; '
+      + 'svansen bevisad (U71): sista kontrollpunkten 18:49:33.372 är loggens sista rad, och loggfilen var '
+      + 'tyst 8 s vid stoppet 18:49:41. Sex fasvarianter passerar med och utan monitoring, utan undantag. '
+      + 'Låst: 74 närnotiser, 24 öppningsvarningar, noll undertryckningar, 24 målpassager, 36 mellanpassager '
+      + 'och 269 texter; normal- och monitoringkörningen är identiska, och a7e83bb och 375f806 ger samma '
+      + 'utfall med samma tider. Fältets egen logg är facit och stämmer utan innehållsskillnad (replay:field): '
+      + '74 av 74 notiser (största tidsskillnad 0,437 s), 24 av 24 varningar (0,26–0,65 s tidigare i replay, '
+      + 'fältets tid är kortets kvittens) och 269 av 269 texter i samma ordning. Enda tidsskillnaden över 1 s '
+      + 'är första texten "Inga båtar …": fältet skrev den vid enhetsstarten 10:27:31.968, replayn vid första '
+      + 'sampel 10:27:45.061 (harnessen har ingen enhetsstart). '
+      + 'Rådatafacit: 74 korsningar/zonbesök (60 brolinjer, 14 zonbesök vid Kanalinfarten), ett tidsintervall '
+      + '(PILOT 761 låg redan inne i zonen vid starten). '
+      + 'Trafiken är tolv genomfarter med lastfartyg: söderut WILSON ELBE, CAROLINA, FROG CYGNUS, LIDAN och '
+      + 'WILSON MAIN (1/12), norrut WILSON BREST, WILSON MAIN (29/11), MERIT, ORANESS, ALICE, SKAGERN och SPIKEN. '
+      + 'Lotsbåten PILOT 761 låg vid kaj vid Kanalinfarten och gjorde två korta utflykter 1/12 12:30–13:17 utan '
+      + 'att korsa Olidebrons linje. '
+      + 'Varje målpassage har en varning före sig, 121,7–1128,2 s före rådatans korsning. Av de 60 '
+      + 'brolinjenotiserna för genomfarterna kommer 58 före korsningen; Kanalinfartens tolv på första fixen '
+      + 'inne i zonen. Inga [ETA_SOG_SPIKE_CANDIDATE] i loggen. '
+      + 'UTFALL LÅSTA SOM FÄLTET GAV DEM (klassas i genomgången av fältprov 4, omgång 12): '
+      + '(1) WILSON MAIN 311001783 Stridsbergsbron söderut 1/12 01:27:49.056 "har precis passerat" på 94 m, '
+      + '14,6 s efter korsningen 01:27:34; fixen före låg 354 m norr om bron, 90 s tidigare i fixtid (70 s '
+      + 'i leverans), i 9,4 kn. '
+      + 'Varningen Stridsbergsbron#21 kom 300,5 s före korsningen. '
+      + '(2) WILSON ELBE 311001769 Stallbackabron söderut 27/11 20:06:17.731 "strax" på 35 m, 5,4 s efter '
+      + 'korsningen, på fartygets andra fix i loggen. '
+      + '(3) PILOT 761 265606970: notis vid Kanalinfarten 12:33:02 vid avgång från kajen (U51) och vid '
+      + 'Olidebron 13:10:29 på 223 m utan korsning, och texten "En båt på väg mot Klaffbron, beräknad '
+      + 'broöppning om 10–18 minuter" med henne som enda båt 12:33–12:38 och 13:07–13:14 (INV-14W WARN '
+      + '12:38:45 och 13:14:15). '
+      + '(4) MERIT 236108000 väntade vid Järnvägsbron 29/11: notisen "om 6 minuter" 11:25:06 kom 1726 s före '
+      + 'korsningen, och varningen Stridsbergsbron#17 121,7 s före korsningen 11:55:29. '
+      + '(5) SKAGERN 210548000 1/12: "Inga båtar" 14:45:18–14:50:56 mellan "på väg mot Stridsbergsbron" och '
+      + '"väntar vid Järnvägsbron på väg mot Stridsbergsbron" (INV-14W WARN); notisen vid Järnvägsbron kom 15:05:43. '
+      + 'När en rättning gör utfallen rättare låses de om enligt U13.',
+  },
 ];

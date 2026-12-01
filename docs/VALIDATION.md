@@ -5,8 +5,8 @@ handboken för att köra, tolka och underhålla valideringsbatteriet — utforma
 för att fungera utan att någon minns historiken. Arkitekturen står i
 `ARCHITECTURE.md`; textformatet i `bridgeTextFormat.md`.
 
-Aktuellt 2026-11-15: banken har 25 låsta korpusar (519,1 h), senast
-fältkörning 3 som `20261114-34h` (§Riktad nyregistrering). Stycket nedan
+Aktuellt 2026-12-01: banken har 26 låsta korpusar (623,5 h), senast
+fältprov 4 som `20261127-104h` (§Riktad nyregistrering). Stycket nedan
 beskriver läget inför fältprovet i september.
 
 Aktuellt inför fältprov 2026-09-09: bankens 20 körningar är låsta i text,
@@ -1670,8 +1670,8 @@ docs/bridgeTextFormat.md; följderna: ARCHITECTURE §5). Mätt mot `8f3bd07` på
 ## Buggjägaren — diagnosverktyg, INTE en gate (2026-11-04)
 
 `tests/replay-validation/bugHunt/hunt.js` letar fel offline ur de låsta
-korpusarna (25 sedan 2026-11-15; de syntetiska världarnas kalibrering är fryst
-på de 24 före) och ur syntetiska världar med facit, så att appen inte behöver köras
+korpusarna (26 sedan 2026-12-01; de syntetiska världarnas kalibrering är fryst
+på de 24 före 2026-11-15) och ur syntetiska världar med facit, så att appen inte behöver köras
 live och felsökas i efterhand. Den **rapporterar bara**: den rättar ingenting,
 låser aldrig om facit, sätter aldrig `REGEN_*` och ändrar inte
 beslutsregistret. Därför ingår den inte i `npm run validate` eller
@@ -2398,6 +2398,20 @@ inspelat startminne (`20260909-80h`, `20260917-7h`, `20260917-16h`,
 `20260918-7h`, `20261114-34h`); `20260917-7h` är fortfarande ofullständig fångst.
 Buggjägarens kalibrering är fryst på de 24 korpusarna före låsningen, så
 jägaren varnar för den ändrade banken tills kalibreringen frysts om.
+
+**`20261127-104h` (2026-12-01).** Fältprov 4 (appversion `a7e83bb`, 104,37 h,
+3 071 AIS-poster från båda källorna med startminne) är bankens första
+vinterkorpus och den första som låses ur en numrerad fångst (U71): en appstart,
+en fångstström, inga tidshål och svansen bevisad med stoppfilen. Båda grindarna
+gröna (integriteten OK på `a7e83bb` och `375f806`, fassvepet med sex
+förskjutningar med och utan monitoring utan undantag). Låst: 74 närnotiser,
+24 öppningsvarningar, 24 målpassager, 36 mellanpassager och 269 texter, fullt
+händelsefacit och 74 rådatakorsningar/zonbesök med ett tidsintervall. Fältets
+egen logg är facit, och replayn återger dess notiser, varningar och texter utan
+innehållsskillnad. De delade filerna fick bara den nya id-posten, och alla äldre
+golden-, GT- och korpusfiler har samma SHA-256 som före. **Banken har därmed 26
+låsta korpusar, 623,5 h**, alla med låsta öppningar, 13 med fullt händelsefacit
+och sex med inspelat startminne (de fem ovan och `20261127-104h`).
 
 ## Kända fällor för den som skriver nya tester
 

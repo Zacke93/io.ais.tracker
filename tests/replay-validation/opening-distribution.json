@@ -138,5 +138,11 @@
     "Klaffbron:southbound": 2,
     "Stridsbergsbron:northbound": 2,
     "Stridsbergsbron:southbound": 2
+  },
+  "20261127-104h": {
+    "Klaffbron:northbound": 7,
+    "Klaffbron:southbound": 5,
+    "Stridsbergsbron:northbound": 7,
+    "Stridsbergsbron:southbound": 5
   }
 }

@@ -162,6 +162,12 @@
    "jsonl": "ais-replay-20261114-091621.jsonl",
    "crossings": 24,
    "inferred": 0
+  },
+  {
+   "id": "20261127-104h",
+   "jsonl": "ais-replay-20261127-112651.jsonl",
+   "crossings": 74,
+   "inferred": 1
   }
  ]
 }
