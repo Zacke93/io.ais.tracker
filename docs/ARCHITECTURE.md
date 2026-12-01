@@ -1556,7 +1556,10 @@ båt.
   Järnvägsbron) kommer varningen 907 s före korsningen i stället för 105 s. En
   långsam ökning till 2,9–3,1 kn ger kortet "3" när 5,5–5,75 min återstår
   (basen 4 med 3,0 kvar). Båda låses i `opening-accel-motfall`. Inget sådant
-  fall finns i rådatan, och buggjägaren genererar aldrig mönstret ökning → kö.
+  fall finns i rådatan, och buggjägaren genererar aldrig mönstret ökning → kö. Storleken
+  i ett rutnät (omgång 12, U100, ingen ändring): i 864 byggda världar där en båt
+  kryper i 1,0–1,4 kn, rycker 30–100 m i 2,8–4,5 kn och väntar 2–30 min igen var
+  kortet för Stridsbergsbron mer än 5 min för lågt i 442 och mer än 10 min i 330.
   **Bara AISHub-takt:** med tät klass A (fix var 2–10 s) eller blandad källa
   visar två nya fix i rad aldrig 0,8 kn ökning, så regeln utlöses inte där;
   LIDAN-formen får då basens 128–130 s. Vinsten gäller i praktiken AISHub. **Mätt:** i
@@ -3889,6 +3892,45 @@ fallet ovan. Dagens beteende är låst som känd gräns i
 och i scenarierna "kryp-0,7kn-i-kön-… (känd gräns, U60 avstått)" och
 "kryp-0,7kn-ryck-60m-och-ny-väntan (känd gräns, U60 avstått)"; en krypregel
 fäller dem och ska låsas om först efter ett nytt rycksvep.
+
+**Känd gräns: för hög siffra efter en kort väntan vid en mellanbro (U97, omgång
+11).** Efter en väntan på två–tre AIS-värden vid en mellanbro, där inbromsningens
+sista värde är 0,5–0,99 kn så att familj E inte känner igen avgången, är
+minutsiffran för hög i ett till två värden efter släppet: fältprov 4, FROG CYGNUS
+2026-11-28 söderut, "om 11 → 8" och kortet "eta 11" där 6,1 → 5,0 min återstod
+till Klaffbron. U95 (en registrerad passage av mellanbron som avgångsbevis)
+prövades och avstods: i `measure:eta` blev 11 påståenden bättre och 9 sämre (alla
+1–3 min för låga), vilket bryter U28, och 3 av 6 ändrade öppningskort blev för
+låga, eftersom båtar ofta saktar in eller köar före målbron efter mellanbron.
+Passagen bevisar att väntan vid mellanbron är över, inte att båten inte väntar vid
+målbron. Låst i scenariot "kort-väntan-norr-om-Järnvägsbron-söderut-passage-i-4,7kn
+(känd gräns, U97)".
+
+**Känd gräns: texten och öppningsvarningen kan säga olika tal i samma ögonblick
+(U100, omgång 12).** Varningen för Stridsbergsbron norrut räknas med
+fartökningsregeln (rask fart 5 kn) när en båt tar upp farten strax före
+Järnvägsbron, medan brotexten räknar på medelfarten av de tre senaste
+fartvärdena, utjämnad och klampad. Fältprov 4, SKAGERN 2026-12-01 15:05 UTC:
+texten "om 11" och varningen "3 min"; Stridsbergsbron korsades 2,8 min senare
+(notisen "om 3" i samma sekund gällde Järnvägsbron). I 887 timmars underlag (25
+korpusar, fältkörningarna k1–k4 och fältprov 4) skilde text och kort mer än 2 min
+vid 29 av 244 varningar, alltid med kortet lägre; kortet var närmare sanningen i
+13 och texten i 14. Bara korten från fartökningsregeln var klart rättare, 7 av 7,
+och texten når "strax" 1–3 min senare. De övriga 22 är kort som avfyras på
+deadline 2,5–5 min efter båtens senaste fix och räknar ned kedjans tal; de var
+för låga i 15 fall. Att låta texten följa regelns tal prövades och avstods: i den
+inspelade trafiken blev 5 påståenden i `measure:eta` bättre och inget sämre, men
+i 864 byggda världar där en båt kryper i 1,0–1,4 kn, rycker till 2,8–4,5 kn och
+väntar igen blev texten sämre i 526 min mot 159 rättare, uppstegen om minst 2 min
+gick från 12 till 104 och ny klart för låg text stod i 59,5 min. Med 4 kn i
+stället för 5 minskade uppstegen (till 54) och den för låga texten (till 25 min)
+till ungefär hälften, men texten blev fortfarande sämre i 400,5 min mot 139,5
+rättare. Regeln kan inte skilja ett ryck
+från en avgång (samma lärdom som U56, U60 och U95); för kortet är det ett
+engångspris, för texten inte. Låst i scenarierna
+"kryp-1,4kn-ryck-60m-i-3,5kn-och-ny-väntan-300m-före-Järnvägsbron (känd gräns,
+U100)" och "kryp-0,9kn-sedan-1,7-2,5-3,4-5,1kn-förbi-Järnvägsbron (känd gräns,
+U100)".
 
 **Köare 300–800 m före en bro får inget eget skydd (U62, mätning 2026-11-24;
 omprövad efter fältprov 4 i U101, 2026-12-01).**
