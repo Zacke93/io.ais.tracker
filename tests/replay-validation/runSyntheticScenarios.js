@@ -969,27 +969,37 @@ const U101_SCENARIOS = [
       ...U101_GEMENSAMT,
       // Klaffbron passeras ca 1 020 s in, målbron tas bort ca 1 260 s och kommer
       // tillbaka ca 1 800 s när hon kryper (mätt på 375f806, deterministiskt).
+      // Fönstren har minst 30 s marginal mot utfallen. Stridsbergsbrons kort
+      // kommer 3–4 min före passagen men säger "eta 30" (deadline): kortet tar
+      // kedjans tal, som efter krypet räknas på den låga medelfarten och har samma
+      // storlek som texten (om 32 → 27). Det är den kända gränsen för siffran
+      // efter kryp (U60, U100); talet låses inte, bara att kortet kommer före
+      // passagen.
       textCountWindows: [
         {
-          bridge: 'Stridsbergsbron', fromS: 1030, toS: 1250, min: 1,
+          bridge: 'Stridsbergsbron', fromS: 1030, toS: 1200, min: 1,
         },
         {
-          bridge: 'Stridsbergsbron', fromS: 1290, toS: 1780, max: 0,
+          bridge: 'Stridsbergsbron', fromS: 1290, toS: 1750, max: 0,
         },
         {
-          bridge: 'Stridsbergsbron', fromS: 1810, toS: 2510, min: 1,
+          bridge: 'Stridsbergsbron', fromS: 1900, toS: 2510, min: 1,
         },
       ],
     },
   },
-  // 9412: motfallet som dagens skydd klarar: samma fartyg väntar i stället
-  // 190 m söder om Järnvägsbron (ca 450 m från Stridsbergsbron, inne i
-  // kö-zonen och Järnvägsbrons skyddszon) och står kvar i texten hela väntan.
+  // 9412: motfallet som dagens kö-zon klarar: samma fartyg väntar i stället
+  // 320 m söder om Järnvägsbron, ca 575 m från Stridsbergsbron. Där håller
+  // bara kö-zonen (600 m från målbron) kvar målbron: Järnvägsbrons skyddszon
+  // (300 m) når inte dit, och fartgrinden (0,1 kn på 300–500 m) fäller 0,1 kn.
+  // Bandet där bara kö-zonen gäller är ca 40 m (300–341 m söder om
+  // Järnvägsbron). Hon står kvar i texten hela väntan. Krymps kö-zonen till
+  // 300 m fäller scenariot (prövat på 375f806).
   {
-    name: 'köare-190m-före-Järnvägsbron-inne-i-kö-zonen (motfall U101)',
+    name: 'köare-320m-före-Järnvägsbron-hålls-av-kö-zonen (motfall U101)',
     seed: 9412,
     vessels: [U101_FARTYG_N('941200002', 'SYNT-U101-KOZON', [
-      { toS: S_JARNVAG - 190, speedKn: 4, intervalS: 60 },
+      { toS: S_JARNVAG - 320, speedKn: 4, intervalS: 60 },
       {
         stopS: 12 * 60, stopIntervalS: 60, stopSog: 0.1, stopCogDeg: 20,
       },
@@ -999,7 +1009,7 @@ const U101_SCENARIOS = [
       ...U101_GEMENSAMT,
       noDefaultWhileStopped: true,
       textCountWindows: [{
-        bridge: 'Stridsbergsbron', fromS: 970, toS: 2330, min: 1,
+        bridge: 'Stridsbergsbron', fromS: 970, toS: 2450, min: 1,
       }],
     },
   },
