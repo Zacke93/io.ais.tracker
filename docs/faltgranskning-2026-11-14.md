@@ -3417,7 +3417,8 @@ appstart (BLADE 8,5 minuter, HOKUS POKUS 2).
 
 **Borttagningarna.** Appen tog bort målbron för låg fart eller stopp tio gånger. Ingen av
 båtarna korsade bron inom 60 minuter: fem låg kvar i timmar (bland dem AIR 14 timmar och
-PRICKBJORN 18), två vände, och de övriga korsade aldrig eller först efter 72–93 minuter.
+PRICKBJORN 18), två vände, och de övriga korsade aldrig eller först efter 72–93 minuter. (Se
+21.5: fältprov 4 gav det första motexemplet, och VIRGO korsade efter 158 minuter.)
 
 **Väntorna.** Av 57 väntor i farleden som slutade med passage inom en timme låg 54 inom 300 m
 från en öppningsbar bro, där skyddszonen håller kvar målbron. Två låg längre ut (ANTJE 432 m,
@@ -3441,7 +3442,8 @@ som rapporterade 0,3–0,5 kn. Verkliga stilla båtar sänder 0–0,2 kn.
   i `docs/ARCHITECTURE.md` (om köare i luckan ska skyddas av något annat än kursbruset). Felet
   finns inte i inspelad trafik, regeln tog rätt beslut tio gånger av tio, och en väntare går
   inte att skilja från en lotsbåt eller långliggare i det bandet. Riktningen är ägarens från
-  2026-07-18: hellre tyst än falsk måltext.
+  2026-07-18: hellre tyst än falsk måltext. (Se 21.5: fältprov 4 gav det första motexemplet; U62
+  står kvar enligt U101.)
 - **U63. En stilla båt efter omstart eller vid första kontakt: ingen ändring nu.** Storleken är
   fyra episoder och cirka 40 minuter i hela underlaget, notisen kommer ändå när båten rör sig,
   och båda vägarna att rätta det för in en ny risk för falsk text.
@@ -3492,7 +3494,8 @@ Uppföljning:
   verkliga i scenarierna och frånvarande i 28 körningar. Scenariots båt (stadig kurs, 0,4 kn i
   30 minuter) finns inte bland 5 273 inspelade stillaminuter.
 - **Det omvända måttet avgör priset.** Att räkna vad båtarna gjorde efter att regeln slagit till
-  (tio av tio gick inte) sade mer än att räkna luckor.
+  (tio av tio gick inte) sade mer än att räkna luckor. (Se 21.5: fältprov 4 gav det första
+  motexemplet.)
 - **En prototyp i fältkörningarna visar priset tidigare än ett svep.** Den vidgade kö-zonen såg
   bra ut i byggda världar och gav bara falska texter i fält.
 
@@ -5395,3 +5398,347 @@ på basen). Kandidaterna gick från 19 kluster med 450 utslag till 16 kluster me
 **Slutsatsen:** appens utfall är oförändrat i alla uppspelningar, och jaktens utslag är desamma i
 alla världar utom där U93 verkar (en värld med slumpfrö 2) och där oraklet klassar om (20.7). Registret känner nu igen större delen av de utslag som utretts,
 och det som står kvar som kandidater är det registret medvetet inte förklarar.
+
+## 21. Omgång 12: fältprov 4 genomgånget, 1 december 2026
+
+Tillagt 2026-12-01. Fältprov 4 gick på `a7e83bb` (omgång 9) från 2026-11-27 10:27 UTC och
+stoppades ordnat 2026-12-01 18:49:41 UTC på ägarens besked ("Du kan avsluta körningen nu och börja
+analysera allt"), efter 104,4 timmar. En båt var mitt i kanalen när beskedet kom; stoppet väntade
+35 minuter tills hon var igenom och texten åter sade "Inga båtar", så att körningen inte slutar mitt
+i en genomfart. Omgång 12 är genomgången av provet. Den ändrar ingen appkod: det som lades till är
+provet som låst korpus, syntetiska scenarier som låser de kända gränser provet visade, och
+dokumentation. Besluten U98–U101 fattade dirigenten på ägarens uppdrag, och ägaren kan ändra vart
+och ett. Alla tider är UTC om inget annat sägs, och ledtider är mätta i positionernas egen tid
+(korsningen av brolinjen räknad ur positionerna före och efter den), inte mot appens bokföring.
+
+Spåren:
+
+- **Grindarna och låsningen (G):** logg-integriteten, fassvepet, fältet mot uppspelningen, och
+  provet som korpus `20261127-104h` (21.1, 21.8).
+- **Fartyg för fartyg (F):** varje notis, varje öppningsvarning och brotexten halvminut för
+  halvminut mot rådatan (21.2).
+- **Driften (D):** appen, källorna, vakten, larmet och loggfångsten: gjorde omgång 9 det den
+  skulle? (21.3)
+- **Notisen efter korsningen (S):** mätning över allt inspelat och tre prototyper (21.4, U98).
+- **Båten som försvann ur texten under väntan (K):** U62 prövat på nytt underlag (21.5, U101).
+- **Texten mot kortet (E):** minutsiffran efter väntan och kryp, fjärde försöket (21.6, U100).
+
+Spåren F och D ändrade ingenting i repot. I integrationsgrenen `omg12/integration`, ovanpå `main`
+`375f806`: G `28e6b70` (fältprov 4 låst som korpus) och `7a439ea` (granskningens villkor:
+ledtiderna i positionernas egen tid, klassningen i noten, regressionstestet och registerposten för
+U99); S `29f0106` och `e17e117` (scenarierna 9401–9403 och stycket om U98 i `docs/ARCHITECTURE.md`),
+sammanslagna i `199aafd`; K `dcfb323` och `088547d` (scenarierna 9411–9413 och U62-stycket
+omskrivet), sammanslagna i `d9539eb`; E `415dc9c` och `f19a639` (scenarierna 9421–9423 och styckena
+om U97 och U100), sammanslagna i `2fb7da7`; antalet scenarier (265), WARN-baslinjen, driftens två
+meningar under U66 och U73 och granskarens två anmärkningar på `7a439ea` i ``b6abfd7``; det här
+avsnittet i en egen dokumentcommit och slutbatteriet (21.10) i en sista. De tre scenariocommitsen
+granskades av en oberoende granskare: S godkänd, K och E godkända med villkor (K: motfallet 9412
+prövade Järnvägsbrons skyddszon i stället för kö-zonen, och två meningar sade mer än som var mätt;
+E: 9423 hängde på två spärrar i stället för den enda som fältfallet hade, och en mening om
+4 kn-varianten stämde inte). Rättningscommitsen `e17e117`, `088547d` och `f19a639` är granskade och
+godkända i ett andra varv.
+
+### 21.1 Körningen och grindarna
+
+- **En start, inga hål.** 104,37 h på en appstart och en fångstström, 506 087 loggrader, 3 071
+  positioner (2 467 från AISHub, 604 från AISstream). Loggskriptets dom: "Logg-integritet: OK
+  (korpuslåsning tillåten)". Inga tidshål (311 217 intervall, största lucka 30 s), källbokföringen
+  OK, löpnumren 1–3 588 hela med 0 poster återställda ur omsändningarna, och svansen bevisad med
+  stoppfilen (loggen tyst 8 s vid stoppet). Fältprov 2 och 3 hade hål i loggströmmen (tre
+  respektive två) och kunde inte låsas (14.6, 19.1); fältprov 4 är den första körningen som låses
+  ur den numrerade fångsten. Läkningen av hål (U71) behövdes aldrig och är fortfarande oprövad i
+  fält.
+- **Fältet mot uppspelningen.** 74 av 74 notiser, 24 av 24 öppningsvarningar och 269 av 269
+  texter är lika i innehåll och ordning. Två tidsskillnader, båda förklarade: första "Inga
+  båtar"-texten kommer 13 s senare i uppspelningen (harnessen har ingen enhetsstart), och
+  varningarna 0,3–0,7 s tidigare (fältets tid är kortets kvittens; den kända gränsen om Homeys
+  I/O-latens i `docs/VALIDATION.md`).
+- **`a7e83bb` mot `main` (`375f806`).** Notiser, varningar, passager och texter är lika rad för
+  rad och på millisekunden, med och utan monitoring. Omgång 10 och 11 hade alltså visat exakt
+  samma sak på den här trafiken. Det säger inget om omstartsvägen (O1, U84), som trafiken inte
+  prövar: provet hade ingen omstart.
+- **Fassvepet** är grönt med och utan monitoring, utan undantag. Granskaren körde 22 varianter,
+  bland dem förskjutningarna −7, −13, −28, −40 och −55 s, och buggjägarens fasrelation som
+  flyttar hela korpusen (7 varianter): alla rena.
+- **Fartspikskandidater** (`ETA_SOG_SPIKE_CANDIDATE`, U28): 0.
+
+### 21.2 Vad användaren fick se
+
+Trafiken var tolv genomfarter med lastfartyg (söderut WILSON ELBE, CAROLINA, FROG CYGNUS, LIDAN
+och WILSON MAIN; norrut WILSON BREST, WILSON MAIN, MERIT, ORANESS, ALICE, SKAGERN och SPIKEN),
+aldrig två samtidigt, och lotsbåten PILOT 761 vid sin kaj vid Kanalinfarten.
+
+**Notiserna.** 74, alla kvitterade av Homey: 72 för de tolv genomfarterna, exakt en per bro och
+genomfart och med rätt riktning, och två för lotsbåten (21.7). Ingen passage utan notis. Av de 60
+bronotiserna kom 58 före korsningen, i median 79 s före. Två kom efter (21.4). Notisens
+minuttal låg inom 1 min från utfallet i 47 av 59 och inom 2 min i 55.
+
+**Öppningsvarningarna.** 24 av 24 kom före korsningen: 105–1 114 s, median 341 s. Ingen falsk,
+ingen utan passage inom en timme, ingen passage utan varning. Alla 26 tillbakadragna armeringar
+var rätta (24 efter passagen, 2 vid lotsbåtens vändningar). Kända mönster som syntes:
+
+- Stridsbergsbron norrut får varningen 105–200 s före (alla 7; U56). Kortast var MERIT, 105 s,
+  efter 23 min stilla vid Järnvägsbron (U79). `replay:openings` flaggar den som tunn ledtid.
+- Varningen sade som mest 4,9 min fel: FROG CYGNUS vid Klaffbron, "11 min" där 6,1 återstod (U97).
+
+**Brotexten.** 387 minuter med en båt i texten, prövade var 30:e sekund.
+
+| Mått | Fältprov 4 | Fältprov 3 |
+|---|---|---|
+| Timmar / genomfarter | 104,4 / 12 | 67,7 / 8 |
+| Bronotiser efter korsningen | 2 av 60 | 0 av 40 |
+| Öppningsvarningar före korsningen | 24 av 24 | 16 av 16 |
+| Varningens ledtid, minst / median / störst | 105 / 341 / 1 114 s | 129 / 407 / 624 s |
+| Minutsiffran sann (sommarbokslutets regel, 19.2) | 64 % | 67 % |
+| Felminuter per timme med båt (siffran mer än 2 min fel, eller annat fel) | 22,2 | 17,2 |
+| Text om passerad målbro, som längst | 93 s | 86 s |
+
+- **Siffran var mer än 2 min fel i 121 av 387 minuter**, varav mer än 5 min i 37,5. 46 av dem är
+  båtar norrut som ökar från cirka 3 till 4–5 kn mellan Kanalinfarten och målbron: siffran blir
+  2–5 min för hög men ligger inom 25 % av den verkliga tiden (ingen accelerationsmodell, 14.6).
+  Av resten står CAROLINA för 27,5 minuter: söderut saktade hon in från 6,5 till 1,9 kn norr om
+  Stridsbergsbron och ökade igen, och siffran var först för låg och sedan för hög. Det mesta av
+  det övriga är väntan vid Järnvägsbron: för låg siffra före väntan (MERIT "om 9 → 6" när 38 → 27
+  min återstod; ingen kömodell, 14.6 och 19.8) och för hög efter (21.6).
+- **Övriga fel: 22 minuter.** 12,5 är lotsbåtens utflykter (21.7), 5,5 är SKAGERN som försvann
+  ur texten (21.5), och resten är "strax" för tidigt (1,5 min) och vänttext medan SKAGERN kröp
+  (2,5 min, U53, avsiktligt).
+- **"Inga båtar" stod rätt i 5 875 av 5 880,5 minuter.**
+- Fel målbro: 0 (lotsbåtens utflykter räknas för sig, 21.7). Fel antal: 0. "Väntar vid" en målbro
+  (U65): visades aldrig, eftersom ingen båt väntade vid en målbro. Vänttext vid Järnvägsbron: 4
+  gånger, 43,7 min, rätt utom de 2,5 minuterna under kryp.
+- Fältprov 4 har fler felminuter per timme än fältprov 3 därför att fler båtar gick norrut (7 av
+  12 mot 3 av 8), där restiden är svårast, och därför att CAROLINA saktade in och två båtar
+  (MERIT och SKAGERN) väntade länge.
+
+### 21.3 Driften: omgång 9 i fält
+
+Fältprov 4 var det första provet på omgång 9.
+
+- **Appen.** En start, ingen krasch, en enda felrad (den kända om att processens minne inte kan
+  läsas på plattformen). Minnet gick 14,1 → 19,8 MB och låg plant från dygn 3 (gränsen är 70 MB).
+  Aldrig fler än två fartyg i systemet, städtimrarna alltid lika många som fartygen, och inget
+  låg kvar efter någon resa.
+- **AISHub.** 5 558 hämtningar, 0 fel, svarstid i median 92 ms, längsta tid utan lyckad hämtning
+  70 s. Positionerna var i median 25,7 s gamla när de kom.
+- **AISstream** var glesare än i något tidigare prov: 6,1 positioner per timme (fältprov 3: 7,4;
+  fältprov 2: 17,8). Alla fyra handskakningar lyckades (fältprov 3: 113 av 162 löpte ut), och den
+  sista anslutningen höll i 71 h.
+- **Vakten (U66).** 91 beslut, alla enligt regeln: 88 avstod omstart vid 20–21 min tystnad
+  eftersom AISHub bara gett 6–14 positioner under tiden, och 3 startade om på beviset
+  (2026-11-28 06:04:39, 18:43:52 och 19:24:53). Fältprov 3 hade 48 omstarter på 68 h, och den
+  gamla regeln hade gett 95 på den här trafiken. Ingen av de tre omstarterna lagade något mätbart,
+  men var och en kostade bara 0,2 min utan anslutning.
+- **Kvällen 2026-11-28 17:12–19:48 levererade AISstream ingenting på 156 minuter**, fast
+  anslutningen svarade på ping. Två nya anslutningar efter omstarterna var också tysta, så felet
+  låg troligen hos AISstream och inte i appen (härlett, inte bevisat). Ingen båt var i kanalen,
+  och AISHub bar datan. Priset för U66 och U73 just då: första omstarten kom 71 min senare och
+  larmet 93 min senare än med den gamla regeln.
+- **Larmet (U73)** gick en gång, 2026-11-28 19:10:53, efter 118 min tystnad och efter vaktens
+  omstart, som U73 lovar. Det var befogat. Den gamla regeln hade gett fem larm, alla vid vanlig
+  gles täckning. Larmet gick ut som två nästan lika notiser i samma sekund (basnotisen och
+  entimmesnivån): den kända gränsen under U73, nu sedd i fält första gången.
+- **Sammanslagningen av källorna.** 465 avslag, alla dubbletter eller positioner äldre än den
+  godtagna. Ingen position avvisades som borde ha godtagits. Inget GPS-hopp flaggades och inget
+  missades; alla 23 stora förflyttningar stämmer med farten. Två verkliga manövrer hos lotsbåten
+  (2026-12-01 12:36 och 12:37) flaggades som osäkra positioner, och notisvägen väntade cirka
+  1,5 min; ingen notis påverkades (rätt enligt konstruktionen).
+- **Leveransen till Homey.** 74 av 74 notiser och 24 av 24 varningar kvitterades (median 0,4 s,
+  som längst 0,5 s), alla textskrivningar kvitterades, och texten som lästes tillbaka stämde
+  varje gång.
+- **Det provet inte kunde pröva:** sändare som inte är fartyg (U69: bara tolv sändare förekom,
+  alla fartyg), den längre handskakningsgränsen (U67), klocksteg (U72), läkningen av hål (U71),
+  omstart av appen, nätavbrott, fel hos AISHub, och två genomfarter samtidigt.
+- **Ett lågt fältbelägg till U66:s kända gräns:** AISstreams tystnader kommer i klumpar. Med
+  oberoende missar väntas cirka 0,4 tystnader som når beviset (31 AISHub-positioner) på 104 h;
+  provet hade två. Regeln ändras inte: en högre gräns skulle försena lagningen av en verklig
+  hängning. Meningen står under U66:s kända gräns (3) i `docs/ARCHITECTURE.md`, och larmets två
+  notiser under U73:s kända gräns (1).
+
+### 21.4 Notisen efter korsningen (U98)
+
+**Situationen.** WILSON MAIN gick söderut 2026-12-01 i 9,5 kn. Två positioner från AISHub låg
+90 s isär: 352 m före Stridsbergsbron och 93 m efter, räknat längs farleden. Zonen på 300 m
+hoppades över, och notisen kom 01:27:49, 25 s efter korsningen, som "har precis passerat" (sant).
+Öppningsvarningen för samma bro hade gått 290 s före korsningen. WILSON ELBE 2026-11-27 vid
+Stallbackabron: en position 338 m från bron och nästa 35 m efter (30 m bortom brolinjen), notisen
+8 s efter korsningen, som "närmar sig … strax" (20.1).
+
+**Mätningen** över allt inspelat (bankens 25 korpusar, de fyra tidigare fältkörningarna och
+fältprov 4): 27 av 1 049 broöverfarter med notis fick den efter korsningen utan att källorna var
+tysta (sommar 15 av 790, vinter 12 av 259). Median 8 s efter, som längst 68 s. 13 av de 27 är
+Stallbackabron, som inte öppnar. Vid Klaffbron och Stridsbergsbron (9 fall) kom öppningsvarningen
+före korsningen varje gång. De stora förseningarna i banken (193 på sommaren) är tystnad i
+källan, den kända gränsen U70.
+
+**Tre prototyper, alla avstådda.** Notis på framräknad tid rättar 23 av 27 men flyttar 635
+notiser: 43 kommer mer än fem minuter för tidigt och 16 går för båtar som aldrig passerar. En zon
+som följer farten rättar 6, ger en falsk notis 512 m från bron och bryter gränsen på 400 m. Att
+räkna fram AISHub-positionens ålder rättar 12 utan nya falska notiser, men gör 23 påståenden i
+`measure:eta` sämre (U28) och flyttar åtta låsta korpusar.
+
+**Beslut U98: känd gräns, ingen ändring.** Felet är sekunder, det viktiga beskedet kom i tid
+varje gång, och varje rättning kostar mer än den ger. "Närmar sig" från en position bortom linjen
+förekommer fyra gånger i allt inspelat, alla vid Stallbackabron och 3–8 s efter korsningen; det
+står kvar under den öppna frågan om passerad form redan på passagepositionen. Scenarierna
+9401–9403 låser beteendet.
+
+### 21.5 Båten som försvann ur texten under väntan (U62 på nytt underlag, U101)
+
+**Situationen.** SKAGERN gick norrut 2026-12-01, korsade Klaffbron 14:40:35 och låg sedan stilla
+från 14:43 cirka 214 m norr om bron, i cirka tolv minuter, innan hon kröp vidare mot Järnvägsbron.
+Hon låg 36 m från Kajens mittlinje, strax utanför kajzonen och långt utanför kö-zonen (1 035 m från
+Stridsbergsbron). 14:45:18 togs målbron bort för låg fart, och texten sade "Inga båtar är i
+närheten av Klaffbron eller Stridsbergsbron" i 5,5 minuter, tills hon drev mot bron och fick "En
+båt väntar vid Järnvägsbron på väg mot Stridsbergsbron". Hon korsade Stridsbergsbron 23 min efter
+borttagningen, och varningen kom 154 s före.
+
+**Beslutet som prövades.** U62 (omgång 7) lämnade luckan orättad på mätningen att målbron tagits
+bort tio gånger i inspelad trafik och att ingen av de tio båtarna korsade bron inom en timme.
+SKAGERN är den elfte och det första motexemplet.
+
+**Mätningen** (30 körningar, 888 h). U62:s tio fall står sig. Oberoende av appens beslut finns 92
+stopp efter en korsad målbro: 84 ligger där målbron redan hålls kvar, 8 utanför alla skydd. Av de
+åtta fortsatte två inom 30 min (SKAGERN, och ANTJE som kröp och syntes hela tiden), och sex blev
+liggande, vände eller fortsatte först efter 74 min, alla i Kajens eller Gästhamnens kajzon. Alla
+åtta hade korsat en målbro 2,5–11 min tidigare, så "nyss korsad målbro" skiljer inte en väntare
+från en liggare. Det som skiljer är platsen, farled eller kajzon, och den använder appen redan.
+Kostnaden i dag: 5,5 min i hela underlaget, 1 av 115 passager av Klaffbron norrut, uppskattat tio
+fall om året med stor osäkerhet.
+
+**Prototypen** (behåll målbron högst T minuter efter en korsad målbro för en stilla båt utanför
+kajzonerna, prövad med T = 10–30) stänger SKAGERNs lucka med rätt text och ändrar ingenting annat i
+de 30 körningarna (inga notiser, inga varningar); grindarna och `measure:eta` (3 268 av 3 268
+påståenden oförändrade) kördes med 30 minuter. I de byggda scenarierna ger den med 10 minuter 24
+min falsk vänttext för fyra liggare i farleden, mot 18 min där en båt som fortsatte stod i texten
+(16 min "ETA okänd" och 2 min med för låg siffra).
+
+**Beslut U101: U62 står kvar.** Nyttan vilar på ett enda fall, skillnaden mot en liggare vilar
+på kajzonens kant (36 m mot zonens 30), regeln hjälper inte en båt som väntar inne i kajzonen, och
+ägarens riktning är "hellre tyst än falsk måltext". Stycket i `docs/ARCHITECTURE.md` är omskrivet:
+påståendet att ingen av båtarna korsade bron stämmer inte längre. Prototypen är sparad, ofarlig i
+all inspelad trafik, och ett andra fältfall bör räcka för att ta in den. Scenarierna 9411–9413
+låser dagens beteende (9411), motfallet där kö-zonen håller kvar målbron (9412) och en liggare på
+samma plats som hålls utanför texten i tre timmar (9413).
+
+### 21.6 Minutsiffran efter väntan och kryp (U100)
+
+**Situationen.** SKAGERN kröp i 0,3–1,0 kn mot Järnvägsbron under vänttexten och satte sedan fart.
+Texten mot Stridsbergsbron sade "om 23 minuter" när 5,0 min återstod, sedan "om 16", "om 11" och
+"om 7". Öppningsvarningen sade "3 min" 15:05:55 och var rätt. Siffran var för hög efter varje
+väntan vid Järnvägsbron i provet (4 av 12 genomfarter), som mest FROG CYGNUS 6,7 min, MERIT 3,3,
+ORANESS 2,1 och SKAGERN 19.
+
+**Varför talen skilde sig.** Texten räknar på medelfarten av de tre senaste fartvärdena, utjämnar
+och får sjunka högst cirka fem minuter per uppdatering. Varningen kom från fartökningsregeln:
+avståndet delat med den nya farten.
+
+**Mätningen** (887 h). När kortet och texten skiljer mer än 2 min (29 av 244 varningar, kortet
+alltid lägre) var kortet närmast sanningen i 13 och texten i 14. Bara kort från fartökningsregeln
+var klart rättare (7 av 7), och de är få.
+
+**Prövat och fällt.** Att låta texten följa ett lägre utskick gör den sämre i 14 ögonblick redan
+i inspelad trafik. Att låta texten följa fartökningsregeln ger 5 bättre och 0 sämre påståenden i
+`measure:eta` och 17 min rättare text i inspelad trafik, men i 864 byggda världar med kryp och
+ryck blir texten sämre i 526 minuter mot 159 rättare, uppstegen om minst 2 min går från 12 till
+104, och en klart för låg siffra står i 59,5 minuter.
+
+**Beslut U100: känd gräns.** Det är fjärde gången idén faller (U56, U60, U95/U97, U100), varje
+gång på samma sak: ett ryck i kön går inte att skilja från avgången med det appen ser. Det som
+fattas är kunskap om när bron öppnar. Scenarierna 9421–9423 låser dagens beteende, bland dem
+fallet från omgång 11 (U97) som då lämnades olåst.
+
+### 21.7 Lotsbåten (U99)
+
+PILOT 761 låg vid sin kaj inne i Kanalinfartens zon i 98 timmar och rörde sig en enda gång,
+2026-12-01 12:29–13:17. Hon cirklade först söder om Olidebron, gick sedan norrut till 157 m från
+bron och vände. Texten sade "En båt på väg mot Klaffbron" med skiftande minuttal i sammanlagt
+12,5 minuter, och två notiser gick (Kanalinfarten 12:33, Olidebron 13:10). Ingen öppningsvarning:
+båda armeringarna drogs tillbaka vid vändningarna. I stunden var hon på väg norrut, och appen kan
+inte förutse en vändning: rätt i stunden, ingen åtgärd.
+
+När hon kom tillbaka in i Kanalinfartens zon 13:14:15 gick ingen ny notis. Buggjägaren flaggar
+det som utebliven notis. **Beslut U99: det är rätt.** Appens regel är att en båt som lagt ut från
+kaj inne i zonen och går söderut utan att ha korsat någon bro inte har lämnat kanalen. Registret
+har fått en smal post för fallet.
+
+### 21.8 Låsningen som korpus och granskningen
+
+Provet ligger i banken som `20261127-104h`: jsonl och inspelat startminne byte för byte som
+fältets, 74 notiser, 24 öppningsvarningar, 24 målbropassager, 36 mellanbropassager, 269 texter och
+fullt händelsefacit. Det är bankens andra novemberkorpus (efter `20261114-34h`), den längsta
+fältkorpusen och den första som låses ur den numrerade fångsten (U71, U77). Banken har nu 26
+korpusar och 623,5 timmar.
+
+En oberoende granskare gjorde om allt från fältets filer: filerna byte för byte, 74, 24, 24, 36
+och 269 poster mot fältloggens journalrader, referenserna genererade med repots egna verktyg på
+tre versioner, grindarna, batteriet och en genomsökning efter privata uppgifter. Dom: godkänd med
+villkor, inget blockerande. Villkoren gällde beskrivningen och är rättade i en egen commit:
+ledtiderna står i positionernas egen tid med domänen utskriven, "bankens första vinterkorpus" var
+fel, ett regressionstest låser de granskade fältfallen (`docs/VALIDATION.md`, riktad
+nyregistrering steg 3), och utfallen har fått sina klasser i korpusens beskrivning.
+
+**Andra varvet (`7a439ea`).** Noten mäter ledtiderna mot rådatans korsning i positionernas egen
+tid och ger mottagningstiden inom parentes: WILSON MAIN 24,8 s efter korsningen (14,6 s i
+mottagningstid), MERIT:s varning 105,7 s före (121,7 s), varningarna 105,7–1 114,1 s. Utfallen har
+klasser: U98 för WILSON MAIN och WILSON ELBE, U79/U56 för MERIT, U62 för SKAGERN i texten, U60/U97
+för minutsiffran efter kryp, lotsbåtens utflykter rätt i stunden och hennes återkomst rätt enligt
+U99. Regressionstestet `tests/november27-field-corpus.test.js` (9 test, med monitoring, mot
+rådatan i positionernas egen tid) låser byteexaktheten och startminnet, de tre kända
+WARN-raderna, exakt en notis per bro och genomfart, Kanalinfarten på första positionen inne i
+zonen, 58 av 60 brolinjenotiser före korsningen med de två U98-fallen som de är, 24 varningar före
+24 råa målpassager utan fantom, MERIT, SKAGERN och lotsbåten, och sist hela händelsefacit och alla
+269 texter. Registerposten KANALINFARTEN-KAJSTART-ÅTERKOMST (DESIGN, U99) ligger direkt efter
+FP8-posten, och registret har 63 poster. Mutanttestet
+(`tests/replay-validation/bugHunt/__tests__/x-u99-register.test.js`) visar att närliggande fel där
+appens regel kräver en notis blir kandidater: en båt som kom genom kanalen, en båt som kom
+söderifrån, en korsad bro i episoden, en episod som började i rörelse och en båt som stod kvar i
+texten. Över hela banken känner posten igen exakt ett utslag av tolv, lotsbåten 13:14:15, och
+buggjägarens T1 är kalibrerad igen (12 utslag, alla registrerade).
+
+Granskaren dömde andra varvet **godkänt** och gjorde om notens tal i positionernas egen tid,
+prövade posten med egna nio mutanter (ingen där appen gör fel känns igen; ett av de två rätta
+fallen känns igen och det andra blir kandidat, alltså är posten smalare än appen och inte bredare),
+körde posten över hela banken och visade att regressionstestet fäller när appen ändras och går i
+en ren utcheckning. Två anmärkningar, båda tagna i sammanslagningen: noten stavade postens namn med
+A i stället för Å (rättat), och FP8-postens predikat räknar zonposten vid själva Kanalinfarten som
+en passerad bro, vilket inte ger något felklassat utslag i dag (antecknat i `docs/BUGGJAKT.md` §7,
+inte rättat).
+
+### 21.9 Uppföljningslistorna, och ny uppföljning
+
+**Svar på 20.8:**
+
+1. Grindarna på den slutliga körningen med stoppfilen: gröna (21.1).
+2. Stallbackabron söderut, första positionen utanför 300 m och nästa förbi bron: 1 av 5 (WILSON
+   ELBE). Norrut 0 av 7.
+3. "Strax" efter passagen: median 31 s, som längst 93 s (i mottagningstid 19 och 61 s). Texten
+   byter alltid på nästa position.
+4. AISstream helt tyst: 156 min 2026-11-28, utan båt i kanalen (21.3).
+5. Långsam vändning som Fix D inte bekräftar (U92): förekom inte. Lotsbåtens två vändningar
+   bekräftades.
+
+**Svar på 17.9, 18.8 och 19.8 i korthet:** "väntar vid" en målbro visades aldrig; ingen passage
+under vänttext; en kö vid Kajen (SKAGERN, 21.5); inga ignorerade sändare, inga klocksteg, inga
+hål; inga omstarter av appen i fält; varningen efter väntan vid Järnvägsbron kom 105 s före
+(MERIT).
+
+**I nästa fältprov:**
+
+1. Det första provet på `main` med omgång 10 och 11: omstartsvägen (O1, U84) och U93 har aldrig
+   gått i fält.
+2. En andra båt som väntar i farleden norr om Klaffbron utanför kajzonen (21.5): det fall som
+   avgör om prototypen från U101 ska in.
+3. Larmet (U73): om de två notiserna i samma sekund återkommer, och om en tystnad någon gång når
+   taken (120 och 150 min).
+4. Läkningen av hål (U71), sändare som inte är fartyg (U69) och två genomfarter samtidigt:
+   oprövade i fältprov 4.
+5. Siffran för båtar norrut som accelererar (46 av 121 felminuter i fältprov 4).
+
+**Till nästa omgång, inte genomfört:**
+
+1. Åldersframräkning av AISHub-positionen i både notisen och notisens minuttal, mätt mot U28
+   (21.4): AISHub-notiser bygger i median på ett läge som är cirka 66 s gammalt.
+2. Texten säger "strax" medan notisen för målbron säger 5–8 min i tio fall i underlaget: inte
+   utrett.
+3. Punkterna i 20.8 "till nästa omgång" står kvar.
