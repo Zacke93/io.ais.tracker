@@ -287,7 +287,7 @@ Tre följder av principerna, förtydligade 2026-11-04:
 - Varje körning redovisar oanvända poster, så att inga amnestier ligger kvar efter en rättning.
 - Motorn ändrar aldrig registret. Ett kort kan föreslå en post med källa, om ägaren beslutar att utfallet är avsett.
 
-**Poster** (62, i registerordning; fem har verkan iOraklet):
+**Poster** (63, i registerordning; fem har verkan iOraklet):
 
 | Post | Klass | Gäller | Predikat | Källa |
 |---|---|---|---|---|
@@ -307,6 +307,7 @@ Tre följder av principerna, förtydligade 2026-11-04:
 | D4-RIKTNING-UNKNOWN | DESIGN | M-FAS (NOTISRIKTNING BYTT, ÖPPNINGSRIKTNING BYTT) | directionUnknown (belägg.nyRiktning) | reliability-spec D4 |
 | BN1-BOXKANT | KÄND_ÖPPEN | T1 | boxEdgeExit | helgranskning 2026-11-03, beslutspunkt 2 |
 | KANALINFARTEN-FP8-SYDGRIND | DESIGN | T1 | sydgrindUtanKanalrelevans(0,0009°) | ARCHITECTURE:780–785; etapp7-plan:485 |
+| KANALINFARTEN-KAJSTART-ÅTERKOMST | DESIGN | T1 `^NOTIS-UTEBLIVEN$` | kajstartÅterkomstUtanKanalrelevans(besökets första fix nordifrån in i zonen med kurs 135–225°; episoden, raderna bakåt utan glapp över 10 min, började stilla under MOVEMENT_PROOF_SOG_KN inne i zonen och inte norr om punkten med 0,0009°; ingen brolinje korsad i episoden i facit eller appens passager; båten inte i brotexten vid besökets första fix) | app.js#_getFlowTriggerCandidates (FP8-gaten, episodankaret); dirigentens beslut U99 (§7 nedan, omgång 12) |
 | SKIPPA-BRO-ÅLDER-17MIN | DESIGN | T1 | inferenceAge(17 min) | runSyntheticScenarios.js:2245–2248 |
 | D3-2H-DEDUP | DESIGN | T1, T11 | dedup2h(120 min) | reliability-spec D3 |
 | BESÖKSREGEL-2026-09-07 | DESIGN | T1 | sameVisit (även besök öppna i state) | TriggerPointVisitTracker.js#TriggerPointVisitTracker; ARCHITECTURE:854 |
@@ -752,6 +753,15 @@ Nattjaktens kandidatkluster om minutsiffran (F01, F02, F11, F12: 309 utslag) och
 - **C-BÄRARE-LÄMNADE-OMG11B** (MÄTGRÄNS, mekanism C): den som bar klausulen (ledaren, vid strax båtarna med imminent-flaggan) lämnade gruppen och nästa båts tid visas, också från strax och i en oscillation. Kraven: en bokförd passage vid bron mellan texterna som motsvaras av en **sann korsning i världens sanning** (högst 30 s efter och högst 900 s före bokföringen; mätt −25 till +483 s på 38 utslag), eller väntgruppen i den nya texten enligt appens domspår; den nya nivån håller. En falsk eller för tidig passagebokföring blir KANDIDAT. Gäller bara sanningsspåret. **INV-3 i invariants.js är oförändrad** (dirigentens beslut i andra varvet: invarianten vaktar också banken och ska inte bli mildare; en lättnad i första varvet litade på appens egen passagebokföring och togs bort).
 - **U92-VÄNDNING-UTAN-BEKRÄFTELSE-OMG11B** (KÄND_ÖPPEN, dirigentens beslut U92): en båt vänder och går därifrån under FIX_D_MIN_SOG (2,0 kn); appen rensar målbron (MOVING_AWAY, "Inga båtar") och sätter samma bro igen vid nästa fix innan Fix D bekräftat vändningen, så texten säger "på väg mot" bron bakom henne med stigande tid i upp till 10 min. Bunden till appens egna rader (harnessen bokför `targetChanges` ur [TARGET_CHANGE] och `journeyResets` ur TARGET_RECALC) och sanningens vändning. 0 gånger i banken, k1–k4 och falt5; rättas inte nu och **tas upp om mönstret syns i fält**.
 - **Kvar som kandidat:** de utslag där predikaten inte kan belägga mekanismen (se `dirigent/omg11/B/RESULTAT.md`).
+
+### Omgång 12 (2026-12-01): U99, kajstartarens återkomst
+
+Låsningen av fältprov 4 (`20261127-104h`) gav bankkalibreringen en oregistrerad T1-träff: lotsbåten PILOT 761 (265606970) lade ut från sin kaj inne i Kanalinfartens zon 2026-12-01 12:30 UTC (notis norrut 12:33:02), gick upp mot Olidebron (notis 13:10:29), vände söder om bron utan att korsa linjen och kom tillbaka in i zonen söderut 13:14:15 utan ny notis. Appens skäl i loggen är FP8-gaten (`app.js#_getFlowTriggerCandidates`, `[TRIGGER_POINT_SKIP] … southbound at Kanalinfarten without canal history (quay start in zone, leaving canal)`): södergående kräver kanalhistoria (passerad bro, målbro eller episodstart norr om punkten med TRIGGER_POINT_SIDE_MARGIN_DEG), och episodankaret är kajen. **Dirigentens beslut U99: rätt enligt designen.** Hon korsade ingen bro och lämnade inte kanalen.
+
+- **Varför KANALINFARTEN-FP8-SYDGRIND inte kände igen fallet, och vem som har rätt.** Predikatet `sydgrindUtanKanalrelevans` svarade "besöket är inte sydgående": riktningsprovet kräver att alla fixar med kurs inne i zonen från två minuter före besöket till två minuter efter dess slut ligger i sydbandet, och besöket varar här resten av körningen, med förtöjningens kurser åt alla håll. Hade riktningen godtagits hade nästa prov fällt det: zonbesöket som pågick vid korpusens start (rådatafacitets inferrerade post för Kanalinfarten) räknas som en passerad bro före besöket. Appen har rätt och predikatet är för strikt för kajstartare. Predikatet ändras inte (det har sin bankträff, S/Y DESIREE i 42h); en egen, smalare post läggs i stället.
+- **KANALINFARTEN-KAJSTART-ÅTERKOMST** (DESIGN, U99), direkt efter FP8-posten. Predikatet `kajstartÅterkomstUtanKanalrelevans` följer appens regel på raderna: besökets första fix kom nordifrån in i zonen (fixen före utanför radien och norr om den) med kurs i sydbandet; episoden (båtens rader bakåt utan glapp över 10 min) började stilla inne i zonen och inte norr om punkten med marginalen; ingen brolinje korsad i episoden, varken i rådatafacit, sanningen eller appens bokförda passager; och appen visade inte båten i brotexten som byggdes på besökets första fix.
+- **Mutantbevis** (`tests/replay-validation/bugHunt/__tests__/x-u99-register.test.js`, på korpusens replayresultat, appen orörd): basen ger DESIGN med posten. Varje mutant ger KANDIDAT, och posten själv är prövad och falsk: (1) WILSON ELBE, som kom norrifrån genom kanalen och korsade fem broar, utan sin notis vid Kanalinfarten ("episoden började … inte stilla vid kaj inne i zonen"); (2) PILOT 761 med en bokförd passage av Olidebron före återkomsten ("båten korsade Olidebron … i episoden"); (3) PILOT 761 vars episod börjar 13:09 på väg norrut ("episoden började 13:09:46 inte stilla vid kaj"); (4) PILOT 761 kvar i brotexten med målbro vid återkomsten ("appen visade båten i brotexten"). Dessutom MERIT utan sin notis norrut vid Kanalinfarten: KANDIDAT ("besökets första fix kom inte nordifrån").
+- T1 är därmed kalibrerad på den levande banken (26 korpusar).
 
 ## 8. Klustring, krympning och bekräftelse
 

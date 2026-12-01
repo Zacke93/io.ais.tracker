@@ -350,6 +350,23 @@
       "regel": "En sydgående båt vid Kanalinfarten får ingen notis utan kanalrelevans: ingen passerad bro och en episodstart som inte ligger norr om punkten (TRIGGER_POINT_SIDE_MARGIN_DEG 0,0009°). Bankträff: S/Y DESIREE (265731470) i 20260806-42h."
     },
     {
+      "id": "KANALINFARTEN-KAJSTART-ÅTERKOMST",
+      "klass": "DESIGN",
+      "datum": "2026-12-01",
+      "källa": "app.js#_getFlowTriggerCandidates (FP8-gaten vid Kanalinfarten: södergående kräver kanalhistoria, episodankaret, [TRIGGER_POINT_SKIP] \"quay start in zone, leaving canal\"); tests/replay-validation/bugHunt/lib/registry.js#PREDICATES (predikatet kajstartÅterkomstUtanKanalrelevans); docs/BUGGJAKT.md §7 (Omgång 12, U99: dirigentens beslut 2026-12-01)",
+      "gäller": {
+        "orakel": [
+          "T1"
+        ],
+        "klassRegex": "^NOTIS-UTEBLIVEN$"
+      },
+      "predikat": {
+        "namn": "kajstartÅterkomstUtanKanalrelevans",
+        "parametrar": {}
+      },
+      "regel": "U99: en båt som lägger ut från sin kaj inne i Kanalinfartens zon, vänder utan att ha korsat någon bro och kommer tillbaka in i zonen söderut har inte lämnat kanalen; ingen notis söderut är rätt (FP8-gaten läser episodankaret). Bankträff: PILOT 761 (265606970) i 20261127-104h, åter in 2026-12-01 13:14:15 UTC."
+    },
+    {
       "id": "SKIPPA-BRO-ÅLDER-17MIN",
       "klass": "DESIGN",
       "datum": "2026-08-08",

@@ -2070,6 +2070,74 @@ const PREDICATES = {
     },
   },
 
+  // U99 (omgång 12, PILOT 761 i 20261127-104h): en kajstartare i Kanalinfartens
+  // zon lägger ut, vänder utan att ha korsat någon bro och går tillbaka in i
+  // zonen söderut. Appens FP8-gate (app.js, [TRIGGER_POINT_SKIP] "quay start in
+  // zone, leaving canal") ger då ingen kandidat: södergående kräver kanalhistoria
+  // (passerad bro, målbro eller episodstart norr om punkten med
+  // TRIGGER_POINT_SIDE_MARGIN_DEG), och episodankaret är kajen. Predikatet är
+  // SMALT och följer appens regel på raderna: (1) besökets första fix inne i
+  // zonen kom nordifrån, dvs. fixen före låg utanför radien och norr
+  // om fixen inne, med kurs i sydbandet; (2) episoden (båtens rader bakåt utan
+  // glapp över maxGlappMin) började inne i zonen, stilla (under
+  // MOVEMENT_PROOF_SOG_KN) och inte norr om punkten med marginalen; (3) ingen
+  // brolinje korsad i episoden, varken i rådatafacit/sanningen eller i appens
+  // bokförda passager; (4) appen visade inte båten i brotexten vid besökets
+  // första fix (ingen målbro i texten). KANALINFARTEN-FP8-SYDGRIND känner inte
+  // igen fallet: dess riktningsprov läser hela besöket, också den långa
+  // förtöjningen efteråt med kurser åt alla håll.
+  kajstartÅterkomstUtanKanalrelevans: {
+    parametrar: {
+      punkt: 'Kanalinfarten',
+      marginalDeg: 0.0009,
+      cogFrån: 135,
+      cogTill: 225,
+      radieM: C.PROTECTION_ZONE_RADIUS,
+      maxGlappMin: 10,
+      stillaKn: C.MOORING_DETECTION.MOVEMENT_PROOF_SOG_KN,
+    },
+    fn(f, ctx, p) {
+      if (f.bro !== p.punkt) return nej(`${f.bro || 'punkten'} är inte ${p.punkt}`);
+      if (!f.mmsi || !Array.isArray(ctx.rader)) return nej('saknar mmsi eller rader');
+      const list = rowsOf(ctx, f.mmsi).filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon));
+      const b = f.belägg || {};
+      const tFirst = Number.isFinite(b.tFörstaFix) ? b.tFörstaFix : f.t;
+      if (!Number.isFinite(tFirst)) return nej('fyndet saknar tid');
+      const i = list.findIndex((r) => r.aisTimestamp === tFirst);
+      if (i < 1) return nej('besökets första fix eller fixen före saknas bland raderna');
+      const inne = list[i];
+      const före = list[i - 1];
+      const point = platser.POINTS[p.punkt];
+      const sydCog = Number.isFinite(inne.cog) && inne.cog >= p.cogFrån && inne.cog <= p.cogTill;
+      if (!(platser.distanceToPoint(inne, p.punkt) <= p.radieM && platser.distanceToPoint(före, p.punkt) > p.radieM
+        && före.lat > inne.lat && sydCog)) {
+        return nej('besökets första fix kom inte nordifrån in i zonen med kurs i sydbandet');
+      }
+      let start = i - 1;
+      while (start > 0 && list[start].aisTimestamp - list[start - 1].aisTimestamp <= p.maxGlappMin * MIN) start--;
+      const s0 = list[start];
+      if (!(platser.distanceToPoint(s0, p.punkt) <= p.radieM && Number.isFinite(s0.sog) && s0.sog < p.stillaKn
+        && s0.lat <= point.lat + p.marginalDeg)) {
+        return nej(`episoden började ${fmtT(s0.aisTimestamp)} inte stilla vid kaj inne i zonen söder om punkten`);
+      }
+      const iEpisod = (x) => Number.isFinite(x.t) && x.t >= s0.aisTimestamp && x.t < tFirst && String(x.mmsi) === String(f.mmsi);
+      const bro = [
+        ...pointCrossings(ctx), ...truthCrossings(ctx),
+        ...((ctx.gt || []).filter((g) => g && g.kind === 'line')),
+        ...(((ctx.resultat && ctx.resultat.targetPassages) || [])),
+        ...(((ctx.resultat && ctx.resultat.intermediatePassages) || [])),
+      ].find(iEpisod);
+      if (bro) return nej(`båten korsade ${bro.bridge} ${fmtT(bro.t)} i episoden (kanalrelevans)`);
+      const leads = ((ctx.resultat && ctx.resultat.bridgeTextLeads) || []).filter((l) => Number.isFinite(l.t) && l.t <= tFirst + 1000);
+      const sist = leads[leads.length - 1];
+      if (sist && (sist.vessels || []).some((v) => String(v.mmsi) === String(f.mmsi))) {
+        return nej(`appen visade båten i brotexten ${fmtT(sist.t)} vid besökets början (målbro, kanalhistoria)`);
+      }
+      return ok(`kajstartare: episoden från ${fmtT(s0.aisTimestamp)} vid kaj inne i zonen, ingen bro korsad, `
+        + `åter in söderut ${fmtT(tFirst)} (U99, FP8-gatens kajstart)`);
+    },
+  },
+
   // MÄTGRÄNS-INV10-VÄNTKEDJA (triagens T-1, F18). INV-10 godtar bara ETT
   // bekräftat väntintervall som täcker fram till nästa övergång
   // (invariants.js:508–535). Harnessen bryter intervallet när nästa

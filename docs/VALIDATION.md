@@ -2400,15 +2400,20 @@ Buggjägarens kalibrering är fryst på de 24 korpusarna före låsningen, så
 jägaren varnar för den ändrade banken tills kalibreringen frysts om.
 
 **`20261127-104h` (2026-12-01).** Fältprov 4 (appversion `a7e83bb`, 104,37 h,
-3 071 AIS-poster från båda källorna med startminne) är bankens första
-vinterkorpus och den första som låses ur en numrerad fångst (U71): en appstart,
+3 071 AIS-poster från båda källorna med startminne) är den andra
+novemberkorpusen i banken (efter `20261114-34h`), bankens längsta fältkorpus och
+den första som låses ur en numrerad fångst (U71): en appstart,
 en fångstström, inga tidshål och svansen bevisad med stoppfilen. Båda grindarna
 gröna (integriteten OK på `a7e83bb` och `375f806`, fassvepet med sex
 förskjutningar med och utan monitoring utan undantag). Låst: 74 närnotiser,
 24 öppningsvarningar, 24 målpassager, 36 mellanpassager och 269 texter, fullt
 händelsefacit och 74 rådatakorsningar/zonbesök med ett tidsintervall. Fältets
 egen logg är facit, och replayn återger dess notiser, varningar och texter utan
-innehållsskillnad. De delade filerna fick bara den nya id-posten, och alla äldre
+innehållsskillnad. Utfallen är klassade i noten (kända gränser U98, U79/U56, U62,
+U60/U97; PILOT 761:s återkomst utan notis rätt enligt U99), och ledtiderna där
+mäts mot rådatans korsning i positionernas egen tid (`gt.tFix`). Regressionstestet
+är `tests/november27-field-corpus.test.js`; det mäter i samma tid. De delade
+filerna fick bara den nya id-posten, och alla äldre
 golden-, GT- och korpusfiler har samma SHA-256 som före. **Banken har därmed 26
 låsta korpusar, 623,5 h**, alla med låsta öppningar, 13 med fullt händelsefacit
 och sex med inspelat startminne (de fem ovan och `20261127-104h`).
