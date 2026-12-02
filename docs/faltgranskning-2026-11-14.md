@@ -6077,3 +6077,9 @@ som ska skilja är de två nya scenarierna.
 **Nattjakten ingår inte i det här batteriet.** Omgången ändrar varken appkod eller något predikat i
 beslutsregistret (bara radhänvisningar), så utfallet i de byggda världarna ska vara det från omgång
 12 (93 kandidatutslag i 12 kluster). Dirigenten kör nattjakten efteråt som kontroll av just det.
+
+**Nattjakten kördes efteråt**, 2026-12-02 kl. 18:14–19:32 lokal tid på spetsen `bd2cc7d` (20 000
+världar, slumpfrö 1): 0 körfel, 0 häng och 0 motorfel, och arbetskopian var ren efteråt. Utfallet
+är det från omgång 12: samma 96 kluster med samma antal utslag i vart och ett, och kandidaterna är
+samma 12 kluster med 93 utslag. Det enda som skiljer i klustren är radhänvisningen till U17 i
+`docs/ARCHITECTURE.md` i två av dem, som har flyttats av omgångens nya stycken.
