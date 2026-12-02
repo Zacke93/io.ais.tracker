@@ -1156,6 +1156,46 @@ function u97Vantan(seed, mmsi, name, expect) {
   };
 }
 
+/**
+ * U103 (omgång 13, spår B): slussavgång norrut. Egna positioner: slussen ligger
+ * tvärs farleden, väster om ruttlinjen 185 m söder om Kanalinfartens närmaste
+ * ruttpunkt (S_KANALINFARTEN − 185). Båten ligger still 8 min (AIS var 60:e s,
+ * aisstream), går ut tvärs farleden (kurs farleden + 90°, alltså utan
+ * nordprogress) i farterna `ut`, ett värde per fart, följer sedan farleden i
+ * farterna `farled`, ett värde per fart, och till sist `marsch` till 400 m norr
+ * om Klaffbron. Utfarten tvärs farleden gör att målbron, som vid den verkliga
+ * utfarten, kommer först när båten gått in i farleden och redan har fart.
+ */
+function u103Sluss(seed, mmsi, name, ut, farled, marsch, expect) {
+  const s0 = S_KANALINFARTEN - 185;
+  const steg = (v) => v * 0.5144 * 60;
+  const tvars = (pointAt(PATH, METRICS, s0).bearing + 90) % 360;
+  let sida = -ut.reduce((sum, v) => sum + steg(v), 0);
+  const legs = [{
+    stopS: 8 * 60, stopIntervalS: 60, stopSog: 0, stopCogDeg: 200, lateralM: sida,
+  }];
+  for (const v of ut) {
+    legs.push({
+      stopS: 60, stopIntervalS: 60, stopSog: v, stopCogDeg: tvars, lateralM: sida,
+    });
+    sida += steg(v);
+  }
+  let s = s0;
+  for (const v of farled) {
+    legs.push({ toS: s + steg(v), speedKn: v, intervalS: 60 });
+    s += steg(v);
+  }
+  legs.push({ toS: S_KLAFFBRON + 400, speedKn: marsch, intervalS: 60 });
+  return {
+    name,
+    seed,
+    vessels: [{
+      mmsi, name: `SYNT-U103-${String(seed).slice(-2)}`, startS: s0, legs,
+    }],
+    expect,
+  };
+}
+
 const SCENARIOS = [
   {
     name: 'ren-nord-normal',
@@ -7363,6 +7403,55 @@ const SCENARIOS = [
     maxNotifiedPerBridge: { Järnvägsbron: 1, Klaffbron: 1 },
     noticeForms: { Järnvägsbron: ['närmar'], Klaffbron: ['närmar'] },
   }),
+  // ---------------------------------------------------------------------------
+  // KÄND GRÄNS (U103, omgång 13): minutsiffran för en båt som just lämnat
+  // slussen norrut. Restiden räknas på farten när texten kommer fram, och en båt
+  // som ännu inte nått sin marschfart får för hög siffra (två fall i fältprov
+  // 4). Ett fartgolv för slussavgången prövades och avstods (ARCHITECTURE,
+  // "Känd gräns: minutsiffran för en båt som just lämnat slussen norrut"):
+  // början på en acceleration går inte att skilja från en båt som planar ut
+  // lågt. Scenarierna låser dagens beteende med egna positioner och påhittade
+  // namn; de ska ändras den dag gränsen rättas, efter en ny mätning (U13).
+  // ---------------------------------------------------------------------------
+  // 9431: båten som planar ut lågt (motfallet, spår B:s byggda värld med platå
+  // 2,9 kn efter 7 min igångsättning). Still 8 min, sedan 1,0 1,0 1,0 1,3 1,7
+  // 2,1 kn tvärs farleden, 2,5 i farleden och 2,9 kn till Klaffbron. Första
+  // siffran kommer i 2,8 kn (rapporterad fart). I dag "om 24 → 23 → 22" där
+  // 23,3 → 22,3 → 21,3 min återstår: 0,7 min för högt vid varje byte och högst
+  // 1,3 före nästa, alltså rätt. Med spår B:s prototyp (golv 3,3 kn medan farten
+  // stiger efter stillhet) blir det "om 20 → 22", 3,3 min för lågt och sedan ett
+  // uppsteg; med golvet 3,0 kn "om 22" (1,3 min för lågt). maxUnderMin 1 fäller
+  // båda. Golvet 2,7 kn rör inte scenariot (båten är redan över 2,7 kn).
+  // maxOverMin 2,5 låser att siffran inte blir sämre åt andra hållet.
+  u103Sluss(9431, '943100001', 'slussavgång-norrut-platå-2,9kn-efter-7-min-igångsättning (U103, motfall)',
+    [1.0, 1.0, 1.0, 1.3, 1.7, 2.1], [2.5], 2.9, {
+      etaTruthAlong: [{
+        mmsi: '943100001', fromS: S_KANALINFARTEN - 135, toS: S_KLAFFBRON - 400, bridge: 'Klaffbron', maxUnderMin: 1, maxOverMin: 2.5,
+      }],
+    }),
+  // 9432: båten som fortsätter öka (den kända gränsen, som fältfallen). Still
+  // 8 min, sedan 1,0 1,4 1,9 2,4 kn tvärs farleden och 2,7 i farleden. Första
+  // siffran kommer i 2,9 kn (rapporterad fart, sann 3,0); farten stiger sedan
+  // (3,0 3,1 3,1 och därefter 0,1 kn per minut) till 4,2 kn, och medelfarten
+  // därifrån till Klaffbron är 3,65 kn (1,22 gånger den sanna). I dag "om 23 → 22 → 21 → 20 → 19" där
+  // 18,5 → 14,5 min återstår: 4,5 min för högt vid varje byte och upp till 5,1
+  // före nästa, sedan "om 17 → 16 → 14" (3,5 och 2,5 min för högt) fram till
+  // Olidebron. Första fönstret (första minuten med siffra) låser första siffran:
+  // en regel som sänker den med en minut fäller minErrMin 4 (spår B:s golv 3,3
+  // kn ger "om 20", golvet 3,0 kn "om 22"). Andra fönstret (fram till
+  // Olidebron) låser felets storlek: en rättning av hela uppfarten fäller
+  // minErrMin 4, en försämring fäller maxOverMin 6,5.
+  u103Sluss(9432, '943200001', 'slussavgång-norrut-3,0kn-vid-första-siffran-sedan-upp-till-4,2kn (känd gräns, U103)',
+    [1.0, 1.4, 1.9, 2.4], [2.7, 3.0, 3.0, 3.1, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1], 4.2, {
+      etaTruthAlong: [
+        {
+          mmsi: '943200001', fromS: S_KANALINFARTEN - 135, durationS: 60, bridge: 'Klaffbron', maxUnderMin: 1, minErrMin: 4,
+        },
+        {
+          mmsi: '943200001', fromS: S_KANALINFARTEN - 135, toS: S_OLIDEBRON, bridge: 'Klaffbron', maxUnderMin: 1, maxOverMin: 6.5, minErrMin: 4,
+        },
+      ],
+    }),
 ];
 
 function runScenario(scenario) {

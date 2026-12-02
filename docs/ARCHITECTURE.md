@@ -3932,6 +3932,35 @@ engångspris, för texten inte. Låst i scenarierna
 U100)" och "kryp-0,9kn-sedan-1,7-2,5-3,4-5,1kn-förbi-Järnvägsbron (känd gräns,
 U100)".
 
+**Känd gräns: minutsiffran för en båt som just lämnat slussen norrut (U103, omgång
+13).** Restiden räknas på farten när texten kommer fram (fartbufferten töms när båten
+får sin målbro). En båt som lämnar slussen söder om Kanalinfarten får målbron först när
+hon gått ut i farleden, ofta innan hon nått sin marschfart, och siffran blir för hög:
+fältprov 4, SPIKEN 2026-12-01 18:06 UTC "om 24" där 20,9 min återstod till Klaffbron,
+WILSON MAIN 2026-11-29 06:27 "om 22" där 17,5 återstod (uppspelningen i `measure:eta`;
+sanningen räknad från textens tid till korsningen i rådatan). I banken (26 korpusar,
+623,5 h) kom 32 av 50 genomfarter norrut med rena korsningar av Olidebron och Klaffbron
+ur stillhet i slussen. I 9 av de 32 var farten 2,2–3,2 kn vid första positionen kring
+Kanalinfarten, där texten brukar komma fram, och alla nio ökade sedan (medelfarten
+därifrån till Klaffbron 1,10–1,60 gånger den första, positionernas tid); 11 av de 19
+som kom ut i 3,6 kn eller mer utan att stanna saktade i stället in. Hur mycket en
+långsam båt ökar syns inte i stunden: SUSANNE (20260917-7h) och PRIMA LADY
+(20260823-24h) hade nästan samma fyra första fartvärden över 2 kn (2,1–3,1 respektive
+2,2–3,1 kn) och höll sedan i snitt 2,7 respektive 3,5 kn. Ett fartgolv på 3,3 kn för
+slussavgången (målbro Klaffbron, söder om Olidebron, farten stigande och under 1,5 kn
+någon gång de senaste 5 minuterna) prövades och avstods: i `measure:eta` blev 8
+påståenden bättre (bland dem SPIKEN "om 24" → "om 21") och 3 sämre, alla SUSANNE, upp
+till 4,7 min för låga ("om 21" där 25,7 återstod), vilket bryter U28; i 96 byggda
+världar steg uppstegen (siffran går upp minst 1) från 9 till 35. Med 2,7 kn blev inget
+påstående sämre (7 bättre), men golvet rör inte SPIKEN eller WILSON MAIN, som var över
+2,7 kn när texten kom, och gav 4 nya uppsteg och 3 min ny klart för låg text i byggda
+världar där båten planar ut under 2,7 kn. Samma lärdom som U56, U60, U95 och U100:
+början på en acceleration går inte att skilja från en båt som planar ut lågt. Låst i
+scenarierna "slussavgång-norrut-platå-2,9kn-efter-7-min-igångsättning (U103, motfall)"
+(i dag rätt; ett golv som gör siffran för låg fäller det) och
+"slussavgång-norrut-3,0kn-vid-första-siffran-sedan-upp-till-4,2kn (känd gräns, U103)"
+(i dag 2,5–5,1 min för högt; en rättning eller en försämring fäller det).
+
 **Köare 300–800 m före en bro får inget eget skydd (U62, mätning 2026-11-24;
 omprövad efter fältprov 4 i U101, 2026-12-01).**
 En båt som stannar mer än 300 m från närmaste bro och utanför kö-zonen (600 m
