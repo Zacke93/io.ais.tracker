@@ -206,9 +206,11 @@ function build(source = 'both', { burnNotices = true } = {}) {
   app._updateDeviceCapability = () => {};
   const ev = [];
   const origNotify = app._notifyConnectionIssue.bind(app);
-  app._notifyConnectionIssue = (message, key) => {
+  app._notifyConnectionIssue = (message, key, covered) => {
     const before = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
-    const p = origNotify(message, key);
+    // Omgång 13 (spår C): täckta nycklar förs vidare, annars skiljer sig riggen
+    // från produktionen (nivåerna skulle gå i nästa tick i stället för att täckas).
+    const p = origNotify(message, key, covered);
     const after = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
     if (after !== before) ev.push({ t: Date.now(), k: key, text: message });
     return p;
@@ -479,7 +481,12 @@ describe('U66 + U73: vakten startar om före larmet', () => {
     const S = await warm(rig);
     await run(rig, S + DAY + 5 * MIN);
     const sent = rig.ev.filter((e) => e.k.startsWith('aisstream:silent'));
-    expect(sent.length).toBeGreaterThanOrEqual(4); // bas, 1 h, 4 h, dygn
+    // bas (som täcker 1 h när larmet släpps efter mer än en timme, omgång 13
+    // spår C), 4 h, dygn; alla fyra nycklarna är stämplade.
+    expect(sent.length).toBeGreaterThanOrEqual(3);
+    for (const k of ['aisstream:silent', 'aisstream:silent:1h', 'aisstream:silent:4h', 'aisstream:silent:1 dygn']) {
+      expect(rig.app._connectionIssueNotifiedAt.has(k)).toBe(true);
+    }
     expect(noticesWithoutRestart(rig, S)).toEqual([]);
     // Före första notisen har vakten bara startat om om beviset räckte.
     expect(rig.reconnects[0]).toBeLessThanOrEqual(sent[0].t);

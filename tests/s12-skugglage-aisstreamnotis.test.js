@@ -161,8 +161,10 @@ describe('S12: skuggläget får ingen lugnande aisstream-notis', () => {
     expect(keys).not.toContain('aisstream:silent');
     expect(keys).not.toContain('aisstream:silent:1h');
     expect(keys).not.toContain('aisstream:silent:4h');
-    // HEAD gav SEX notiser i samma tick (tre blinda + tre redundanta).
-    expect(app.homey.notifications.createNotification).toHaveBeenCalledTimes(3);
+    // HEAD gav SEX notiser i samma tick (tre blinda + tre redundanta). Efter
+    // S12 tre (bas, 1h, 4h); sedan omgång 13 (spår C) EN: nivåerna som är
+    // fria i samma tick räknas som skickade (nycklarna ovan finns kvar).
+    expect(app.homey.notifications.createNotification).toHaveBeenCalledTimes(1);
   });
 
   test('LOGGRADEN behålls men markerar skuggläget (fältdiagnostiken lever)', async () => {

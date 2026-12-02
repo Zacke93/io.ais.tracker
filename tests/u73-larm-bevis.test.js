@@ -194,9 +194,11 @@ function build(source = 'both') {
     if (cap === 'connection_status') ev.push({ t: Date.now(), k: 'STATUS', text: value });
   };
   const origNotify = app._notifyConnectionIssue.bind(app);
-  app._notifyConnectionIssue = (message, key) => {
+  app._notifyConnectionIssue = (message, key, covered) => {
     const before = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
-    const p = origNotify(message, key);
+    // Omgång 13 (spår C): täckta nycklar förs vidare, annars skiljer sig riggen
+    // från produktionen (nivåerna skulle gå i nästa tick i stället för att täckas).
+    const p = origNotify(message, key, covered);
     const after = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
     if (after !== before) ev.push({ t: Date.now(), k: key, text: message });
     return p;
@@ -307,10 +309,47 @@ describe('U73: AISstream-larmet kräver 40 nya AISHub-positioner under tystnaden
     const at = (base[0].t - S) / MIN;
     expect(at).toBeGreaterThanOrEqual(117);
     expect(at).toBeLessThanOrEqual(124);
-    // Statusen i samma tick (B2c), och trappans 1 h-nivå (redan passerad)
-    // kommer i samma tick, efter basnotisen.
+    // Statusen i samma tick (B2c). Trappans 1 h-nivå (redan passerad) är fri i
+    // samma tick: den räknas som skickad och går inte som en egen notis
+    // (omgång 13, spår C; förut två nästa lika notiser i samma sekund).
     expect(status(rig).map((e) => [e.text, Math.round((e.t - S) / MIN)])).toEqual([['degraded', Math.round(at)]]);
-    expect(sent(rig).map((e) => e.k)).toEqual(['aisstream:silent', 'aisstream:silent:1h']);
+    expect(sent(rig).map((e) => e.k)).toEqual(['aisstream:silent']);
+    expect(rig.app._connectionIssueNotifiedAt.get('aisstream:silent:1h')).toBe(base[0].t);
+  }, 300000);
+
+  test('fältfallet (fältprov 4, 2026-11-28 19:10:53Z): larmet släpps efter cirka 2 h — EN notis med den mätta tiden, sedan 4 h som förut', async () => {
+    hub.boats = [{ ...MOORED, periodMs: 3 * MIN }];
+    const rig = build();
+    const S = await warm(rig);
+    await run(rig, S + 4 * HOUR + 5 * MIN);
+    const notiser = sent(rig).map((e) => [e.k, Math.round((e.t - S) / MIN)]);
+    // Basnotisen när beviset når 40 (cirka 120 min), ingen egen 1 h-notis, och
+    // 4 h-nivån ensam vid sin tid.
+    expect(notiser.map(([k]) => k)).toEqual(['aisstream:silent', 'aisstream:silent:4h']);
+    expect(notiser[0][1]).toBeGreaterThanOrEqual(117);
+    expect(notiser[0][1]).toBeLessThanOrEqual(124);
+    expect(notiser[1][1]).toBeGreaterThanOrEqual(240);
+    expect(notiser[1][1]).toBeLessThanOrEqual(242);
+    // Texten är basnotisens, med den mätta tiden ("1 h", golvad), inte trappans.
+    const [forsta, andra] = sent(rig);
+    expect(forsta.text).toContain('har inte levererat några positioner på 1 h medan AISHub flödar');
+    expect(andra.text).toContain('har varit tyst i över 4 h medan AISHub flödar');
+    // Loggen säger att 1 h-nivån täcktes, så fältanalysen ser att den inte uteblev.
+    expect(rig.logs.filter((l) => l.includes("Samma tick: 'aisstream:silent:1h' räknas som skickad"))).toHaveLength(1);
+    // Exakt två användarnotiser, inte tre.
+    expect(rig.app.homey.notifications.createNotification).toHaveBeenCalledTimes(2);
+  }, 300000);
+
+  test('motfallet: basnotisen i tid efter 26 min, sedan 1 h och 4 h var för sig som förut', async () => {
+    // Två båtar med ny position varje poll: beviset når 40 före 25 min.
+    const rig = build();
+    const S = await warm(rig);
+    await run(rig, S + 4 * HOUR + 5 * MIN);
+    expect(sent(rig).map((e) => [e.k, Math.round((e.t - S) / MIN)])).toEqual([
+      ['aisstream:silent', 26], ['aisstream:silent:1h', 60], ['aisstream:silent:4h', 240],
+    ]);
+    expect(rig.logs.filter((l) => l.includes('Samma tick:'))).toEqual([]);
+    expect(rig.app.homey.notifications.createNotification).toHaveBeenCalledTimes(3);
   }, 300000);
 
   test('trafik med flera båtar: larmet vid 26 min som med U29', async () => {

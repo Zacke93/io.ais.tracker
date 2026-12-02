@@ -5486,9 +5486,15 @@ class AISBridgeApp extends Homey.App {
    *        'feeds:empty:4h' (U12), 'config:fallback' … samt eskaleringstrappans
    *        nivånycklar '<bas>:1h', '<bas>:4h', '<bas>:1 dygn' (K22) — se
    *        _escalateSilenceNotices, som bygger dem av stegets etikett.
+   * @param {string[]} [coveredKeys=[]] - EN NOTIS PER TICK för samma tystnad:
+   *        nycklar som skulle ha gått ut i samma tick och som den här notisen
+   *        täcker. De stämplas och rullas tillbaka tillsammans med feedKey, så
+   *        att de räknas som skickade exakt när notisen skickas och aldrig
+   *        annars (se _escalateSilenceNotices). Anroparen skickar bara nycklar
+   *        vars dygnsspärr är fri; en spärrad nyckel lämnas orörd.
    * @private
    */
-  async _notifyConnectionIssue(message, feedKey = 'global') {
+  async _notifyConnectionIssue(message, feedKey = 'global', coveredKeys = []) {
     // ChatGPT-granskningen 2026-07-10 (J1): stämpeln sätts före await som
     // race-vakt, men måste rullas tillbaka om leveransen misslyckas — annars
     // spärrar en ALDRIG levererad notis alla nya försök i 24h (samma
@@ -5497,8 +5503,10 @@ class AISBridgeApp extends Homey.App {
     if (!this._connectionIssueDedupCount) this._connectionIssueDedupCount = new Map();
     if (!this._connectionIssueDedupLoggedAt) this._connectionIssueDedupLoggedAt = new Map();
     const prev = this._connectionIssueNotifiedAt.get(feedKey);
+    // Täckta nycklar: deras tidigare stämplar sparas för rollbacken.
+    const covered = [];
     try {
-      const DEDUPE_MS = 24 * 60 * 60 * 1000;
+      const DEDUPE_MS = CONNECTION_ALERT.NOTICE_DEDUPE_MS;
       const now = Date.now();
       if (prev && now - prev < DEDUPE_MS) {
         // A13: även den tysta grenen ska gå att läsa ur loggen — "gick notisen
@@ -5540,17 +5548,42 @@ class AISBridgeApp extends Homey.App {
       // loggas (annars kunde en gammal stämpel tysta hela nästa dygn).
       this._connectionIssueDedupCount.delete(feedKey);
       this._connectionIssueDedupLoggedAt.delete(feedKey);
+      // De täckta nycklarna stämplas i samma ögonblick och på samma sätt, så
+      // deras dygnsspärr börjar exakt där den hade börjat om de skickats
+      // själva. En redan spärrad nyckel rörs inte.
+      for (const key of coveredKeys) {
+        if (key === feedKey) continue;
+        const coveredPrev = this._connectionIssueNotifiedAt.get(key);
+        if (coveredPrev && now - coveredPrev < DEDUPE_MS) continue;
+        covered.push({ key, prev: coveredPrev });
+        this._connectionIssueNotifiedAt.set(key, now);
+        this._connectionIssueDedupCount.delete(key);
+        this._connectionIssueDedupLoggedAt.delete(key);
+      }
       await this.homey.notifications.createNotification({ excerpt: message });
       // A13: kvittot. Loggas EFTER await — före det vet vi inte att den gick.
       this.log(
         `🔔 [AIS_CONNECTION] Timeline-notis skickad (nyckel '${feedKey}'): `
         + `${String(message).slice(0, 120)}`,
       );
+      if (covered.length > 0) {
+        // Egen rad, så att kvittoraden ovan står oförändrad för befintliga
+        // greppmönster. Fältanalysen ser här att nivåerna inte uteblev.
+        this.log(
+          `🔔 [AIS_CONNECTION] Samma tick: ${covered.map((c) => `'${c.key}'`).join(', ')} `
+          + `räknas som skickad — täcks av notisen med nyckel '${feedKey}' `
+          + `(en notis i stället för ${covered.length + 1})`,
+        );
+      }
     } catch (error) {
       if (prev === undefined) {
         this._connectionIssueNotifiedAt.delete(feedKey);
       } else {
         this._connectionIssueNotifiedAt.set(feedKey, prev);
+      }
+      for (const c of covered) {
+        if (c.prev === undefined) this._connectionIssueNotifiedAt.delete(c.key);
+        else this._connectionIssueNotifiedAt.set(c.key, c.prev);
       }
       this.error('[AIS_CONNECTION] Failed to create timeline notification:', error.message || error);
     }
@@ -5638,41 +5671,77 @@ class AISBridgeApp extends Homey.App {
    * för att utrota, bara 24× i stället för 97×. Dessutom slipper etikettformen
    * "1h" hamna i löptext.
    *
-   * AVVÄGNINGEN (skriven här så nästa granskare inte öppnar punkten igen):
-   * fyrar flera steg i SAMMA tick — appstart efter ett långt avbrott, eller
-   * dedupfönstret som armar om — får notiserna nu IDENTISK text och skiljs
-   * bara av dedup-nyckeln. Det är avsiktligt: en sann siffra i varje notis
-   * väger tyngre än att kunna skilja två notiser åt i den enda situation där
-   * de krockar. I normal drift korsas stegen ett i taget (timmar isär) och
-   * siffran växer monotont: "i över 1 h" → "i över 4 h" → "i över 1 dygn".
+   * EN NOTIS PER TICK FÖR SAMMA TYSTNAD (förslag omgång 13, spår C; trappan
+   * är ägarens beslut). När basnotisen släpps sent — U73 håller AISstream-
+   * larmet tills AISHub gett belägg, högst till 150 min — eller en
+   * dygnsspärr armar om, är flera av nycklarna (bas, 1h, 4h, 1 dygn) fria i
+   * samma tick. Förut gick de ut var för sig, med samma siffra: fältprov 4
+   * 2026-11-28 19:10:53Z gav basnotisen och 1h-nivån inom 6 ms efter 118 min
+   * tystnad. Nu går EN notis: basnotisens text om basen är fri (det är den
+   * första användaren får om tystnaden, och den bär diagnosen), annars
+   * trappans text (identisk för alla nivåer i samma tick). Övriga fria
+   * nycklar räknas som skickade i samma ögonblick (_notifyConnectionIssue,
+   * coveredKeys), så varje nivås dygnsspärr börjar exakt när den hade börjat
+   * förut: senare nivåer kommer vid sina tider som förut, och ingen tick som
+   * förut gav minst en notis blir utan. I normal drift korsas stegen ett i
+   * taget (timmar isär) och siffran växer monotont: "i över 1 h" → "i över
+   * 4 h" → "i över 1 dygn"; där ändras ingenting.
    * F2 (fältprovet 2026-11-11): skuren 06:55:09Z i k1 (bas + 1h + 4h för
-   * aisstream:silent) var INTE det här fallet utan en felräkning — måttet
-   * räknade in ett totalavbrott där grannen också var borta. Korsgrenarna
-   * skickar numera korstystnaden (_checkCrossFeedSilence, KORSTYSTNADEN).
+   * aisstream:silent) var en felräkning — måttet räknade in ett totalavbrott
+   * där grannen också var borta. Korsgrenarna skickar numera korstystnaden
+   * (_checkCrossFeedSilence, KORSTYSTNADEN).
    * @param {string} baseKey - dedup-basnyckel, t.ex. 'feeds:silent'
    * @param {number} silenceMs - uppmätt tystnad; DET är siffran texten bär
    * @param {(tidsfras: string) => string} msgForLabel - notistext per nivå;
    *        får den uppmätta tystnadens tidsfras ("47 min", "1 dygn"), aldrig
    *        etiketten ("1h") och aldrig stegets tröskel
+   * @param {string} [baseMessage] - basnotisens färdiga text. Anges den äger
+   *        funktionen även basnotisen (nyckeln baseKey), så att bas och nivåer
+   *        kan slås ihop; utan den gäller bara nivåerna.
    * @private
    */
-  _escalateSilenceNotices(baseKey, silenceMs, msgForLabel) {
+  _escalateSilenceNotices(baseKey, silenceMs, msgForLabel, baseMessage) {
+    const hasBase = typeof baseMessage === 'string';
     // B2e (etapp 7, 2026-08-08): trappan får ALDRIG gå på en sentinel. I fältet
     // gav timeSinceLastMessage=null ⇒ Infinity, som uppfyller varje steg ⇒ bas,
     // 1h och 4h fyrade i samma millisekund och brände alla tre 24h-nycklarna.
     // Anroparna mäter numera observerad tystnad (ändlig per konstruktion) —
     // vakten här är andra linjen så en framtida anropare inte kan återinföra
-    // kollapsen.
+    // kollapsen. Basnotisen går som förut (dess text är sentinelsäker).
     if (!Number.isFinite(silenceMs)) {
+      if (hasBase) this._notifyConnectionIssue(baseMessage, baseKey);
       this.error(
         `[AIS_CONNECTION] Eskaleringen avbröts: ogiltigt tystnadsmått för '${baseKey}' `
         + `(${String(silenceMs)}) — trappan kräver ett uppmätt värde`,
       );
       return;
     }
+    const stepMessage = msgForLabel(this._formatSilence(silenceMs));
+    const candidates = [];
+    if (hasBase) candidates.push({ key: baseKey, message: baseMessage });
     for (const step of CONNECTION_ALERT.ESCALATION_STEPS) {
-      if (silenceMs >= step.ms) {
-        this._notifyConnectionIssue(msgForLabel(this._formatSilence(silenceMs)), `${baseKey}:${step.label}`);
+      if (silenceMs >= step.ms) candidates.push({ key: `${baseKey}:${step.label}`, message: stepMessage });
+    }
+    // Vilka nycklar är fria i den här ticken? Samma spärr som i
+    // _notifyConnectionIssue, läst ur samma lagrade stämplar.
+    const now = Date.now();
+    const stamps = this._connectionIssueNotifiedAt;
+    const isFree = (key) => {
+      const prev = stamps ? stamps.get(key) : undefined;
+      return !(prev && now - prev < CONNECTION_ALERT.NOTICE_DEDUPE_MS);
+    };
+    const free = candidates.filter((c) => isFree(c.key));
+    const carrier = free[0];
+    for (const c of candidates) {
+      if (c === carrier) {
+        const coveredKeys = free.slice(1).map((f) => f.key);
+        // Utan täckta nycklar är anropet exakt det gamla (två argument).
+        if (coveredKeys.length > 0) this._notifyConnectionIssue(c.message, c.key, coveredKeys);
+        else this._notifyConnectionIssue(c.message, c.key);
+      } else if (!free.includes(c)) {
+        // Spärrad nyckel: anropet ger dedupraden och kontrollräknaren (A13,
+        // KX-14) precis som förut.
+        this._notifyConnectionIssue(c.message, c.key);
       }
     }
   }
@@ -14779,17 +14848,15 @@ class AISBridgeApp extends Homey.App {
         // den hårdkodade "15 minuter" var korstystnadsFÖNSTRET, inte det
         // uppmätta avbrottet, och blev därför en grov underskattning så fort
         // 24h-dedupen armade om mitt i ett långt avbrott.
-        this._notifyConnectionIssue(
-          `AIS Tracker: ingen AIS-källa har levererat positioner på ${this._formatSilence(minSil)} `
-          + '— broöppningsvakten är i praktiken blind. Vakterna försöker '
-          + 'återansluta automatiskt; kontrollera nätverket om det består.',
-          'feeds:silent',
-        );
+        // Basnotisen och trappan i ETT anrop: går flera i samma tick får
+        // användaren en notis (se _escalateSilenceNotices).
         this._escalateSilenceNotices('feeds:silent', minSil, (tidsfras) => (
           `AIS Tracker: fortfarande INGEN AIS-data efter ${tidsfras} — `
           + 'broöppningsvakten är blind. Kontrollera nätverk, AISstream-nyckeln '
           + 'och AISHub-status på aishub.net.'
-        ));
+        ), `AIS Tracker: ingen AIS-källa har levererat positioner på ${this._formatSilence(minSil)} `
+          + '— broöppningsvakten är i praktiken blind. Vakterna försöker '
+          + 'återansluta automatiskt; kontrollera nätverket om det består.');
       } else if (allResponding && emptyAliveMs >= FEED_SILENCE.EMPTY_CHANNEL_ALERT_MS) {
         // (2) SKYDDSNÄTET. EN notis, egen nyckel, samma 24h-dedup som övriga —
         // ingen eskaleringstrappa: en tom kanal behöver en påminnelse, inte en
@@ -15019,24 +15086,22 @@ class AISBridgeApp extends Homey.App {
         const pongAgeMs = Number.isFinite(s && s.lastPongAt) ? Math.max(0, now - s.lastPongAt) : null;
         const streamProvenAlive = !!s && s.isConnected === true
           && pongAgeMs !== null && pongAgeMs < CONNECTION_ALERT.AISSTREAM_PONG_PROOF_WINDOW_MS;
-        this._notifyConnectionIssue(
-          streamProvenAlive
-            ? `AIS Tracker: AISstream är ansluten men har inte levererat några positioner på ${this._formatSilence(sCross)} `
-              + `${hubPhrase}. Appens vakter försöker återansluta automatiskt.`
-            : `AIS Tracker: AISstream har inte levererat några positioner på ${this._formatSilence(sCross)} `
-              + `${hubPhrase} — anslutningen kan vara halvdöd. Appens vakter `
-              + 'försöker återansluta automatiskt.',
-          'aisstream:silent',
-        );
         // B2: eskalering — both-dygn 1:s 4,5 h-avbrott gav EN blink-bränd notis
         // och sedan tystnad; nu bryter 1h-, 4h- och dygnsnivåerna igenom per
         // dygn (K22 2026-08-20: 19/8 gick 10 h 51 min utan signal efter
-        // 4h-notisen medan tystnaden växte till 886 min).
+        // 4h-notisen medan tystnaden växte till 886 min). Basnotisen och
+        // trappan i ETT anrop: släpper U73 larmet efter mer än 1 h får
+        // användaren en notis, inte två (se _escalateSilenceNotices).
         this._escalateSilenceNotices('aisstream:silent', sCross, (tidsfras) => (
           `AIS Tracker: AISstream har varit tyst i över ${tidsfras} `
           + `${hubPhrase} — appen kör på halverad redundans. Vakterna fortsätter `
           + 'återansluta; kontrollera din AISstream-nyckel om det består.'
-        ));
+        ), streamProvenAlive
+          ? `AIS Tracker: AISstream är ansluten men har inte levererat några positioner på ${this._formatSilence(sCross)} `
+            + `${hubPhrase}. Appens vakter försöker återansluta automatiskt.`
+          : `AIS Tracker: AISstream har inte levererat några positioner på ${this._formatSilence(sCross)} `
+            + `${hubPhrase} — anslutningen kan vara halvdöd. Appens vakter `
+            + 'försöker återansluta automatiskt.');
       }
     }
     if (hubSilentStreamFresh) {
@@ -15057,20 +15122,17 @@ class AISBridgeApp extends Homey.App {
       // på korstystnaden (hCross), se KORSTYSTNADEN ovan.
       if (hubFeedsPipeline && hubCrossSilent) {
         // K22: mätt tystnad, inte korstystnadsfönstret — se aisstream-tvillingen.
-        this._notifyConnectionIssue(
-          `AIS Tracker: AISHub har inte levererat några positioner på ${this._formatSilence(hCross)} `
-          + 'medan AISstream flödar — kontrollera användarnamnet och din '
-          + 'stationsstatus på aishub.net.',
-          'aishub:silent',
-        );
         // B2: eskalering — AISHub bär ~75 % av datat i both-läge; ett långt
         // hub-avbrott är den farligaste oprövade riktningen och ska inte
-        // tystna efter basnotisen.
+        // tystna efter basnotisen. Basnotisen och trappan i ETT anrop (se
+        // _escalateSilenceNotices).
         this._escalateSilenceNotices('aishub:silent', hCross, (tidsfras) => (
           `AIS Tracker: AISHub har varit tyst i över ${tidsfras} medan AISstream `
           + 'flödar — appen kör på halverad redundans. Kontrollera användarnamn '
           + 'och stationsstatus på aishub.net.'
-        ));
+        ), `AIS Tracker: AISHub har inte levererat några positioner på ${this._formatSilence(hCross)} `
+          + 'medan AISstream flödar — kontrollera användarnamnet och din '
+          + 'stationsstatus på aishub.net.');
       }
     }
   }

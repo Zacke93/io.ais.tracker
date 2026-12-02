@@ -1336,6 +1336,10 @@ describe('F1/KX-1: "degraded" och notisen kräver att grannen LEVERERAR', () => 
 
   test('ESKALERINGSTEXTEN härleds ur mätningen (BT-12) och fyrar bara med leveransbevis', async () => {
     const app = makeHealthApp();
+    // Basnotisen gick tidigare (dygnsspärren håller den), så 1h-nivån går
+    // med sin egen text. Utan det hade bas och 1h varit fria i samma tick och
+    // gått som EN notis med basnotisens text (omgång 13, spår C).
+    app._connectionIssueNotifiedAt = new Map([['aisstream:silent', Date.now() - 45 * MIN]]);
     app._checkCrossFeedSilence(nattPerFeed({
       streamSilentMs: 70 * MIN,
       hubDeliveredMsAgo: 2 * MIN,
