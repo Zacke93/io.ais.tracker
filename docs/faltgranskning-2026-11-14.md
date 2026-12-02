@@ -6052,4 +6052,28 @@ eller nej. Grenen slås inte samman utan ägarens ja.
 
 ### 22.7 Slutbatteriet
 
-[[SLUTBATTERI]]
+Kört 2026-12-02 kl. 17:32–18:11 lokal tid i integrationsgrenens arbetskopia på spetsen `409437a`,
+med de tunga stegen genom kön. Det är spetsen före den här dokumentcommiten, som bara rör
+dokumentationen. Alla 16 steg slutade med kod 0. Jämförelsen görs mot slutbatteriet i omgång 12
+(21.10). Omgången ändrar ingen appkod, så appens utfall ska vara oförändrat överallt; det enda
+som ska skilja är de två nya scenarierna.
+
+| Steg | Utfall |
+|---|---|
+| `npm run lint` | 0 fel, samma 4 varningar som omgång 12 |
+| hela jest (`--detectOpenHandles`) | 461 sviter, 7 291 test gröna, 2 överhoppade, som i omgång 12 (omgången lägger inga jest-test) |
+| `replay:all`, med och utan monitoring | alla 26 låsta korpusar matchar facit; utskriften identisk med omgång 12 |
+| `replay:synthetic` | 267 scenarier rena; de 265 äldre raderna identiska med omgång 12; de två nya är 9431 och 9432 (22.4); WARN-raderna identiska med omgång 12 (baslinjen 27 rader i 26 scenarier) |
+| `replay:openings` | utskriften identisk med omgång 12 |
+| soak och `replay:monitoring` (72 h) | stabila, 0 processfel |
+| `measure:eta` | identisk med omgång 12 i alla 26 korpusar |
+| fassvepet, med och utan monitoring | 26 korpusar gröna, identiskt med omgång 12 |
+| omstartssvepet (`replay:restart`) | identiskt med omgång 12; inga processfel och inga timers kvar efter `onUninit` |
+| `hunt:selftest` | grönt (26 av 26) |
+| snabbjakten | 46 utslag i 20 kluster, samma kluster som i omgång 12; kandidater 0 |
+| standardjakten | 219 utslag i 41 kluster, samma kluster som i omgång 12; kandidaterna samma kluster med 5 utslag |
+| `git status --porcelain` | tom |
+
+**Nattjakten ingår inte i det här batteriet.** Omgången ändrar varken appkod eller något predikat i
+beslutsregistret (bara radhänvisningar), så utfallet i de byggda världarna ska vara det från omgång
+12 (93 kandidatutslag i 12 kluster). Dirigenten kör nattjakten efteråt som kontroll av just det.
