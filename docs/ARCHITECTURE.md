@@ -6112,15 +6112,48 @@ släppte igenom ett per dygn. *Priset:* en död AISstream syns senare när trafi
 källorna (se modulen AISSourceMultiplexer). *Samspelet med U66:* larmet kommer
 efter vaktens omstart (31 < 40, 120 < 150); därför hör U66 och U73 ihop (se U66
 ovan). *Kända gränser:* (1) när larmet släpps efter
-mer än 1 h går trappans redan passerade nivåer ut i samma tick som basnotisen
-(två notiser samtidigt), som i basen när ett avbrott upptäcks sent (fältprov 1,
-11/11 06:55: `:1h`, `:4h` och basnotisen inom 17 ms). Att i stället markera
-passerade nivåer som skickade rör ägarens trappa och är inte gjort (granskningen
-N-2). Sedd i fält första gången 2026-11-28 19:10:53 UTC (fältprov 4): efter 118 min
-tystnad gick basnotisen och entimmesnivån ut inom 6 ms, två nästan lika notiser i
-samma sekund. (2) Gränsfallet 14/11 hade minst 31 nya AISHub-positioner på 23,3 min,
+mer än 1 h var trappans redan passerade nivåer fria i samma tick som basnotisen
+och gick ut samtidigt (granskningen N-2; fältprov 4 2026-11-28 19:10:53 UTC: efter
+118 min tystnad basnotisen och entimmesnivån inom 6 ms). *Rättat* av "En notis per
+tick för samma tystnad" nedan. (2) Gränsfallet 14/11 hade minst 31 nya AISHub-positioner på 23,3 min,
 under gränsen 40. (3) Ett klocksteg bakåt skjuter upp taket (U72). Loggraden
 `[FEED_SILENT]` säger när tiden passerats men beviset saknas. Låst av
+`tests/u73-larm-bevis.test.js`.
+
+**En notis per tick för samma tystnad** (förslag omgång 13, spår C; trappan är
+ägarens beslut U29, så stycket gäller först efter ägarens ja). *Vad:* basnotisen
+och trappans nivåer (1 h, 4 h, 1 dygn) för samma tystnad har var sin dygnsspärr.
+När flera av dem är fria i samma tick går nu EN notis: basnotisens text om basen
+är fri, annars trappans (alla nivåer har samma text i samma tick). De andra fria
+nycklarna räknas som skickade i samma ögonblick och rullas tillbaka med notisen om
+leveransen misslyckas (`_notifyConnectionIssue`, tredje argumentet), så varje
+nivås dygnsspärr börjar exakt där den hade börjat förut: senare nivåer kommer vid
+sina tider som förut, och en tick som förut gav minst en notis ger fortfarande en.
+En spärrad nyckel rörs inte. Loggen får en egen rad (`Samma tick: '…:1h' räknas
+som skickad — täcks av notisen med nyckel '…'`), kvittoraden är oförändrad.
+Gäller alla tre trapporna (`_escalateSilenceNotices` äger basnotisen och
+nivåerna i ett anrop). Ingen notistext är ändrad. *Varför:* U73 håller
+AISstream-larmet tills AISHub gett belägg, högst till 150 min, så basnotisen
+släpps ofta efter mer än en timme, och då gick två eller tre nästan lika notiser
+ut i samma sekund. Basnotisens text väljs därför att den är den första användaren
+får om tystnaden och bär diagnosen (ansluten eller "kan vara halvdöd"), medan
+trappans text för blindheten börjar med "fortfarande", som förutsätter en
+tidigare notis. Samma sak händer när två dygnsspärrar armar om samtidigt (24 h
+efter en sammanslagen notis) och i blindhetsgrenen när nätet försvinner efter en
+lång tom kanal (bas och 1 h i samma tick). *Mätningen* (minutsimulering av
+larmvillkoren med 24 h-spärr per nyckel, AISHub-beviset ur `[AISHUB_POLL]` i fält):
+fältprov 1–4 och bankens åtta tvåkällskorpusar, 591,7 h, ger med dagens regler tre
+AISstream-larm; ett av dem (fältprov 4, efter 118 min) kom med två notiser i samma tick.
+Avbrott injicerade var 30:e minut i fältkörningarna (AISstream död, AISHub som
+inspelat): 90 min gav larm i 525 av 720 fall, varav 122 med två notiser samtidigt;
+3 h gav 306 av 700; 6 h 303 av 675; 30 h 220 av 449 (oftast två sådana tick per
+avbrott, larmet och omarmningen ett dygn senare). Utan trafik hos AISHub larmar
+grenen inte alls (AISHub måste leverera). Med regeln blir varje sådant tick en
+notis: 30 h-fallet 3 133 notiser före, 2 689 efter, i samma tick. *Priset:* när
+basen och en nivå slås ihop förlorar användaren nivåns sista mening ("appen kör på
+halverad redundans … kontrollera din AISstream-nyckel om det består"); den kommer
+med nästa nivå, och statusen visar "Degraderad" under tiden. Låst av
+`tests/trappan-en-notis-per-tick.test.js` och fältfallet och motfallet i
 `tests/u73-larm-bevis.test.js`.
 
 **Texten utan diagnos när anslutningen bevisligen lever.** "Halvdöd" var
@@ -6212,10 +6245,8 @@ tystnaden**, inte stegets tröskel (skärpt 2026-08-21 efter granskning).
 Motivet: ett 25-timmarsavbrott som upptäcks sent — appstart efter avbrottet,
 eller ett dedupfönster som armar om — skrev annars "har varit tyst i över 1 h",
 samma underskattningsklass som K22 rättar för basnotiserna, bara 24× i stället
-för 97×. AVVÄGNINGEN: fyrar flera steg i SAMMA tick får notiserna nu identisk
-text och skiljs bara av dedup-nyckeln. Det är avsiktligt — en sann siffra i
-varje notis väger tyngre än att kunna skilja två notiser åt i den enda
-situation där de krockar; i normal drift korsas stegen ett i taget och siffran
+för 97×. Är flera steg fria i SAMMA tick går de som EN notis (se "En notis per
+tick för samma tystnad"); i normal drift korsas stegen ett i taget och siffran
 växer monotont. Trappan mäter OBSERVERAD tystnad och är sentinelsäkrad (B2e:
 icke-ändligt mått ⇒ avbruten eskalering med felrad, annars brände `Infinity`
 alla nivåer i samma millisekund). Låst av `tests/k22-larmtext.test.js`

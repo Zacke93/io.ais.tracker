@@ -351,13 +351,16 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
   test('SEKVENSEN: 5 h ⇒ bas+1h+4h, sedan 25 h ⇒ dygnssteget fyrar ENDÅ (egen nyckel)', async () => {
     const app = makeHealthApp();
 
-    // Steg 1 — fem timmars halvdöd aisstream med levererande hubb.
+    // Steg 1 — fem timmars halvdöd aisstream med levererande hubb. Alla tre
+    // nycklarna är fria i samma tick: EN notis (basnotisens text, mätt tid),
+    // och 1h och 4h räknas som skickade (omgång 13, spår C).
     app._checkCrossFeedSilence(perFeed({ streamSilentMs: 5 * H }));
     await flush();
     expect(sentKeys(app)).toEqual([
       'aisstream:silent', 'aisstream:silent:1h', 'aisstream:silent:4h',
     ]);
-    expect(notisCount(app)).toBe(3);
+    expect(notisCount(app)).toBe(1);
+    expect(notisTexter(app)[0]).toContain('har inte levererat några positioner på 5 h');
 
     // Steg 2 — samma oavbrutna avbrott, nu 25 h. Bas/1h/4h är DEDUPADE
     // (24h-fönstret löper), men dygnssteget har en EGEN nyckel och måste
@@ -370,8 +373,8 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
       'aisstream:silent', 'aisstream:silent:1h', 'aisstream:silent:4h',
       'aisstream:silent:1 dygn',
     ]);
-    expect(notisCount(app)).toBe(4); // exakt EN ny notis, inte tre
-    expect(notisTexter(app)[3]).toContain('har varit tyst i över 1 dygn');
+    expect(notisCount(app)).toBe(2); // exakt EN ny notis, inte tre
+    expect(notisTexter(app)[1]).toContain('har varit tyst i över 1 dygn');
   });
 
   test('PÅMINNELSE, INTE SERIE: dygnssteget upprepas inte inom dedupfönstret', async () => {
@@ -390,11 +393,16 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
 
   test('TEXTERNA: nyckeln bär etiketten, texten bär den UPPMÄTTA tystnaden', async () => {
     const app = makeHealthApp();
+    // Basnotisen gick för 2 h sedan (dygnsspärren håller den), så trappans
+    // egen text är den som går: alla tre nivåerna är fria i samma tick och
+    // blir EN notis (omgång 13, spår C).
+    app._connectionIssueNotifiedAt = new Map([['aisstream:silent', Date.now() - 2 * H]]);
     app._checkCrossFeedSilence(perFeed({ streamSilentMs: 25 * H, uptimeMs: 40 * H }));
     await flush();
 
     const eskalering = notisTexter(app).filter((t) => t.includes('har varit tyst i över'));
-    expect(eskalering).toHaveLength(3);
+    expect(eskalering).toHaveLength(1);
+    expect(notisCount(app)).toBe(1);
     // DIRIGENTBESLUT 2026-08-21: trappan formaterade tidigare STEGETS tröskel,
     // så ett 25-timmarsavbrott som upptäcktes sent påstod "i över 1 h" — samma
     // underskattningsklass som K22 rättar för basnotiserna, bara 24× i stället
@@ -414,7 +422,9 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
 
   test('MÄTNINGEN STYR, INTE TRÖSKELN: samma steg, två olika uppmätta tider', async () => {
     // 65 min: bara 1h-steget är uppnått och mätningen ligger nära steget.
+    // Basnotisen gick för 2 h sedan, så trappans text är den som går.
     const tidigt = makeHealthApp();
+    tidigt._connectionIssueNotifiedAt = new Map([['aisstream:silent', Date.now() - 2 * H]]);
     tidigt._checkCrossFeedSilence(perFeed({ streamSilentMs: 65 * MIN }));
     await flush();
     expect(sentKeys(tidigt)).toEqual(['aisstream:silent', 'aisstream:silent:1h']);
@@ -424,6 +434,7 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
     // SAMMA steg (1h) men 25 h mätt — t.ex. ett avbrott som upptäcks först
     // efter en omstart. Texten måste följa mätningen, annars är den falsk.
     const sent = makeHealthApp();
+    sent._connectionIssueNotifiedAt = new Map([['aisstream:silent', Date.now() - 2 * H]]);
     sent._checkCrossFeedSilence(perFeed({ streamSilentMs: 25 * H, uptimeMs: 40 * H }));
     await flush();
     const forsta = notisTexter(sent).find((t) => t.includes('har varit tyst i över'));
@@ -433,6 +444,9 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
 
   test('BLINDHETSVÄGEN har samma trappa och samma svenska ("efter 1 dygn")', async () => {
     const app = makeHealthApp();
+    // Basnotisen gick för 2 h sedan, så trappans text är den som går (och
+    // "fortfarande" är då sant).
+    app._connectionIssueNotifiedAt = new Map([['feeds:silent', Date.now() - 2 * H]]);
     app._checkCrossFeedSilence(perFeed({
       streamSilentMs: 25 * H,
       streamConnected: false,
@@ -445,10 +459,11 @@ describe('K22-C: dygnssteget fyrar i sekvens efter 4h-steget', () => {
     expect(sentKeys(app)).toContain('feeds:silent:1 dygn');
     const dygn = notisTexter(app).find((t) => t.includes('efter 1 dygn'));
     expect(dygn).toContain('fortfarande INGEN AIS-data efter 1 dygn');
-    // Alla tre nivåerna bär samma UPPMÄTTA tid (se TEXTERNA ovan) — här är
-    // poängen svenskan: "efter 1 dygn", aldrig etikettens "efter 1h".
+    // De tre nivåerna går som EN notis med den UPPMÄTTA tiden (se TEXTERNA
+    // ovan) — här är poängen svenskan: "efter 1 dygn", aldrig etikettens "efter 1h".
     const trappan = notisTexter(app).filter((t) => t.includes('fortfarande INGEN AIS-data'));
-    expect(trappan).toHaveLength(3);
+    expect(trappan).toHaveLength(1);
+    expect(sentKeys(app)).toEqual(expect.arrayContaining(['feeds:silent:1h', 'feeds:silent:4h', 'feeds:silent:1 dygn']));
     for (const text of trappan) expect(text).toContain('efter 1 dygn');
   });
 

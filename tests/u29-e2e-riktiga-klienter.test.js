@@ -183,9 +183,11 @@ function build(source = 'both') {
   const ticks = [];
   let cur = null;
   const origNotify = app._notifyConnectionIssue.bind(app);
-  app._notifyConnectionIssue = (message, key) => {
+  app._notifyConnectionIssue = (message, key, covered) => {
     const before = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
-    const p = origNotify(message, key);
+    // Omgång 13 (spår C): täckta nycklar förs vidare, annars skiljer sig riggen
+    // från produktionen (nivåerna skulle gå i nästa tick i stället för att täckas).
+    const p = origNotify(message, key, covered);
     const after = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
     if (cur) cur.called.push(key);
     if (after !== before) ev.push({ t: Date.now(), k: key, text: message });

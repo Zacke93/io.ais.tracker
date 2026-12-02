@@ -124,9 +124,11 @@ function makeRig({
   };
   app._sent = [];
   const orig = app._notifyConnectionIssue.bind(app);
-  app._notifyConnectionIssue = (message, key) => {
+  app._notifyConnectionIssue = (message, key, covered) => {
     const before = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
-    const p = orig(message, key);
+    // Omgång 13 (spår C): täckta nycklar förs vidare, annars skiljer sig riggen
+    // från produktionen (nivåerna skulle gå i nästa tick i stället för att täckas).
+    const p = orig(message, key, covered);
     const after = app._connectionIssueNotifiedAt ? app._connectionIssueNotifiedAt.get(key) : undefined;
     if (after !== before) app._sent.push({ k: key, t: tickAt, text: message });
     return p;
