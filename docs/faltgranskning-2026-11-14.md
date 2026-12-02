@@ -5801,7 +5801,8 @@ Spåren A, B och D ändrade ingenting i repot. I integrationsgrenen `omg13/integ
 `575b561` (stycket om U102 och U104 i `docs/ARCHITECTURE.md`, antalet scenarier (267) och
 WARN-baslinjen i `docs/VALIDATION.md`); det här avsnittet i en egen dokumentcommit. Ingen av dem
 ändrar appkod.
-[[C-COMMIT]]
+Spår C:s förslag ligger på grenen `omg13/C` (`6bae3c6` och `706b0eb`) och är inte sammanslaget; det
+väntar på ägarens ja (22.5).
 
 ### 22.1 De tio "strax"-fallen (U102)
 
@@ -5965,8 +5966,7 @@ respektive "om 16" där 18,1), och deras minuter över +2 kom senare, när samma
 mellan glesa positioner medan båten ökade. Alla fyra talen är räknade från textens tid i
 uppspelningen (`measure:eta`) till korsningen i rådatan.
 
-[[C-START]]
-### 22.5 Tystnadslarmet (förslag, väntar på ägarens ja och granskarens dom)
+### 22.5 Tystnadslarmet (förslag, granskat; väntar på ägarens ja)
 
 **Situationen.** Fältprov 4, 2026-11-28 19:10:53: AISstream hade varit tyst i 118 min medan AISHub
 levererade, och larmet (U73) släpptes. Det gick ut som två nästan lika notiser 6 ms isär: basnotisen
@@ -5977,26 +5977,44 @@ AISstream borde ha hört, upp till taket på 150 min, och då har entimmesnivån
 
 **Hur ofta.** Spår C simulerade larmet minut för minut. På 591,7 h inspelad trafik (fältkörningarna
 371,2 h och bankens åtta tvåkällskorpusar 220,5 h) gav dagens regler 3 AISstream-larm, ett av dem
-dubbelt (fältprov 4). I avbrott som lagts in i fältkörningarna gick larmet dubbelt i 122 av 525 vid
-90 min (23 %) och i 306 av 700 vid 3 h (44 %); taket på 150 min ger alltid basnotisen och
-entimmesnivån i samma tick. Trippelnotisen i fältprov 1 (2026-11-11 06:55) var en felräkning som
-F2 rättade; med dagens regler ger samma data en notis efter 26 min.
+med två notiser i samma tick (fältprov 4). I avbrott som lagts in i fältkörningarna hade 122 av 525
+larm två notiser i samma tick vid 90 min (23 %) och 306 av 700 vid 3 h (44 %); taket på 150 min ger
+alltid basnotisen och entimmesnivån i samma tick. Trippelnotisen i fältprov 1 (2026-11-11 06:55)
+var en felräkning som F2 rättade; med dagens regler ger samma data en notis efter 26 min.
 
-**Förslaget** (`omg13/C`, `6bae3c6`, inte sammanslaget). Är basnotisen och en eller flera nivåer
-fria i samma tick går en notis: basnotisens text om basen är fri, annars trappans. De andra räknas
-som skickade i samma ögonblick och rullas tillbaka om leveransen misslyckas. Inga tider flyttas och
-ingen notistext ändras; det gäller alla tre trapporna (AISstream, AISHub och blindheten). För
-användaren: fallet 28/11 ger en notis i stället för två, ett avbrott som upptäcks efter fem timmar
-en i stället för tre, och det vanliga fallet (första notisen efter 25 min) ingen skillnad. Det som
-faller bort när två slås ihop är nivåns sista mening ("halverad redundans … kontrollera din
-AISstream-nyckel"), som kommer med nästa nivå.
+**Förslaget** (grenen `omg13/C`, `6bae3c6` och `706b0eb`, inte sammanslaget). Är basnotisen och en
+eller flera nivåer fria i samma tick går en notis: basnotisens text om basen är fri, annars
+trappans. De andra räknas som skickade i samma ögonblick, före leveransen, och rullas tillbaka om
+leveransen misslyckas. Inga tider flyttas och ingen notistext ändras. Det gäller alla tre
+trapporna: AISstream tyst, AISHub tyst, och blindheten (ingen källa levererar). För användaren:
+fallet 28/11 ger en notis i stället för två; ett avbrott som upptäcks efter fem timmar ger en i
+stället för tre, och ett dygn senare, när de tre spärrarna släpper samtidigt, en i stället för tre
+igen; det vanliga fallet (första notisen efter 25 min, sedan 1 h, 4 h och 1 dygn) är oförändrat.
 
-**Prövningen.** 13 nya test, fältfallet och motfallet med riktiga klienter, och de befintliga test
-som låste det gamla beteendet (flera notiser i samma tick) ändrade. Inget syntetiskt scenario: uppspelningen modellerar inte
-källhälsa. Batteriet på `6bae3c6`: allt grönt, hela jest 462 sviter och 7 306 test, `measure:eta`
-identisk med basen, scenarierna och WARN-baslinjen oförändrade. Trappan är ägarens beslut (U29), så
-grenen slås inte samman utan ägarens ja.
-[[C-SLUT]]
+**Priset.** Det som faller bort när notiser slås ihop är nivåns sista mening. För AISstream är det
+"halverad redundans" och rådet "kontrollera din AISstream-nyckel om det består", för AISHub
+"halverad redundans", och för blindheten "Kontrollera nätverk, AISstream-nyckeln och AISHub-status
+på aishub.net", där basnotisen bara säger "kontrollera nätverket om det består". Meningen kommer
+bara om tystnaden varar till nästa nivå: efter en upptäckt vid fem timmar är nästa nivå dygnet, så
+ett avbrott på 5–24 h ger aldrig rådet. Avvisas bara den första notisen i en tick kommer nästa
+försök en minut senare, där nivån förut gick ut direkt.
+
+**Prövningen.** 14 nya test, fältfallet och motfallet med riktiga klienter, och de befintliga test
+som låste flera notiser i samma tick ändrade. Inget syntetiskt scenario: uppspelningen modellerar
+inte källhälsa. En oberoende granskare drev appens egen kod i 121 byggda tidslinjer (avbrott från
+30 min till 3 dygn, med och utan belägg från AISHub, leveransfel, hängande leverans, omstarter),
+förslaget mot `main`: spärrarnas stämplar var identiska, varje tick med minst en notis på `main`
+gav exakt en med förslaget, och dess text fanns ordagrant bland de gamla (1 977 notiser blev
+1 064). Första varvet gav godkänt med villkor: beskrivningen av priset, och ett test som saknades
+(stämplingen före leveransen var inte låst; en mutant överlevde). Andra varvet (`706b0eb`, bara
+test och dokument) godkändes: det nya testet fäller mutanten. Batteriet på `6bae3c6`: lint, hela
+jest, `replay:all` mot facit, 265 scenarier med oförändrad WARN-baslinje, `replay:openings`,
+`replay:monitoring`, `measure:eta` identisk med `main` och snabbjakten utan kandidater; på
+`706b0eb` hela jest med 462 sviter och 7 307 test.
+
+**Läget.** Trappan är ägarens beslut (U29). Frågan ställdes till ägaren 2026-12-02 med tre svar: ja
+som byggt, ja med den bortfallna meningen tillagd i den sammanslagna notisen (en ny ordalydelse),
+eller nej. Grenen slås inte samman utan ägarens ja.
 
 ### 22.6 Uppföljning
 
