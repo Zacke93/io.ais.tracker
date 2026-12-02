@@ -6129,7 +6129,16 @@ nycklarna räknas som skickade i samma ögonblick och rullas tillbaka med notise
 leveransen misslyckas (`_notifyConnectionIssue`, tredje argumentet), så varje
 nivås dygnsspärr börjar exakt där den hade börjat förut: senare nivåer kommer vid
 sina tider som förut, och en tick som förut gav minst en notis ger fortfarande en.
-En spärrad nyckel rörs inte. Loggen får en egen rad (`Samma tick: '…:1h' räknas
+De täckta nycklarna stämplas före leveransen, så en leverans som tar längre än en
+tick inte släpper fram nivån som en egen notis i nästa tick. En spärrad nyckel
+rörs inte. *Omarmningen:* ett dygn efter ett sammanslaget tick släpps alla de
+stämplade nycklarna samtidigt, och också där går EN notis (efter en upptäckt vid
+5 h blir tre en, både vid upptäckten och ett dygn senare). *Delvis leveransfel:*
+påståendena om tider och "en tick ger fortfarande en" gäller när hela ticken
+lyckas eller misslyckas. Avvisas bara den första notisen i en tick fick
+användaren förut nivån direkt; nu får hon ingen notis den ticken, och nästa
+försök kommer en minut senare (granskningen omgång 13). Inget i fältloggarna
+tyder på att Homey avvisar en viss text. Loggen får en egen rad (`Samma tick: '…:1h' räknas
 som skickad — täcks av notisen med nyckel '…'`), kvittoraden är oförändrad.
 Gäller alla tre trapporna (`_escalateSilenceNotices` äger basnotisen och
 nivåerna i ett anrop). Ingen notistext är ändrad. *Varför:* U73 håller
@@ -6145,14 +6154,21 @@ larmvillkoren med 24 h-spärr per nyckel, AISHub-beviset ur `[AISHUB_POLL]` i f�
 fältprov 1–4 och bankens åtta tvåkällskorpusar, 591,7 h, ger med dagens regler tre
 AISstream-larm; ett av dem (fältprov 4, efter 118 min) kom med två notiser i samma tick.
 Avbrott injicerade var 30:e minut i fältkörningarna (AISstream död, AISHub som
-inspelat): 90 min gav larm i 525 av 720 fall, varav 122 med två notiser samtidigt;
-3 h gav 306 av 700; 6 h 303 av 675; 30 h 220 av 449 (oftast två sådana tick per
-avbrott, larmet och omarmningen ett dygn senare). Utan trafik hos AISHub larmar
+inspelat): 90 min: larm i 525 av 720 starter, 122 av de 525 larmen med två notiser
+samtidigt; 3 h: 306 av 700 larm med två notiser samtidigt; 6 h: 303 av 675 larm;
+30 h: 220 av 449 larm (där oftast två sådana tick per avbrott, när larmet släpps
+och vid omarmningen ett dygn senare). Utan trafik hos AISHub larmar
 grenen inte alls (AISHub måste leverera). Med regeln blir varje sådant tick en
-notis: 30 h-fallet 3 133 notiser före, 2 689 efter, i samma tick. *Priset:* när
-basen och en nivå slås ihop förlorar användaren nivåns sista mening ("appen kör på
-halverad redundans … kontrollera din AISstream-nyckel om det består"); den kommer
-med nästa nivå, och statusen visar "Degraderad" under tiden. Låst av
+notis: 30 h-fallet 3 133 notiser före, 2 689 efter, i samma tick. *Priset,* per
+trappa, när basen och nivåerna slås ihop: för AISstream faller nivåns "appen kör på
+halverad redundans" och rådet "kontrollera din AISstream-nyckel om det består"
+bort; för AISHub faller "appen kör på halverad redundans" bort; för blindheten
+faller "Kontrollera nätverk, AISstream-nyckeln och AISHub-status på aishub.net"
+bort, där basnotisen bara säger "kontrollera nätverket om det består". Den
+bortfallna meningen kommer bara om tystnaden varar till nästa nivå: efter en
+upptäckt vid 5 h är nästa nivå dygnet, så ett avbrott på 5–24 h ger aldrig
+rådet. För AISstream och AISHub visar statusen "Degraderad" under tiden; för
+blindheten gäller det inte (totalgrenen äger läget). Låst av
 `tests/trappan-en-notis-per-tick.test.js` och fältfallet och motfallet i
 `tests/u73-larm-bevis.test.js`.
 
@@ -6294,7 +6310,7 @@ trappan, med stegen några minuter senare och texter som underskattar med
 högst grannens frånvaro (låst av granskarens förlopp i testfilen).
 
 Skuren av tre notiser i samma tick i k1 var en följd av samma felräkning,
-inte av K22-avvägningen ovan: N hoppade från 0 till 277 min.
+inte av att flera trappsteg kan fyra i samma tick: N hoppade från 0 till 277 min.
 `connection_status` läser SAMMA mått: `degradeNow` är exakt korsnotisens
 villkor (B2c), så statusen får samma nåd efter ett totalavbrott som basnotisen
 (25 min för AISstream-sidan sedan U29, 15 min för AISHub-sidan) precis som

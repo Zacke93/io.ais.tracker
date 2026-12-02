@@ -234,6 +234,23 @@ describe('En notis per tick för samma tystnad', () => {
     expect(stamp(app, 'aisstream:silent:1h')).toBe(S + 119 * MIN);
   });
 
+  test('leveransen hänger längre än en tick: de täckta nivåerna är stämplade FÖRE leveransen, nästa tick ger ingen ny notis', async () => {
+    // Granskningen omgång 13 (fynd 3): stämplas de täckta nycklarna först
+    // efter en lyckad leverans är 1h fri i nästa tick och går som en egen
+    // notis medan basnotisen fortfarande levereras — just dubbletten som
+    // regeln ska ta bort. Löftet här löses aldrig.
+    const app = makeApp();
+    const S = T0;
+    app.homey.notifications.createNotification.mockImplementation(() => new Promise(() => {}));
+    await streamTick(app, S, S + 118 * MIN);
+    expect(app.homey.notifications.createNotification).toHaveBeenCalledTimes(1);
+    expect(stamp(app, 'aisstream:silent')).toBe(S + 118 * MIN);
+    expect(stamp(app, 'aisstream:silent:1h')).toBe(S + 118 * MIN);
+    await streamTick(app, S, S + 119 * MIN);
+    expect(app.homey.notifications.createNotification).toHaveBeenCalledTimes(1);
+    expect(stamp(app, 'aisstream:silent:1h')).toBe(S + 118 * MIN);
+  });
+
   test('rollbacken återställer en äldre stämpel på en täckt nivå (dygnsspärren förbi)', async () => {
     const app = makeApp();
     const S = T0;
