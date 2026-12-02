@@ -5495,7 +5495,8 @@ var rätta (24 efter passagen, 2 vid lotsbåtens vändningar). Kända mönster s
 
 - **Siffran var mer än 2 min fel i 121 av 387 minuter**, varav mer än 5 min i 37,5. 46 av dem är
   båtar norrut som ökar från cirka 3 till 4–5 kn mellan Kanalinfarten och målbron: siffran blir
-  2–5 min för hög men ligger inom 25 % av den verkliga tiden (ingen accelerationsmodell, 14.6).
+  2–5 min för hög men ligger inom 25 % av den verkliga tiden (ingen accelerationsmodell, 14.6;
+  klassningen är rättad i 22.4).
   Av resten står CAROLINA för 27,5 minuter: söderut saktade hon in från 6,5 till 1,9 kn norr om
   Stridsbergsbron och ökade igen, och siffran var först för låg och sedan för hög. Det mesta av
   det övriga är väntan vid Järnvägsbron: för låg siffra före väntan (MERIT "om 9 → 6" när 38 → 27
@@ -5770,3 +5771,267 @@ dokumentationen. Alla 16 steg slutade med kod 0. Jämförelsen görs mot slutbat
 byggda världarna kan inte ha ändrats. Det som kan ha ändrats är klassningen: den nya registerposten
 för U99 ska inte svälja kandidater i byggda världar. Dirigenten kör nattjakten efteråt för att pröva
 just det.
+
+## 22. Omgång 13: det sista före fältprov 5, 2 december 2026
+
+Tillagt 2026-12-02. Efter genomgången av fältprov 4 frågade ägaren: "Finns det något mer vi kan
+fixa innan vi kör fälttest igen för att få appen att bli så bra som möjligt?" Dirigenten höll
+fältprov 5 tills omgången var klar, eftersom ett prov som startar före rättningarna inte prövar dem
+(som omgång 10 och 11, som aldrig gått i fält), och valde tre saker ur genomgången. Besluten
+U102–U104 fattade dirigenten på ägarens uppdrag, och ägaren kan ändra vart och ett. Alla tider är
+UTC. "Mottagningstid" är när appen fick positionen, "positionernas tid" är positionernas egna
+tidsstämplar; korsningen av en brolinje räknas ur positionerna före och efter den.
+
+Spåren:
+
+- **"Strax" i texten medan notisen säger 5–8 min (A, sedan D):** de tio fallen ur genomgången, hur
+  mycket "strax" går att lita på, och två regler mätta på dagens kod (22.1–22.3, U102, U104).
+- **Minutsiffran för båtar norrut som ökar farten (B, sedan DOK):** mätning, en prototyp och två
+  låsande scenarier (22.4, U103).
+- **Tystnadslarmet som går ut dubbelt (C):** ett förslag som väntar på ägarens ja (22.5).
+
+Valdes bort: minutsiffran efter väntan och kryp (U100: fyra försök har fallit, och det som fattas
+är kunskap om när bron öppnar), notisen efter korsningen genom åldersframräkning (U98: 23
+påståenden i `measure:eta` sämre mot 13 bättre, bryter U28), prototypen för U101 (ägaren valde att
+vänta på ett andra fältfall) och buggjägarens verktygspunkter i 20.8 (påverkar inte vad användaren
+ser).
+
+Spåren A, B och D ändrade ingenting i repot. I integrationsgrenen `omg13/integration`, ovanpå `main`
+`166a6e7`: DOK `24fd355` (stycket om U103 i `docs/ARCHITECTURE.md` och scenarierna 9431 och 9432);
+`575b561` (stycket om U102 och U104 i `docs/ARCHITECTURE.md`, antalet scenarier (267) och
+WARN-baslinjen i `docs/VALIDATION.md`); det här avsnittet i en egen dokumentcommit. Ingen av dem
+ändrar appkod.
+[[C-COMMIT]]
+
+### 22.1 De tio "strax"-fallen (U102)
+
+**Situationen.** CAROLINA gick söderut 2026-11-27 och kom 23:41:20 till 273 m från Stridsbergsbron
+i 1,9 kn. I samma sekund sade texten "beräknad broöppning strax" och notisen för bron "om 5". Hon
+korsade efter 2,6 min. Genomgången av fältprov 4 hittade tio sådana fall i underlaget, där texten
+sade "strax" och notisen för samma bro 5–8 min.
+
+**Alla tio finns kvar på `166a6e7`, men bara nio är målbronotiser.** Det tionde, PRICKBJORN k1
+2026-11-12 12:36:04, var en notis för Järnvägsbron ("om 14"); hon hade korsat Stridsbergsbron 1,0
+min tidigare, och texten bytte 8 s senare. Det är en mätartefakt i omgång 12:s urval.
+
+| Fartyg | Körning | Bro | Notis | Avstånd, fart | Notisen | Korsade efter | Närmast |
+|---|---|---|---|---|---|---|---|
+| HEY JOE | 20260713-41h | Klaffbron söderut | 14/7 13:11 | 278 m, 1,4 kn | om 5 | 6,1 min | notisen |
+| NENJA | 20260713-41h | Klaffbron söderut | 15/7 07:05 | 275 m, 1,1 kn | om 8 | 5,3 | lika |
+| PILLE | 20260806-42h | Klaffbron söderut | 6/8 08:00 | 288 m, 1,0 kn | om 5 | 14,7 | notisen (båda falska) |
+| ANDREA | 20260806-42h | Stridsbergsbron söderut | 6/8 16:42 | 273 m, 0,8 kn | om 7 | 113,5 | notisen (båda falska) |
+| MARY | 20260806-42h | Stridsbergsbron söderut | 7/8 10:58 | 274 m, 1,1 kn | om 5 | 46,2 | notisen (båda falska) |
+| SUSANNE | 20260917-7h | Klaffbron norrut | 17/9 14:49 | 290 m, 2,9 kn | om 5 | 3,4 | texten |
+| CAROLINA | 20261127-104h | Stridsbergsbron söderut | 27/11 23:41 | 273 m, 1,9 kn | om 5 | 2,6 | texten |
+| PILOT 761 | k1 | Klaffbron söderut | 11/11 13:22 | 300 m, 1,2 kn | om 5 | 2,8 | texten |
+| NORDIC SOLA | k1 | Klaffbron norrut | 12/11 11:08 | 296 m, 3,1 kn | om 5 | 2,8 | texten |
+
+**Mekanismen är en och samma, och den är dokumenterad** (U33, punkten *Kvar*). Inom 300 m från
+målbron sätter Fix H imminent-flaggan, och flaggan ensam ger texten "strax", oavsett båtens egen
+siffra (3,8–8,1 min här). Notisen behåller sin siffra, eftersom U33 bara låter den följa "strax" när
+båten når bron inom 3 min i sin fart, och det gjorde ingen av de nio. Fältloggarna bekräftar
+förloppet för CAROLINA, PILOT 761 och NORDIC SOLA.
+
+**Ingen av de två var allmänt rättare.** Texten var närmast i fyra (2,6–3,4 min), notisen i fyra
+och lika nära i ett. I tre stannade båten och väntade: ANDREA saktade från 2,0 till 0,3 kn och låg
+från 16:47 still cirka 180 m norr om bron; hon korsade 18:36. Då var både "strax" och "om 7"
+falska. I de tre väntefallen kom vänttexten ("väntar vid …") efter 4,4–4,5 min eller aldrig.
+
+**Beslut U102: känd gräns, ingen ändring.** Siffran i stället för "strax" för en långsam båt är
+lika falsk: för MARY hade den sagt "om 5" där 46 min återstod. Stycket "Känd gräns: hur mycket
+'strax' går att lita på" efter U33 i `docs/ARCHITECTURE.md` beskriver gränsen.
+
+### 22.2 Hur mycket "strax" går att lita på
+
+**Måttet.** Ett prov var 30:e sekund i mottagningstid för varje målbro, så länge texten säger
+"beräknad broöppning strax" för den. Sanningen är den tidigaste korsningen av målbrons linje bland
+båtarna i textens grupp, i positionernas tid. Rätt = korsning inom 3 min. Underlaget är 30
+körningar: bankens 26 korpusar och fältkörningarna k1–k4, cirka 890 h. Spår A räknade varje episod
+från dess början och fick 1 947,5 min "strax", varav 947,5 rätt. Spår D räknade på fasta
+halvminuter och fick 1 863,5 min, varav 884 rätt. Tabellen är D:s.
+
+| Grupp | Min "strax" | Rätt | Mer än 10 min före | Efter passagen |
+|---|---|---|---|---|
+| Sommar, bara AISstream (16 korpusar) | 1 124 | 397,5 (35 %) | 276 | 228 |
+| Sommar, båda källorna (7) | 312 | 162 (52 %) | 74,5 | 21,5 |
+| Sommar, AISHub ensam (20260806-42h) | 144,5 | 60,5 (42 %) | 54 | 6,5 |
+| November, banken (2) | 81 | 79 (98 %) | 0 | 0,5 |
+| Fältkörningarna k1–k4 | 202 | 185 (92 %) | 0,5 | 6 |
+| **Allt (30)** | **1 863,5** | **884 (47 %)** | **405** | **262,5** |
+
+Ledtiden när "strax" tänds (spår A, 382 episoder) har median 2,1 min och 90:e percentil 17,7 min.
+I november är 90:e percentilen 2,8 min och den längsta 6,8 min; de få episoder som tändes mer än
+3 min före korsningen var mest lotsbåtar som stannade (PILOT 761 och PRICKBJORN), och FROG CYGNUS
+och WILSON MAIN.
+
+**Mekanismerna.** Felet är nästan bara sommarens, och det kommer från tre kända gränser: tysta och
+glesa positioner (U68; 822 av spår A:s 1 947,5 min gällde en båt vars position var äldre än 90 s),
+köer efter en siffra under 3 (ingen kömodell, omgång 6 och U65; LA FEMME 2026-08-05 08:56 fick
+"strax" i 27 min och korsade efter 45,9) och krypare inom 300 m utan köbevis (fallen i 22.1).
+Också med båda källorna är "strax" rätt i bara 52 % av sommarminuterna. Där är det båtar som väntar
+eller driver nära bron utan att stå still: i spår A:s prov för samma sju korpusar ligger 125 min
+mer än 3 min före korsningen; i 79,5 av dem stannade båten under 1 kn i minst 3 min före
+korsningen, och i 81 rörde hon sig nära bron i minst 0,5 kn, så att köbeviset (U65) inte hade
+någon stillhet att belägga. 84 av de 125 minuterna ligger i 20260804-both-21h.
+
+**Osäkerheten.** En korsning i ett radioglapp får glappets mitt som tid. I sommarbanken vilar 413,5
+av spår A:s 714,5 min "mer än 3 min före" på en sådan korsning; utan dem står 312 min mer än 3 min
+före i hela underlaget. I november finns inga glappkorsningar bland proven.
+
+### 22.3 A300 och kryparregeln mätta på dagens kod (U104)
+
+**A300** är regeln att "strax" kräver en position yngre än 5 min (i dag 10 min, ägarbeslutet U16).
+Omgång 9 prövade den och avstod (U68). Spår D lyfte den till `166a6e7` och mätte på de 30
+körningarna och i 98 byggda världar.
+
+- **Vinsten.** 244 min falsk "strax" blir något annat, 170,5 av dem säkert falska; 113 min gällde
+  en båt som redan passerat. I stället står mest "ETA okänd". Med bara AISstream går andelen rätt
+  från 35 till 41 %. Med båda källorna (7 korpusar, cirka 187 h) går den från 52 till 54 %: 20,5
+  min falsk bort mot 9,5 min sann, varav 2,5 säkert.
+- **Priset.** 54 min sann "strax" går förlorad, 11 säkert; de flesta vilar på en korsning mitt i
+  ett 16–19 min långt glapp. Växlingarna "strax" → annat → "strax" går från 29 till 41. Två blink
+  på 6–15 s, "strax → om 5 minuter → strax" (IL PUNTO 2026-07-14 09:01:20 vid Stridsbergsbron, och
+  2026-08-07 13:28:00 vid samma bro), fälls av `replay:all` som fatala INV-3-utslag: det är
+  U16-studsen, nu vid 300 s. Av 17 mätbara nya siffror där basen sade "strax" blev 11 bättre, 3
+  lika och 3 sämre (en sann "strax" blev "om 4–6"), så U28 är inte entydig. Notiser,
+  öppningsvarningar och målbropassager ändras inte.
+- **Vad ett ja skulle kräva.** Omlåst textfacit i 17 korpusar, varje rad dömd mot rådatan (U13);
+  5 jest-test; U16:s registerposter flyttade från 600 till 300 s; en hysteres mot blinken
+  (oprövad); och dokumenten.
+- **November ändras inte:** 0 minuter i banken och i k1–k4. Fältprov 5 kan alltså varken visa
+  nyttan eller priset.
+
+**Kryparregeln** ("ETA okänd" i stället för "strax" för en båt inom 300 m som går under 1 kn och
+själv räknar med minst 3 min) tar ensam 50 min falsk "strax" mot 3 min sann. Ovanpå A300 ger den
+55 % rätt i hela underlaget, men den bryter två scenarier som låser ägarbeslutet U30, ger "ETA
+okänd" under en pågående öppning och tar sann "strax" för båtar som kryper igenom bron i 0,5–0,8
+kn.
+
+**Beslut U104: A300 tas inte in före fältprov 5, och kryparregeln tas inte in alls.** Med båda
+källorna, som appen kör i dag, är vinsten liten; regeln är inte grön som den står; U28 är oklar; och
+november ändras inte. A300 står kvar som ägarfråga, eftersom den skärper U16, och tas upp i en egen
+omgång om "strax" i sommartrafik (22.6). Det mätningen egentligen visar, att "strax" med båda
+källorna är rätt i bara 52 % av sommarminuterna, rör A300 inte.
+
+### 22.4 Slussavgången norrut (U103)
+
+**Situationen.** SPIKEN lämnade slussen söder om Kanalinfarten 2026-12-01 och fick 18:05:57 texten
+"om 24" mot Klaffbron; 20,9 min återstod. WILSON MAIN fick 2026-11-29 06:27:24 "om 22" där 17,5
+återstod (båda räknade från textens tid till korsningen i rådatan).
+
+**Mätningen** (banken, 26 korpusar, 623,5 h). Av 50 genomfarter norrut med rena korsningar av
+Olidebron och Klaffbron kom 32 ur stillhet i slussen inom 15 min. I 9 av de 32 var farten 2,2–3,2 kn
+vid första positionen kring Kanalinfarten, där texten brukar komma fram, och alla nio ökade sedan:
+medelfarten därifrån till Klaffbron var 1,10–1,60 gånger den första (positionernas tid). 11 av de 19
+som kom ut i 3,6 kn eller mer utan att stanna saktade i stället in. Hur mycket en långsam båt ökar
+syns inte i stunden: SUSANNE (20260917-7h) och PRIMA LADY (20260823-24h) hade nästan samma fyra
+första fartvärden över 2 kn (2,1–3,1 respektive 2,2–3,1 kn) och höll sedan i snitt 2,7 respektive
+3,5 kn.
+
+**Prototypen.** Ett fartgolv på 3,3 kn för slussavgången (målbro Klaffbron, söder om Olidebron,
+farten stigande och under 1,5 kn någon gång de senaste 5 minuterna) gav i `measure:eta` 8 påståenden
+bättre (bland dem SPIKEN "om 24" → "om 21") och 3 sämre, alla SUSANNE, som mest 4,7 min för lågt
+("om 21" där 25,7 återstod). Det bryter U28. I 96 byggda världar steg uppstegen (siffran går upp
+minst 1) från 9 till 35, och brotextens samlade fel sjönk bara 0,5 %. Med 2,7 kn blev inget
+påstående sämre (7 bättre), men golvet rör inte SPIKEN eller WILSON MAIN, som var över 2,7 kn när
+texten kom, ändrade lotsbåtens text när hon vände (PILOT 761 2026-12-01 13:13, "om 12" → "om 15")
+och gav 4 nya uppsteg och 3 min ny klart för låg text i byggda världar där båten planar ut under
+2,7 kn.
+
+**Beslut U103: känd gräns, ingen ändring.** Det är femte försöket med samma lärdom (U56, U60,
+U95/U97, U100): början på en fartökning går inte att skilja från en båt som planar ut lågt.
+
+**Scenarierna** låser gränsen med påhittade båtar i en byggd slussavgång (ut tvärs farleden, sedan
+norrut i farleden, en position var 60:e s):
+
+- 9431, "slussavgång-norrut-platå-2,9kn-efter-7-min-igångsättning (U103, motfall)": båten planar ut
+  i 2,9 kn, och texten säger rätt "om 24 → 23 → 22" när 23,3 → 22,3 → 21,3 min återstår. Ett golv
+  som gör siffran för låg fäller det.
+- 9432, "slussavgång-norrut-3,0kn-vid-första-siffran-sedan-upp-till-4,2kn (känd gräns, U103)":
+  första siffran kommer vid 3,0 kn, och farten stiger sedan till 4,2 kn. Texten säger "om 23 → 22
+  → 21 → 20 → 19" när 18,5 → 14,5 min återstår (4,5 min för högt). Både en rättning och en
+  försämring fäller det.
+
+**Mutantbevisen.** Prototypens golv på 3,3 och 3,0 kn fäller båda scenarierna. Golvet 2,7 kn fäller
+inget, vilket är rätt: båtarna är över 2,7 kn när texten kommer. Tre egna mutanter (golv utan krav
+på stigande fart, blandning mot 3,8 kn, och farten gånger 0,9) fäller båda.
+
+**Rättelse till 21.2.** De 46 felminuterna för båtar norrut som ökar farten är inte båtar i jämn
+gång som ökar på raksträckan, utan i huvudsak slussavgångar och text som står kvar mellan glesa
+positioner. SPIKEN och WILSON MAIN lämnade slussen söder om Kanalinfarten utan att ha nått
+marschfart när texten kom, och redan första siffran var 3,2 respektive 4,5 min för hög (känd gräns
+U103). För ALICE och WILSON BREST var första siffran i stället för låg ("om 15" där 17,4 återstod,
+respektive "om 16" där 18,1), och deras minuter över +2 kom senare, när samma siffra stod kvar
+mellan glesa positioner medan båten ökade. Alla fyra talen är räknade från textens tid i
+uppspelningen (`measure:eta`) till korsningen i rådatan.
+
+[[C-START]]
+### 22.5 Tystnadslarmet (förslag, väntar på ägarens ja och granskarens dom)
+
+**Situationen.** Fältprov 4, 2026-11-28 19:10:53: AISstream hade varit tyst i 118 min medan AISHub
+levererade, och larmet (U73) släpptes. Det gick ut som två nästan lika notiser 6 ms isär: basnotisen
+("AISstream är ansluten men har inte levererat några positioner på 1 h …") och entimmesnivån ("…
+har varit tyst i över 1 h medan AISHub flödar — appen kör på halverad redundans …"). Det är den
+kända gränsen (1) under U73. Sedan U73 kan larmet vänta tills AISHub visat att det finns båtar som
+AISstream borde ha hört, upp till taket på 150 min, och då har entimmesnivån redan passerats.
+
+**Hur ofta.** Spår C simulerade larmet minut för minut. På 591,7 h inspelad trafik (fältkörningarna
+371,2 h och bankens åtta tvåkällskorpusar 220,5 h) gav dagens regler 3 AISstream-larm, ett av dem
+dubbelt (fältprov 4). I avbrott som lagts in i fältkörningarna gick larmet dubbelt i 122 av 525 vid
+90 min (23 %) och i 306 av 700 vid 3 h (44 %); taket på 150 min ger alltid basnotisen och
+entimmesnivån i samma tick. Trippelnotisen i fältprov 1 (2026-11-11 06:55) var en felräkning som
+F2 rättade; med dagens regler ger samma data en notis efter 26 min.
+
+**Förslaget** (`omg13/C`, `6bae3c6`, inte sammanslaget). Är basnotisen och en eller flera nivåer
+fria i samma tick går en notis: basnotisens text om basen är fri, annars trappans. De andra räknas
+som skickade i samma ögonblick och rullas tillbaka om leveransen misslyckas. Inga tider flyttas och
+ingen notistext ändras; det gäller alla tre trapporna (AISstream, AISHub och blindheten). För
+användaren: fallet 28/11 ger en notis i stället för två, ett avbrott som upptäcks efter fem timmar
+en i stället för tre, och det vanliga fallet (första notisen efter 25 min) ingen skillnad. Det som
+faller bort när två slås ihop är nivåns sista mening ("halverad redundans … kontrollera din
+AISstream-nyckel"), som kommer med nästa nivå.
+
+**Prövningen.** 13 nya test, fältfallet och motfallet med riktiga klienter, och de befintliga test
+som låste det gamla beteendet (flera notiser i samma tick) ändrade. Inget syntetiskt scenario: uppspelningen modellerar inte
+källhälsa. Batteriet på `6bae3c6`: allt grönt, hela jest 462 sviter och 7 306 test, `measure:eta`
+identisk med basen, scenarierna och WARN-baslinjen oförändrade. Trappan är ägarens beslut (U29), så
+grenen slås inte samman utan ägarens ja.
+[[C-SLUT]]
+
+### 22.6 Uppföljning
+
+**I nästa fältprov:**
+
+1. Punkterna 1–4 i 21.9 står kvar. Punkt 5 (siffran för båtar norrut som accelererar) är nu den
+   kända gränsen U103: se om slussavgångarna norrut ger samma för höga första siffra som SPIKEN och
+   WILSON MAIN, och hur ofta båten då bara hörs genom AISHub (scenarierna går i AISstream-takt).
+2. "Strax" på provet med samma mått som 22.2. November gav 92–98 % rätt; ett tydligt lägre utfall
+   är ett nytt fynd.
+3. Fallen där texten säger "strax" och notisen för målbron "om 5" (CAROLINA i 22.1): hur ofta, och
+   om båten korsar inom 3 min.
+4. Tystnadslarmet (22.5): om två notiser i samma sekund återkommer.
+
+**Till nästa omgång, inte genomfört:**
+
+1. En egen omgång om "strax" i sommartrafik, som prövas mot banken och kan gå vid sidan av ett
+   fältprov: A300 med hysteres mot blinken vid 300 s (och ägarfrågan om U16), och dirigentens
+   oprövade idé att byta till U65:s vänttext när "strax" stått i mer än cirka 5 min för en båt som
+   fortfarande hörs och ligger kvar före bron inom 300 m, alltså på uppehållstiden i stället för på
+   stillhet. Priset att mäta: båtar som kryper igenom efter 6–8 min och får sin passage under
+   vänttext. Ingen tidigare prövning är känd (omgång 8 krävde stillhet).
+2. "Strax"-måttet per minut och mekanism som en del av `measure:eta`. Dagens strax-löfte räknas
+   vid textbytet (n 248 på `166a6e7`, 69,3 % inom 3 min) och säger inget om hur länge löftet står.
+3. Omgång 12:s urval av fall där texten och notisen säger olika ska kräva att notisens bro är
+   målbron (PRICKBJORN i 22.1).
+4. Fartökningen söderut: samma slags oförutsägbara ökning efter ett påstående, 45 påståenden, 26 av
+   dem mellan Stallbackabron och Stridsbergsbron. Inte utredd.
+5. Buggjägarens snabbjakt kraschar med A300-varianterna (MOTORFEL i `relations.js`, ett fynd utan
+   `ursprung.deltaS`): ett verktygsfel som bör rättas oavsett A300.
+6. Scenarier för slussavgången i AISHub-takt (en position var 67:e s, fördröjd); vilken spärr som
+   håller målbron under utfarten tvärs farleden är inte avgjord.
+7. Punkterna i 20.8 och 21.9 "till nästa omgång" som står kvar. Punkt 2 i 21.9 ("strax" mot
+   notisens 5–8 min) är utredd i 22.1.
+
+### 22.7 Slutbatteriet
+
+[[SLUTBATTERI]]
