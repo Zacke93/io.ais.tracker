@@ -160,7 +160,7 @@ module.exports = [
     hours: 41,
     locked: true,
     expectedNotifications: 84,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 172 → 175 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -387,7 +387,7 @@ module.exports = [
     hours: 19,
     locked: true,
     expectedNotifications: 51,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 97 → 97 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -395,7 +395,7 @@ module.exports = [
       + 'min före korsningen 0,0 (0,0) min, för en båt som redan passerat 1,0 (1,0), sann "strax" bort 0,0 (0,0), '
       + 'utan korsning 0,0. Exempel: SILJA 10/6 07:06 Klaffbron (redan förbi). Notiser, öppningsvarningar, passager '
       + 'och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 96 → 97 övergångar. 244820633 (namnlös i datan) låg 143–125 m från '
       + 'Stridsbergsbron i 1,4–0,5 kn 08:26–08:31 och står i väntgruppen 08:31:46–08:35:12; gruppens klausul är '
@@ -488,7 +488,7 @@ module.exports = [
     hours: 11,
     locked: true,
     expectedNotifications: 32,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 52 → 53 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -496,7 +496,7 @@ module.exports = [
       + 'min före korsningen 6,0 (1,0) min, för en båt som redan passerat 0,0 (0,0), sann "strax" bort 0,0 (0,0), '
       + 'utan korsning 0,0. Exempel: SILVERMORK II 2/7 08:42 Stridsbergsbron (korsning 9 min bort). Notiser, '
       + 'öppningsvarningar, passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 51 → 52 övergångar. NO LIMIT 211380900 (klass B, gles): 183 m från '
       + 'Stridsbergsbron i 2,5 kn 09:20:30, 223 m i 1,2 kn 09:26:59, 151 m i 0 kn 09:39:00, korsade i ett glapp '
@@ -564,7 +564,7 @@ module.exports = [
     hours: 2,
     locked: true,
     expectedNotifications: 33,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 40 → 41 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -662,7 +662,7 @@ module.exports = [
     hours: 19.5,
     locked: true,
     expectedNotifications: 55,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 74 → 74 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -715,7 +715,7 @@ module.exports = [
     hours: 14,
     locked: true,
     expectedNotifications: 74,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 109 → 109 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -724,7 +724,7 @@ module.exports = [
       + '(0,0), utan korsning 0,0. Exempel: BEAUTYFIELD 7/7 11:02 Stridsbergsbron (korsning 22 min bort); ELFKUNGEN '
       + '7/7 12:23 (sann 4 min, glapp). Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med '
       + 'REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 107 → 109 övergångar. LYS 211321210 låg 177 m från Stridsbergsbron '
       + 'i 0 kn (hörd var 8:e min) och står i väntgruppen 08:48:40–08:58:30; de två andra båtarna i gruppen var '
@@ -838,7 +838,7 @@ module.exports = [
     locked: true,
     lockEvents: true,
     expectedNotifications: 54,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 88 → 88 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -981,7 +981,7 @@ module.exports = [
     hours: 13.5,
     locked: true,
     expectedNotifications: 80,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 132 → 136 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -1137,7 +1137,7 @@ module.exports = [
     hours: 7,
     locked: true,
     expectedNotifications: 12,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 27 → 28 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -1146,7 +1146,7 @@ module.exports = [
       + 'utan korsning 0,0. Exempel: ELFKUNGEN 11/7 12:33 Stridsbergsbron (korsning 12 min bort); ATHENA 11/7 16:36 '
       + '(sann 2 min). Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med '
       + 'REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 26 → 27 övergångar. ATHENA 265819940 (klass B): 212 m från '
       + 'Stridsbergsbron i 1,4 kn 16:30:18, 80 m i 1,2 kn 16:38:49, korsade i glappet cirka 16:39:33. Vänttext '
@@ -1180,7 +1180,7 @@ module.exports = [
     locked: true,
     lockEvents: true,
     expectedNotifications: 48,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 71 → 72 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -1268,7 +1268,7 @@ module.exports = [
     locked: true,
     lockEvents: true,
     expectedNotifications: 86,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 139 → 140 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -1277,7 +1277,7 @@ module.exports = [
       + '(0,0), utan korsning 0,0. Exempel: HERALD 13/7 13:04 Klaffbron (korsning 27 min bort); SENTA 13/7 15:41 '
       + 'Klaffbron (redan förbi). Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med '
       + 'REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 138 → 139 övergångar. VENTICELLO 211844250 låg 146–141 m från '
       + 'Stridsbergsbron i 1,4–0 kn 08:41–08:53 och korsade 08:59 (glapp 11 min): vänttext 08:47:47, 6 min före '
@@ -1490,7 +1490,7 @@ module.exports = [
     hours: 41,
     locked: true,
     expectedNotifications: 162,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 266 → 271 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -1801,7 +1801,7 @@ module.exports = [
     hours: 17,
     locked: true,
     expectedNotifications: 116,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 203 → 209 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -1810,7 +1810,7 @@ module.exports = [
       + '2,0 (1,0), utan korsning 0,5. Exempel: ELFKUNGEN 4/8 12:06 Stridsbergsbron (korsning 16 min bort), MISTY 4/8 '
       + '14:55 (redan förbi); PAPOU/ORCA 4/8 13:53 (sann 2 min). Notiser, öppningsvarningar, passager och '
       + 'händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 198 → 203 övergångar. WILMA V 258322930 kröp 262 → 147 → 100 m från '
       + 'Stridsbergsbron i 1,8–0,7–1,2 kn 08:44–08:56 och korsade efter 08:56:40 i ett glapp på 13 min: vänttext '
@@ -2090,7 +2090,7 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 151,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 311 → 314 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -2099,7 +2099,7 @@ module.exports = [
       + '(2,0), utan korsning 2,0. Exempel: PLAYTIME 5/8 14:35 Stridsbergsbron (redan förbi); ANNA 5/8 15:06 (sann '
       + '1,5 min); LAURIERBORG 5/8 07:49 Klaffbron ("ETA okänd" i 30 s där A300 ensam gav "om 4" mot 2,6). Notiser, '
       + 'öppningsvarningar, passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 311 → 311 övergångar (12 rader bort, 12 nya). Väntgruppen vid '
       + 'Stridsbergsbron växer 09:02–09:46: LA FEMME 219033332 låg 65–159 m från bron i 0,1–0,5 kn 09:02–09:41 och '
@@ -2820,7 +2820,7 @@ module.exports = [
       'DEFAULT-FLASH: 2026-08-06T08:47:00.040Z "Inga båtar" inklämd (30s) '
         + 'mellan två "En … Stridsbergsbron"-texter utan passage',
     ],
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 337 → 338 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '
@@ -2830,7 +2830,7 @@ module.exports = [
       + '08:09 Klaffbron (hörd sist 08:06:22, 873 m i 5,6 kn; sann "strax" 3 min); DORY MAN 7/8 13:28 (blinket med '
       + 'A300 ensam) står i vänttexten sedan regeln om uppehållstid. Notiser, öppningsvarningar, passager och '
       + 'händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 338 → 337 övergångar. FILOU 211593250 låg 87–102 m från '
       + 'Stridsbergsbron i 0–1,5 kn 10:33–11:20 och korsade 11:28 (glapp): vänttext 10:41:57–10:49:52 i stället för '
@@ -3105,7 +3105,7 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 24,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 80 → 81 övergångar. Varje ändrad rad är "strax" som '
       + 'blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot rådatan '
@@ -3113,7 +3113,7 @@ module.exports = [
       + 'min före korsningen 0,0 (0,0) min, för en båt som redan passerat 2,0 (0,0), sann "strax" bort 3,0 (0,0), '
       + 'utan korsning 0,0. Exempel: TANGELA 24/8 08:45 Klaffbron (sann 3 min, glapp, sedan förbi). Notiser, '
       + 'öppningsvarningar, passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
-      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 79 → 80 övergångar. PHOENIX 276015380 låg still 112–114 m från '
       + 'Stridsbergsbron (0 kn, positioner 14:27, 14:37, 14:49) och korsade 14:53 (glapp 12 min): vänttext '
@@ -3229,7 +3229,7 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 24,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U108, ägarens ja 2026-12-03: vänttext på '
       + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
       + 'visas som "En båt väntar vid <målbro>"): 72 → 72 övergångar (en rad flyttad). EMBLA 265566930 låg 168–121 m '
       + 'från Stridsbergsbron i 0,7–0,3 kn 16:42–16:45 och korsade 16:51:35 (täta positioner): vänttexten kommer '
@@ -3313,7 +3313,7 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 38,
-    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: "strax" kräver en '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, U109, ägarens ja 2026-12-03: "strax" kräver en '
       + 'position högst 5 min gammal, och medan den tysta båt som bar "strax" är 5–10 min gammal säger klausulen "ETA '
       + 'okänd" i stället för en annan båts siffra; skärper U16): 136 → 136 övergångar. Varje ändrad rad är "strax" '
       + 'som blir "ETA okänd" i målbrons klausul, eller samma texter med nya tider runt den; ingen ny siffra. Mot '

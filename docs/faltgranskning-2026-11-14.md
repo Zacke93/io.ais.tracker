@@ -6112,13 +6112,15 @@ bara dokumentationen.
 
 ## 23. Omgång 14: "strax" i sommartrafik, 3 december 2026
 
-Tillagt 2026-12-03. Omgång 13 mätte att texten "beräknad broöppning strax" är rätt i 92–98 % av
+Tillagt 2026-12-03; ägarens ja till de två reglerna inskrivet samma dag. Omgång 13 mätte att
+texten "beräknad broöppning strax" är rätt i 92–98 % av
 minuterna i november men bara i 52 % i sommartrafik med båda källorna (22.2), och sköt frågan till
 en egen omgång (22.6). Ägaren sade ja till den 2026-12-03, och den gick vid sidan av fältprov 5
 (startat samma natt på `849aed5`): novembertrafik kan inte visa felet, den inspelade sommartrafiken
 kan. Besluten U106 och U107 fattade dirigenten på ägarens uppdrag, och ägaren kan ändra dem. De två
-reglerna (23.3 och 23.4) rör ägarens egna beslut U65 och U16 och är därför förslag tills ägaren har
-svarat; de får numren U108 och U109 vid ett ja. Alla tider är UTC.
+reglerna (23.3 och 23.4) rör ägarens egna beslut U65 och U16 och var därför förslag tills ägaren
+svarade; ägaren sade ja till båda 2026-12-03, och de är besluten U108 och U109 (23.5). Alla tider
+är UTC.
 
 Spåren:
 
@@ -6221,7 +6223,7 @@ liksom "strax" efter att den sista båten i en konvoj har passerat (12,5 min) oc
 siffra under 3 min längre ut och sedan bromsar in (9 min; ingen kömodell, U65 (d)). Det som
 fattas är kunskap om när bron öppnar.
 
-### 23.3 Vänttext på uppehållstid (förslag till ägaren, U108 vid ett ja)
+### 23.3 Vänttext på uppehållstid (U108, ägarens ja 2026-12-03)
 
 **Regeln.** En båt som har hörts inom 300 m före sin målbro i minst 5 min utan någon position över
 1,5 kn får "En båt väntar vid <målbro>" i stället för "strax". Klockan räknas i positionernas tid,
@@ -6295,7 +6297,7 @@ två slags väntare släpper olika). En åldersgräns på 90 s i varje ögonblic
 klocka, når en fjärdedel så mycket och tredubblar växlingarna. Att nolla klockan när båten kommit
 närmare bron tar bort nästan hela vinsten, eftersom köbåtarna glider fram i kön.
 
-### 23.4 "Strax" bara på en position yngre än fem minuter (förslag till ägaren, U109 vid ett ja)
+### 23.4 "Strax" bara på en position yngre än fem minuter (U109, ägarens ja 2026-12-03)
 
 **Regeln** är A300 från omgång 9 och 13 (U68, U104), med ett tillägg. "Strax" kräver att båten har
 hörts de senaste 5 min (i dag 10, ägarbeslutet U16); annars säger klausulen "ETA okänd".
@@ -6369,6 +6371,11 @@ båtens siffra (23.3) har den inga.
 
 **Beslut U107:** köarvet och den kortare hållningen för en tyst väntare tas inte med. Tillägget om
 den andra båtens siffra valdes först bort i samma beslut och togs in efter nattjakten.
+
+**Beslutet (U108, U109).** Frågan ställdes till ägaren 2026-12-03 med fyra svar: båda reglerna,
+bara vänttextregeln, bara femminutersregeln, eller ingen. Dirigenten rekommenderade båda, och
+ägaren svarade samma dag: "1 båda kör vi på och du kan pusha sen". Priset i 23.3 och 23.4 står
+kvar som kända gränser och ska mätas om sommaren 2027 (23.8).
 
 ### 23.6 Buggjägarens krasch rättad
 

@@ -2942,7 +2942,7 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
   av uttömningen (`_etaExhaustedAtMs`, ZWERK-tidslocket 2026-07-03 — därefter
   "ETA okänd"). Echo-gate/imminent-hold: GPS-osäkert sampel behåller föregående
   imminent-läge ENDAST om datat är färskt ≤10 min (F40-gränsen; :3429–3442;
-  förslaget om femminutersregeln, omgång 14, låter flaggan stå men låter
+  femminutersregeln, U109 (ägarens ja 2026-12-03), låter flaggan stå men låter
   texten bära den bara på en position högst 5 min gammal);
   per-tick-nollningen sker :3441. **H17 (2026-08-22):** 90 s-taket prövas
   numera FÖRE hållningen — hållningen hoppar över HELA återhärledningen, så
@@ -2990,8 +2990,8 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
    **Vänttexten** ("[Räkneord] båt(ar) väntar vid X [på väg mot målbro]") kommer
    ur `_targetGroups`, som läser `bridgeQueue.waitingBridgeForText`: köbeviset
    (`waitingBridge`, 350 m, samma som status, notiser och öppningstjänst; vid en
-   tidigare bro eller, sedan U65, vid målbron själv), (förslag, omgång 14)
-   uppehållstiden vid målbron (`dwellWaitingBridge`), eller
+   tidigare bro eller, sedan U65, vid målbron själv), sedan U108 (ägarens ja
+   2026-12-03) uppehållstiden vid målbron (`dwellWaitingBridge`), eller
    **U53 (2026-11-23)** textens kö vid en MELLANBRO (`intermediateTextQueue`):
    bron ligger mellan båten och målbron, högst `INTERMEDIATE_TEXT_QUEUE.MAX_DISTANCE_M`
    (800 m) bort, och köposten bär textstillheten `textWaitConfirmedAt`
@@ -3014,8 +3014,8 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
    under gång. Ersätter U1/U6 (2026-08-08) och beslutet 2026-09-12, där samma
    kö räknades till gruppen under gång med imminent-flaggan
    (`_asQueuedAtTarget`, borttagen) och gav hela gruppen "strax". Inget nytt
-   avstånd och ingen ny stillhetsregel (U62 står kvar; förslaget om vänttext
-   på uppehållstid, omgång 14, lägger vid ägarens ja till en tredje väg in i
+   avstånd och ingen ny stillhetsregel (U62 står kvar; vänttexten på uppehållstid,
+   U108 (omgång 14, ägarens ja 2026-12-03), lägger till en tredje väg in i
    väntgruppen, `dwellWaitingBridge`, se stycket "Känd gräns: hur mycket
    'strax' går att lita på"). Följderna:
    `presentedLead` (F07) väljer ledaren bara bland båtar under gång, så en
@@ -3074,7 +3074,7 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
    av reglerna i §4 och ovan: siffran står fryst i 5 min (en ETA under 3 min ger
    då "strax"), extrapoleras 5–10 min ("om cirka N"; uttömd "strax" högst 90 s
    inom 500 m), imminent-flaggan ger "strax" tills positionen är 10 min gammal
-   (U16; förslaget om femminutersregeln, omgång 14, gör det till 5 min och
+   (U16; femminutersregeln, U109 (ägarens ja 2026-12-03), gör det till 5 min och
    sedan "ETA okänd", se stycket "Känd gräns: hur mycket 'strax' går att lita
    på"), och därefter står "ETA okänd" tills visningstrappan (10/15/20/25 min,
    punkt 1) tar båten ur texten. Mätningen (spår T): ett prov var 30 s för varje
@@ -4293,7 +4293,7 @@ banken och 9 i k1–k2.
   13 räknade bara blinken). Alla tre är U16-studsen, nu vid 300 s: klausulen
   faller till en annan båts siffra när den tysta bäraren passerar 5 min. En
   hysteres kan inte ta bort dem, eftersom "strax" i alla tre kommer tillbaka på
-  den tysta båtens egen nya position; rättningen är H1 (omgång 14, förslaget
+  den tysta båtens egen nya position; rättningen är H1 (omgång 14, U109,
   nedan).
   Av 17 mätbara nya siffror där basen sa "strax" blev 11 bättre, 3 lika och 3
   sämre (en sann "strax" blev "om 4–6"), så U28 är inte entydig. Ett ja kräver
@@ -4319,10 +4319,10 @@ banken och 9 i k1–k2.
   i 20260804-both-21h. I hela underlaget uteblev vänttexten av det skälet i
   331,5 min. En egen omgång om "strax" i sommartrafik (omgång 14: vänttext på
   uppehållstid i stället för stillhet, och A300 med H1 i stället för en
-  hysteres) prövades mot banken vid sidan av fältprov 5; de två förslagen står
-  nedan.
-- *Vänttext på uppehållstid (förslag till ägaren, omgång 14, spår V och P;
-  blir U108 vid ägarens ja och gäller först då, eftersom den ändrar när
+  hysteres) prövades mot banken vid sidan av fältprov 5; de två reglerna står
+  nedan (U108 och U109, ägarens ja 2026-12-03).
+- *Vänttext på uppehållstid (U108, ägarens ja 2026-12-03; omgång 14, spår
+  V och P; regeln ändrar när
   vänttexten i ägarbeslutet U65 väljs).* **Vad:** en båt som har hörts inom
   300 m före sin målbro i minst 5 min (en position minst 5 min efter
   klockans start) utan någon position över 1,5 kn står i målbrons väntgrupp
@@ -4431,14 +4431,14 @@ banken och 9 i k1–k2.
   hållning (5 min) för en tyst uppehållsväntare kostar med båda källorna 11,5
   min sann vänttext och vinner inget, och gör att två slags väntare släpper
   olika. L avstods först (U107) men togs in efter nattjakten, eftersom U106
-  annars bryts systematiskt för krypare. **Säger ägaren nej** räcker meningen:
+  annars bryts systematiskt för krypare. **Hade ägaren sagt nej** hade meningen räckt:
   "Fritidsbåtar som driver nära bron i 0,5–1,5 kn får 'strax' hela väntan;
   vänttext på uppehållstid (5 min, 1,5 kn) tog 28 av 150 felminuter med båda
   källorna mot 4 sanna och avstods."
 
-- *"Strax" bara på en position yngre än 5 min, med H1 (förslag till ägaren,
-  omgång 14, spår H och P; blir U109 vid ägarens ja och gäller först då,
-  eftersom det skärper ägarbeslutet U16).* **Vad:** både närvaron vid bron
+- *"Strax" bara på en position yngre än 5 min, med H1 (U109, ägarens ja
+  2026-12-03; omgång 14, spår H och P; regeln
+  skärper ägarbeslutet U16).* **Vad:** både närvaron vid bron
   (imminent-flaggan, en båt under själva målbron) och en fryst siffra under 3
   min ger "strax" bara på en position högst 5 min gammal
   (`BridgeTextService.hasStraxFreshPosition`, `_straxEta`; STALE_ETA_SOFT,
@@ -4489,8 +4489,8 @@ banken och 9 i k1–k2.
   F40-post skulle fria just den studs H1 förhindrar; docs/BUGGJAKT.md §7).
   **Prövat och avstått** (spår H): H2 (H1 bara medan den tysta båten kan ligga
   kvar före bron) halverar priset men behåller sågtanden och två av tre sämre
-  siffror; en hysteres (se ovan). **Säger ägaren nej** gäller U16 och stycket
-  om A300 ovan, med tillägget att H1 tar bort A300:s tre fatala utslag och
+  siffror; en hysteres (se ovan). **Hade ägaren sagt nej** hade U16 och stycket
+  om A300 ovan gällt, med tillägget att H1 tar bort A300:s tre fatala utslag och
   tre sämre siffror men gömmer en annan båts siffra i upp till 5 min.
 
 **F07 gick in (ETA-etappen under ägarbeslutet U28, 2026-11-15): klampen

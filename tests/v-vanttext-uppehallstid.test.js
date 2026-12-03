@@ -1,6 +1,6 @@
 'use strict';
 
-// Spår V (omgång 14, FÖRSLAG, kräver ägarens ja eftersom den ändrar NÄR
+// Spår V (omgång 14; U108, ägarens ja 2026-12-03; den ändrar NÄR
 // vänttexten i U65 väljs): en båt som har hörts inom 300 m före sin målbro i
 // minst DWELL_WAIT_TEXT.MIN_DWELL_MS, utan att någon fix gått över
 // RELEASE_SOG_KN, visas som "En båt väntar vid <målbro>" i stället för att

@@ -126,7 +126,7 @@ describe('L14 (b): färskhetsgrinden — C11:s konsumtionsspärr', () => {
     expect(out).not.toContain('broöppning strax');
   });
 
-  // Femminutersregeln (förslag, blir U109 vid ägarens ja): nödfallbacken
+  // Femminutersregeln (U109, ägarens ja 2026-12-03): nödfallbacken
   // speglar motorn, så "strax" kräver en position högst STALE_ETA_SOFT gammal.
   // Strax under 10 min ger nu ingen klausul alls (inte "strax", ingen siffra);
   // strax under 5 min står "strax" kvar. Före förslaget låste testet att

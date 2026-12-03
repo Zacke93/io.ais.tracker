@@ -3,7 +3,7 @@
 jest.mock('homey');
 
 /**
- * FÖRSLAG (omgång 14, spår H och P; blir U109 vid ägarens ja, skärper U16): "strax" bara på en
+ * U109 (omgång 14, spår H och P; ägarens ja 2026-12-03, skärper U16): "strax" bara på en
  * position som är högst 5 min gammal (A300), och klausulen säger "ETA okänd"
  * i stället för en annan båts siffra när den båt som bar "strax" har tappat
  * det enbart för att hennes position är 5–10 min gammal (H1).

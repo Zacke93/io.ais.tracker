@@ -65,7 +65,7 @@ describe('C11: imminent-flaggan kräver FÄRSK position vid konsumtionen', () =>
     expect(text).not.toContain('strax');
   });
 
-  // Femminutersregeln (förslag till ägaren, blir U109 vid ägarens ja; skärper
+  // Femminutersregeln (U109, ägarens ja 2026-12-03; skärper
   // U16): "strax" kräver en position som är högst STALE_ETA_SOFT gammal. C11:s
   // konsumtionsgrind vid STALE_ETA_HARD står kvar i koden (hasFreshPosition),
   // men en imminent båt mellan 5 och 10 min ger redan "ETA okänd" (H1), så

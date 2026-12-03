@@ -2682,10 +2682,10 @@ adversariella granskningen 2026-08-10: selektiva noter på 7 korpusar).
   U103)") lägger inte till några, och inget av de 265 äldre scenarierna ändrar utfall.
   **Efter omgång 14 (2026-12-03, 277 scenarier): baslinjen är oförändrat 27 rader i
   26 scenarier**, samma rader. De tio nya scenarierna lägger inte till några, och inget av
-  de 267 äldre ändrar utfall. Åtta hör till förslaget vänttext på uppehållstid (den
+  de 267 äldre ändrar utfall. Åtta hör till vänttexten på uppehållstid (U108; den
   drivande väntaren; motfallen i Kajens kapsel och i 2,5 kn; kryparen som känd gräns;
   båten som driver före Järnvägsbron, med motfall; den andra båtens siffra, med motfall)
-  och två till förslaget om fem minuter (den tysta båten med en hörd båt bakom, och
+  och två till femminutersregeln (U109; den tysta båten med en hörd båt bakom, och
   motfallet med en färsk båt som når bron).
 - **O1:s missklassificerare (`classifyMiss`)** kräver nu KORROBORERAT rörelsebevis i tre
   led (position ≥ MOVEMENT_PROOF_NET_M från första horisontsampel; etablerad stillhets-

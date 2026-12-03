@@ -162,7 +162,7 @@ describe('Fältdygn 23–24 augusti: rådatabelagd täckning genom hela appen', 
       const variant = JSON.parse(/__REPLAY_JSON__(.*)__END__/s.exec(stdout)[1]);
       const unknown = 'En båt på väg mot Stridsbergsbron, ETA okänd';
       const extras = variant.bridgeTextTransitions.filter((e) => e.text === unknown);
-      // Femminutersregeln (förslag, blir U109 vid ägarens ja): PHOENIX "strax"
+      // Femminutersregeln (U109, ägarens ja 2026-12-03): PHOENIX "strax"
       // från 14:21 faller till "ETA okänd" när hennes position är 5 min gammal
       // (14:27:30), innan nästa position ger vänttexten. Det är en fjärde
       // "ETA okänd"; de tre andra är som förut 10-minutersåldrandet i kön.

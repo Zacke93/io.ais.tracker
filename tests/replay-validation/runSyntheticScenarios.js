@@ -759,7 +759,7 @@ const U70_SCENARIOS = [
  *    målbrons vänttext står (U65-formen "<antal> väntar vid <bridge>") och
  *    gruppen under gång har en klausul för bron, ska klausulens form
  *    (bridgeClauseForm) vara en av allowed; med mustSee minst en gång den
- *    formen (förslaget om vänttext på uppehållstid, L, omgång 14).
+ *    formen (vänttexten på uppehållstid, L, omgång 14; U108).
  *  RESTIDEN MOT DEN SANNA KORSNINGEN (U59, 2026-11-24).
  *  - etaTruthAlong: [{mmsi, fromS, toS?, durationS?, delayS?, bridge, maxUnderMin,
  *    maxOverMin?, cardMaxUnderMin?, cardMaxOverMin?}] — i fönstret på båtens
@@ -6284,7 +6284,7 @@ const SCENARIOS = [
       maxWaitToggles: { at: 'Klaffbron', max: 2 },
     },
   },
-  // Spår V (omgång 14, FÖRSLAG, kräver ägarens ja): vänttext på uppehållstid.
+  // Spår V (omgång 14; U108, ägarens ja 2026-12-03): vänttext på uppehållstid.
   // Söderut, ligger 200 m norr om Stridsbergsbron i 20 min och rapporterar
   // 0,8 kn hela tiden (som fritidsbåtarna i sommartrafiken), så köbeviset har
   // ingen stillhet att belägga. Dagens text: "strax" i 20 min. Med regeln:
@@ -7235,7 +7235,7 @@ const SCENARIOS = [
   // söder om Klaffbron och hörs igen först 40 min efter sista positionen.
   // Imminent-flaggan håller "strax" tills positionen är 10 min gammal (U16),
   // sedan "ETA okänd" tills mitt-i-passage-nivån (20 min) tar henne ur texten.
-  // Femminutersregeln (förslag, blir U109 vid ägarens ja; skärper U16):
+  // Femminutersregeln (U109, ägarens ja 2026-12-03; skärper U16):
   // "strax" bara tills positionen är 5 min gammal, sedan "ETA okänd" (H1);
   // före förslaget stod fönstret [1, 585, 'strax'], [630, 1185, 'okänd'].
   // När hon hörs igen är hon raderad (30 min) och ny för appen, stilla bortom
@@ -7288,7 +7288,7 @@ const SCENARIOS = [
       maxOpeningsPerBridge: { Stridsbergsbron: 1, Klaffbron: 1 },
     },
   },
-  // FÖRSLAG A300 + H1 (omgång 14, spår H; U109 vid ägarens ja, skärper U16): en båt i
+  // A300 + H1 (omgång 14, spår H; U109, ägarens ja 2026-12-03, skärper U16): en båt i
   // 6 kn söderut tystnar 250 m norr om Stridsbergsbron och går igenom i
   // glappet (som scenariot ovan). En andra båt kommer söderut 3,3 km bakom i
   // 4 kn och hörs var 30:e s; hennes siffra ligger kring 10–14 min medan den

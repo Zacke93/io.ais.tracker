@@ -300,7 +300,7 @@ describe('F02: inbromsningsregeln (enhet, _processETAWithProtection)', () => {
  * strax; fältet "u33" i fixturen). Texterna och övriga notisfält är de låsta.
  * U65 (2026-11-24): i stilla332 ligger båten i kö vid målbron och texten visar
  * "En båt väntar vid Klaffbron" medan köbeviset står (fältet "u65").
- * Femminutersregeln (förslag, blir U109 vid ägarens ja): i redanstrax och
+ * Femminutersregeln (U109, ägarens ja 2026-12-03): i redanstrax och
  * stilla332 blir "strax" på en position äldre än 5 min "ETA okänd" (fältet
  * "u109"); notiserna och övriga texter är de låsta.
  */
@@ -318,7 +318,7 @@ describe('F02: inbromsningsregeln genom appen', () => {
   });
   const klaffStrax = (t) => /på väg mot Klaffbron, beräknad broöppning strax/.test(t);
 
-  // Vänttexten på uppehållstid (förslag, kräver ägarens ja; rör U65) LÅSER
+  // Vänttexten på uppehållstid (U108, ägarens ja 2026-12-03; ändrar U65) LÅSER
   // HÄR SITT PRIS: XENIA kryper i 1,1 kn från 298 m och har efter 5 min
   // inom 300 m ingen fix över 1,5 kn, så texten säger "En båt väntar vid
   // Klaffbron" (10:15–10:17:30, 128 → 43 m) och "strax" kommer tillbaka
