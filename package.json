@@ -14,6 +14,7 @@
     "replay:phase": "node tests/replay-validation/runPhaseSweep.js",
     "replay:restart": "node tests/replay-validation/runRestartSweep.js",
     "measure:eta": "node tests/replay-validation/measureEtaAccuracy.js",
+    "measure:strax": "node tests/replay-validation/measureStrax.js",
     "hunt": "node tests/replay-validation/bugHunt/hunt.js",
     "hunt:quick": "node tests/replay-validation/bugHunt/hunt.js --profile=quick",
     "hunt:night": "node tests/replay-validation/bugHunt/hunt.js --profile=night",

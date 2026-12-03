@@ -32,6 +32,8 @@ Svar och kodkommentarer på svenska.
     `REPLAY_MONITORING=1` när ändringen rör tidsstyrning eller livscykel.
 - Omstartssvepet (informativt, ingår inte i `validate`): `npm run replay:restart -- <jsonl>`;
   kör vid ändringar i livscykel och sparat tillstånd (`docs/VALIDATION.md` §Omstartssvepet).
+- "Strax"-måttet (informativt, ingår MEDVETET inte i `validate`): `npm run measure:strax`
+  (`--jsonl=<ais.jsonl>` för en fältkörning, `--out=`); se `docs/VALIDATION.md`.
 - Lint: `npm run lint`
 - Buggjägaren (rapporterar bara, ingår MEDVETET inte i `validate`): `npm run hunt`, `hunt:quick`,
   `hunt:night`, `hunt:selftest`, `hunt:repro -- <fynd>`; utdata i git-ignorerade `dirigent/hunt/`. Se `docs/BUGGJAKT.md`.
