@@ -755,6 +755,11 @@ const U70_SCENARIOS = [
  *  - etaSeenAtLeast: {bridge, min} — minst en text visar "om N minuter" för
  *    bron med N ≥ min (motfallet: en sann lång restid visas).
  *  - unknownSeen: [bro] — minst en text visar "ETA okänd" för bron.
+ *  - waitTextMovingForm: {bridge, allowed, mustSee?} — i varje text där
+ *    målbrons vänttext står (U65-formen "<antal> väntar vid <bridge>") och
+ *    gruppen under gång har en klausul för bron, ska klausulens form
+ *    (bridgeClauseForm) vara en av allowed; med mustSee minst en gång den
+ *    formen (förslaget om vänttext på uppehållstid, L, omgång 14).
  *  RESTIDEN MOT DEN SANNA KORSNINGEN (U59, 2026-11-24).
  *  - etaTruthAlong: [{mmsi, fromS, toS?, durationS?, delayS?, bridge, maxUnderMin,
  *    maxOverMin?, cardMaxUnderMin?, cardMaxOverMin?}] — i fönstret på båtens
@@ -6279,6 +6284,251 @@ const SCENARIOS = [
       maxWaitToggles: { at: 'Klaffbron', max: 2 },
     },
   },
+  // Spår V (omgång 14, FÖRSLAG, kräver ägarens ja): vänttext på uppehållstid.
+  // Söderut, ligger 200 m norr om Stridsbergsbron i 20 min och rapporterar
+  // 0,8 kn hela tiden (som fritidsbåtarna i sommartrafiken), så köbeviset har
+  // ingen stillhet att belägga. Dagens text: "strax" i 20 min. Med regeln:
+  // "strax" de första 5 minuterna, sedan "En båt väntar vid Stridsbergsbron",
+  // och "strax" igen vid avgången (fix över 1,5 kn).
+  {
+    name: 'driver-0,8kn-200m-norr-om-Stridsbergsbron-20min (spår V)',
+    seed: 14101,
+    vessels: [{
+      mmsi: '914001001',
+      name: 'SYNT-V-DRIV',
+      startS: METRICS.cum[4] + 1200,
+      legs: [
+        { toS: METRICS.cum[4] + 200, speedKn: 4, intervalS: 60 },
+        { stopS: 1200, stopIntervalS: 30, stopSog: 0.8 },
+        { toS: METRICS.cum[3] - 300, speedKn: 4, intervalS: 60 },
+      ],
+    }],
+    expect: {
+      waitTextWindows: [
+        {
+          mmsi: '914001001', fromS: METRICS.cum[4] + 200, durationS: 240, at: 'Stridsbergsbron', must: false,
+        },
+        {
+          mmsi: '914001001',
+          fromS: METRICS.cum[4] + 200,
+          delayS: 330,
+          durationS: 840,
+          at: 'Stridsbergsbron',
+          target: 'Stridsbergsbron',
+          must: true,
+          count: 1,
+        },
+        {
+          mmsi: '914001001', fromS: METRICS.cum[4] + 100, durationS: 30, at: 'Stridsbergsbron', must: false,
+        },
+      ],
+      textSequence: [/på väg mot Stridsbergsbron, beräknad broöppning strax/, /^En båt väntar vid Stridsbergsbron$/,
+        /på väg mot Stridsbergsbron, beräknad broöppning strax/],
+      maxWaitToggles: { at: 'Stridsbergsbron', max: 2 },
+    },
+  },
+  // Spår V, motfall: samma 20 min i 0,8 kn, men i Kajens kapsel 250 m norr om
+  // Klaffbron (U23: köaren vid Kajen behåller "strax", ingen uppehållsklocka i
+  // en kajzon). Ingen vänttext.
+  {
+    name: 'driver-0,8kn-i-Kajens-kapsel-20min-ingen-vänttext (spår V, motfall U23)',
+    seed: 14102,
+    vessels: [{
+      mmsi: '914002001',
+      name: 'SYNT-V-KAJ',
+      startS: METRICS.cum[2] + 1000,
+      legs: [
+        { toS: METRICS.cum[2] + 600, speedKn: 4.5, intervalS: 60 },
+        { toS: METRICS.cum[2] + 250, speedKn: 3, intervalS: 60 },
+        { stopS: 1200, stopIntervalS: 30, stopSog: 0.8 },
+        { toS: METRICS.cum[1] + 300, speedKn: 4.5, intervalS: 60 },
+      ],
+    }],
+    expect: {
+      waitTextWindows: [{
+        mmsi: '914002001', fromS: METRICS.cum[2] + 250, durationS: 1200, at: 'Klaffbron', must: false,
+      }],
+      noDefaultWhileStopped: true,
+    },
+  },
+  // Spår V, motfall: kryper genom de sista 300 m före Klaffbron i 2,5 kn
+  // (knappt 4 min). Varje fix över 1,5 kn startar om klockan: aldrig vänttext.
+  {
+    name: 'kryper-2,5kn-genom-300m-före-Klaffbron-ingen-vänttext (spår V, motfall)',
+    seed: 14103,
+    vessels: [{
+      mmsi: '914003001',
+      name: 'SYNT-V-KRYP25',
+      startS: METRICS.cum[1] + 300,
+      legs: [
+        { toS: METRICS.cum[2] - 300, speedKn: 4.5, intervalS: 60 },
+        { toS: METRICS.cum[2] + 300, speedKn: 2.5, intervalS: 30 },
+        { toS: METRICS.cum[3] - 200, speedKn: 4.5, intervalS: 60 },
+      ],
+    }],
+    expect: {
+      waitTextWindows: [{
+        mmsi: '914003001', fromS: METRICS.cum[2] - 300, toS: METRICS.cum[2], at: 'Klaffbron', must: false,
+      }],
+    },
+  },
+  // Spår V, KÄND GRÄNS (regelns pris): kryper genom de sista 300 m före
+  // Klaffbron i 0,8 kn (drygt 7 min). Efter 5 min säger texten "väntar vid
+  // Klaffbron" och båten korsar under vänttexten utan "strax" de sista cirka
+  // två minuterna. Låser priset så att en ändring av det syns.
+  {
+    name: 'kryper-0,8kn-genom-300m-före-Klaffbron-passage-under-vänttext (känd gräns, spår V)',
+    seed: 14104,
+    vessels: [{
+      mmsi: '914004001',
+      name: 'SYNT-V-KRYP08',
+      startS: METRICS.cum[1] + 300,
+      legs: [
+        { toS: METRICS.cum[2] - 300, speedKn: 4.5, intervalS: 60 },
+        { toS: METRICS.cum[2] + 200, speedKn: 0.8, intervalS: 30 },
+        { toS: METRICS.cum[3] - 200, speedKn: 4.5, intervalS: 60 },
+      ],
+    }],
+    expect: {
+      waitTextWindows: [
+        {
+          mmsi: '914004001', fromS: METRICS.cum[2] - 300, durationS: 240, at: 'Klaffbron', must: false,
+        },
+        {
+          mmsi: '914004001',
+          fromS: METRICS.cum[2] - 300,
+          delayS: 340,
+          durationS: 60,
+          at: 'Klaffbron',
+          target: 'Klaffbron',
+          must: true,
+          count: 1,
+        },
+      ],
+    },
+  },
+  // Spår V, granskningens villkor 1 (tidslinjen T6a): norrgående driver 15 m
+  // söder om Järnvägsbron i 1,2 kn i 12 min. Hon är inom 300 m från målbron
+  // Stridsbergsbron men väntar på Järnvägsbron, så vänttext på uppehållstid
+  // vid målbron får inte komma (förut "En båt väntar vid Stridsbergsbron" i 7
+  // min). 1,2 kn är över U53:s bekräftelsegräns, så texten är dagens "strax"
+  // (känd gräns: ingen vänttext på uppehållstid vid en mellanbro).
+  {
+    name: 'driver-1,2kn-15m-söder-om-Järnvägsbron-ingen-vänttext-vid-Stridsbergsbron (spår V, granskningen T6a)',
+    seed: 14105,
+    vessels: [{
+      mmsi: '914005001',
+      name: 'SYNT-V-JARN12',
+      startS: METRICS.cum[2] + 200,
+      legs: [
+        { toS: METRICS.cum[3] - 15, speedKn: 4.5, intervalS: 30 },
+        { stopS: 720, stopIntervalS: 30, stopSog: 1.2 },
+        { toS: METRICS.cum[4] + 1200, speedKn: 4.5, intervalS: 30 },
+      ],
+    }],
+    expect: {
+      waitTextWindows: [
+        {
+          mmsi: '914005001', fromS: METRICS.cum[3] - 15, durationS: 720, at: 'Stridsbergsbron', must: false,
+        },
+        {
+          mmsi: '914005001', fromS: METRICS.cum[3] - 15, durationS: 720, at: 'Järnvägsbron', must: false,
+        },
+      ],
+    },
+  },
+  // Motfall (tidslinjen T6b): samma plats i 0,3 kn. U53:s vänttext vid
+  // mellanbron står som förut, och ingen vänttext vid målbron.
+  {
+    name: 'driver-0,3kn-15m-söder-om-Järnvägsbron-U53-vänttext-oförändrad (spår V, granskningen T6b, motfall)',
+    seed: 14106,
+    vessels: [{
+      mmsi: '914006001',
+      name: 'SYNT-V-JARN03',
+      startS: METRICS.cum[2] + 200,
+      legs: [
+        { toS: METRICS.cum[3] - 15, speedKn: 4.5, intervalS: 30 },
+        { stopS: 720, stopIntervalS: 30, stopSog: 0.3 },
+        { toS: METRICS.cum[4] + 1200, speedKn: 4.5, intervalS: 30 },
+      ],
+    }],
+    expect: {
+      waitTextWindows: [
+        {
+          mmsi: '914006001', fromS: METRICS.cum[3] - 15, durationS: 720, at: 'Stridsbergsbron', must: false,
+        },
+        {
+          mmsi: '914006001',
+          fromS: METRICS.cum[3] - 15,
+          delayS: 180,
+          durationS: 480,
+          at: 'Järnvägsbron',
+          target: 'Stridsbergsbron',
+          must: true,
+          count: 1,
+        },
+      ],
+    },
+  },
+  // Spår V, L (U106, nattjakten efter omgång 14): en båt kryper mot Klaffbron i
+  // 0,9 kn från 300 m och går efter 5 min till väntgruppen på uppehållstid. En
+  // annan båt kommer norrifrån söder om Olidebron i 4,5 kn. Utan L visade
+  // gruppen under gång hennes siffra (8–9 min) medan kryparen korsade inom 3
+  // min; med L "ETA okänd", och "strax" när hennes siffra går under 3 eller
+  // när hon är inom 300 m.
+  {
+    name: 'kryper-0,9kn-före-Klaffbron-och-ankommande-båt-ingen-siffra-medan-vänttext (spår V, L)',
+    seed: 14107,
+    vessels: [
+      {
+        mmsi: '914007001',
+        name: 'SYNT-V-L-KRYP',
+        startS: METRICS.cum[2] - 1000,
+        legs: [
+          { toS: METRICS.cum[2] - 300, speedKn: 4.5, intervalS: 30 },
+          { toS: METRICS.cum[2] + 200, speedKn: 0.9, intervalS: 30 },
+          { toS: METRICS.cum[3] - 200, speedKn: 4.5, intervalS: 30 },
+        ],
+      },
+      {
+        mmsi: '914007002',
+        name: 'SYNT-V-L-ANK',
+        startS: 50,
+        legs: [{ toS: METRICS.cum[3] - 200, speedKn: 4.5, intervalS: 30 }],
+      },
+    ],
+    expect: {
+      waitTextMovingForm: { bridge: 'Klaffbron', allowed: ['okänd', 'strax'], mustSee: 'okänd' },
+    },
+  },
+  // Motfall till L: samma ankommande båt, men den första ligger bevisat stilla
+  // 150 m före Klaffbron (0,1 kn i 15 min, köbeviset, U65). Den ankommande
+  // båtens siffra står kvar som i dag.
+  {
+    name: 'stilla-köare-150m-före-Klaffbron-och-ankommande-båt-siffran-står (spår V, L, motfall U65)',
+    seed: 14108,
+    vessels: [
+      {
+        mmsi: '914008001',
+        name: 'SYNT-V-L-STILL',
+        startS: METRICS.cum[2] - 1000,
+        legs: [
+          { toS: METRICS.cum[2] - 150, speedKn: 4.5, intervalS: 30 },
+          { stopS: 900, stopIntervalS: 30, stopSog: 0.1 },
+          { toS: METRICS.cum[3] - 200, speedKn: 4.5, intervalS: 30 },
+        ],
+      },
+      {
+        mmsi: '914008002',
+        name: 'SYNT-V-L-ANK2',
+        startS: 50,
+        legs: [{ toS: METRICS.cum[3] - 200, speedKn: 4.5, intervalS: 30 }],
+      },
+    ],
+    expect: {
+      waitTextMovingForm: { bridge: 'Klaffbron', allowed: ['num', 'strax', 'okänd'], mustSee: 'num' },
+    },
+  },
   // Söderut, kö mellan Stridsbergsbron och Järnvägsbron (150 m före Järnvägsbron,
   // målbro Klaffbron). Fungerade redan med köbeviset; ska stå kvar.
   {
@@ -8351,6 +8601,19 @@ function checkExpectations(scenario, result, truthPaths = {}, samples = []) {
   for (const bridge of e.unknownSeen || []) {
     if (!transitionsU53.some((x) => bridgeClauseForm(x.text, bridge) === 'okänd')) {
       problems.push(`ETA OKÄND: ingen text visar "ETA okänd" för ${bridge}`);
+    }
+  }
+  if (e.waitTextMovingForm) {
+    const { bridge, allowed, mustSee } = e.waitTextMovingForm;
+    const re = new RegExp(`(^|; )\\S+ båt(ar)? väntar vid ${bridge}(;|$)`);
+    const pts = transitionsU53.filter((x) => re.test(x.text) && bridgeClauseForm(x.text, bridge) !== 'ingen');
+    const bad = pts.find((x) => !allowed.includes(bridgeClauseForm(x.text, bridge)));
+    if (bad) {
+      problems.push(`VÄNTTEXT OCH SIFFRA: ${new Date(bad.t).toISOString()} "${bad.text}" — gruppen under gång `
+        + `mot ${bridge} ska ha ${allowed.join('/')} medan målbrons vänttext står`);
+    }
+    if (mustSee && !pts.some((x) => bridgeClauseForm(x.text, bridge) === mustSee)) {
+      problems.push(`VÄNTTEXT OCH SIFFRA: ingen text med målbrons vänttext och "${mustSee}" för ${bridge}`);
     }
   }
   // U59 (2026-11-24): restiden mot den sanna korsningen i ett fönster på banan.

@@ -87,6 +87,33 @@ till bron eller väntplatsen, som bortser från kön framför (ingen kömodell),
 till exempel ”om 4 minuter” bredvid ”Tre båtar väntar vid Stridsbergsbron” för
 en båt som kom igenom först 48 min senare.
 
+**Väntan vid målbron på uppehållstid (förslag, omgång 14; gäller först efter
+ägarens ja, eftersom det ändrar när vänttexten i U65 väljs):** också en båt
+utan köbevis står i målbrons väntgrupp (`En båt väntar vid <målbro>`) när hon
+har hörts inom 300 m före sin målbro i minst 5 minuter utan någon position
+över 1,5 kn (`bridgeQueue.dwellWaitingBridge`). Klockan räknas i positionens
+tid från första positionen inom 300 m och börjar om på varje ny position över
+1,5 kn; den nollas över 350 m, vid passage, målbyte, vändning och i en kajzon.
+Aldrig under själva målbron, aldrig medan en öppning pågår och aldrig när en
+opasserad mellanbro ligger mellan båten och målbron (då gäller U53 nedan).
+Samma förutsättningar som köbeviset i övrigt (färsk och säker position, inte
+förtöjd, bron opasserad och framför båten, högst 350 m bort), men inget krav
+på stillhet eller belagd anflygning: fritidsbåtar som driver i 0,5–1,5 kn får
+annars ”strax” hela väntan. En position över 1,5 kn tar tillbaka ”strax”
+genom imminent-flaggan; en båt som tystnar efter att regeln slagit till står
+kvar i väntgruppen tills positionen är 10 min gammal, som en köare med
+köbevis. Medan en sådan båt står i väntgruppen visar gruppen under gång mot
+samma bro ingen siffra på 3 min eller mer, utan `ETA okänd` (väntaren kan vara
+på väg mot bron i upp till 1,5 kn, och då är en annan båts siffra för hög för
+öppningen); närvaro vid bron och en färsk siffra under 3 min ger "strax" som
+förut. En stillhetsbevisad köare (köbeviset ovan) lämnar siffran kvar. Inga nya
+ord. Notiser och öppningsvarningar ändras inte. Kända gränser:
+en båt som kryper genom de sista 300 m i under 1,5 kn och behöver mer än 5 min
+får vänttexten en stund innan hon korsar; en båt som ankrar inom 300 m före
+målbron utan köbevis får vänttexten så länge hon ligger där (i dag "strax");
+en omstart av appen nollar klockan (docs/ARCHITECTURE.md, stycket
+"Känd gräns: hur mycket 'strax' går att lita på").
+
 **Väntan vid en mellanbro (U53, 2026-11-23):** en båt som belagt ligger still
 eller kryper före en mellanbro på väg mot målbron (Järnvägsbron på väg mot
 Stridsbergsbron eller Klaffbron, Olidebron på väg mot Klaffbron) visas som

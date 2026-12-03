@@ -378,7 +378,14 @@ module.exports = [
     hours: 19,
     locked: true,
     expectedNotifications: 51,
-    note: `${SEPTEMBER_REVIEW}19h-körningen (RC1–RC9-auditens underlag). LÅST 47 (2026-06-11): prod gav `
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 96 → 97 övergångar. 244820633 (namnlös i datan) låg 143–125 m från '
+      + 'Stridsbergsbron i 1,4–0,5 kn 08:26–08:31 och står i väntgruppen 08:31:46–08:35:12; gruppens klausul är '
+      + '"strax" som förut (en annan båt bär den). Hon korsade i ett glapp cirka 08:33 (206 s mellan positionerna), '
+      + 'så de sista 2 min är vänttext efter passagen där basen sa lika falskt "strax". Dom (U13): likvärdig. '
+      + 'Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
+      + `${SEPTEMBER_REVIEW}19h-körningen (RC1–RC9-auditens underlag). LÅST 47 (2026-06-11): prod gav `
       + '45 men MISSADE två — SILJA@Klaffbron (RC3: failsafe-stale-skattning med '
       + 'momentan sog) och DIANA@Järnvägsbron (RC2: falsk INFERRED_PASSAGE '
       + 'blockerade äkta passagen). Replay med fixarna ger exakt dessa +2, '
@@ -464,7 +471,15 @@ module.exports = [
     hours: 11,
     locked: true,
     expectedNotifications: 32,
-    note: `${SEPTEMBER_REVIEW}11h-valideringskörningen efter helkodsgranskningen (f0cf7c7). LÅST 24 `
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 51 → 52 övergångar. NO LIMIT 211380900 (klass B, gles): 183 m från '
+      + 'Stridsbergsbron i 2,5 kn 09:20:30, 223 m i 1,2 kn 09:26:59, 151 m i 0 kn 09:39:00, korsade i ett glapp '
+      + '09:39–09:57. Vänttext 09:27–09:37 och 09:39–09:49 i stället för "strax": rättare 09:27–09:37 (korsningen '
+      + 'minst 12 min bort), osäker 09:39–09:49 (4 min räknas som förlorad sann "strax" om korsningen låg tidigt i '
+      + 'glappet; regelns pris). Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med '
+      + 'REPLAY_MONITORING=1.  '
+      + `${SEPTEMBER_REVIEW}11h-valideringskörningen efter helkodsgranskningen (f0cf7c7). LÅST 24 `
       + '(2026-07-02): prod gav 23; +1 är RÄTTAD miss MOSHE/211471090@Olidebron — '
       + 'stale-raderad i 44-min-gap, återfödd målbrolös söder om Klaffbron, '
       + 'live-korsade Olidebron 09:09→09:15 (312 m från bron vid båda samples = '
@@ -657,7 +672,18 @@ module.exports = [
     hours: 14,
     locked: true,
     expectedNotifications: 74,
-    note: 'ÖPPNINGSVARNINGAR OMLÅSTA 2026-11-17 (omgång 4, U45: har en annan båt gått igenom bron efter varningen '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 107 → 109 övergångar. LYS 211321210 låg 177 m från Stridsbergsbron '
+      + 'i 0 kn (hörd var 8:e min) och står i väntgruppen 08:48:40–08:58:30; de två andra båtarna i gruppen var '
+      + 'tysta, så klausulen blir "ETA okänd" 08:52:30–08:59 där basen sa "strax" (korsningarna i glapp, regelns '
+      + 'pris, 5 min). BEAUTYFIELD 265689820 låg 252–205 m från bron i 0,5–1,2 kn 11:18–11:20 och korsade 11:24:24 '
+      + '(glapp 6 min): vänttext 11:18:26–11:25:30, sann "strax" bort cirka 11:21–11:24 (pris), och 11:24:40–11:25:52 '
+      + 'säger gruppen under gång "ETA okänd" i stället för "strax" (regelns L: medan en båt väntar på uppehållstid visas '
+      + 'ingen siffra på 3 min eller mer; utan L hade det varit HELGE:s "om 7" mot sant 3,5–4,0, och provet 11:25:00, '
+      + 'när BEAUTYFIELD passerat 36 s tidigare, ett U106-fall: ett sant "strax" som blir en för hög siffra). Notiser, öppningsvarningar, passager och '
+      + 'händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
+      + 'ÖPPNINGSVARNINGAR OMLÅSTA 2026-11-17 (omgång 4, U45: har en annan båt gått igenom bron efter varningen '
       + 'får en varnad båt som kommer mer än tio minuter senare en ny varning, om hon då hörs i minst 2 kn mot '
       + 'bron utanför väntzonen): Stridsbergsbron söderut 5 → 6. Borta: den gemensamma varningen 08:44:30 för LYS '
       + 'och HERA II. Nya: HERA II 08:31:57 (1 959 m norr om bron i 6,3 kn) och LYS 08:50:48 (stilla 177 m norr '
@@ -1041,7 +1067,14 @@ module.exports = [
     hours: 7,
     locked: true,
     expectedNotifications: 12,
-    note: `${SEPTEMBER_REVIEW}7h-körningen 2026-07-11 (åtta fartyg — fältprov 6: 23 Opus max-`
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 26 → 27 övergångar. ATHENA 265819940 (klass B): 212 m från '
+      + 'Stridsbergsbron i 1,4 kn 16:30:18, 80 m i 1,2 kn 16:38:49, korsade i glappet cirka 16:39:33. Vänttext '
+      + '16:38:49–16:46:50 i stället för "strax": sann "strax" bort i knappt 1 min (pris), sedan 7 min vänttext efter '
+      + 'passagen där basens "strax" var lika falsk. Notiser, öppningsvarningar, passager och händelsefacit '
+      + 'oförändrade, också med REPLAY_MONITORING=1.  '
+      + `${SEPTEMBER_REVIEW}7h-körningen 2026-07-11 (åtta fartyg — fältprov 6: 23 Opus max-`
       + 'läsare radläste 47 560 rader, se docs/faltprov6-2026-07-11.md). '
       + 'LÅST 12 (2026-07-13) = prod EXAKT: pelare 2 var PERFEKT ur lådan '
       + '(12 notiser = 12 verkliga passager, 0 miss/fantom/dubblett). '
@@ -1147,7 +1180,15 @@ module.exports = [
     locked: true,
     lockEvents: true,
     expectedNotifications: 86,
-    note: 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 138 → 139 övergångar. VENTICELLO 211844250 låg 146–141 m från '
+      + 'Stridsbergsbron i 1,4–0 kn 08:41–08:53 och korsade 08:59 (glapp 11 min): vänttext 08:47:47, 6 min före '
+      + 'köbeviset (rättare). GALADRIEL 265042840: 145 m från Klaffbron i 2,2 kn 08:44:15, 111 m i 0,3 kn 08:50:26, '
+      + 'korsade i glappet 08:50–08:59: vänttext 08:50:26–08:59 i stället för "strax" (osäker; 4 min räknas som '
+      + 'förlorad sann "strax", pris). Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med '
+      + 'REPLAY_MONITORING=1.  '
+      + 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
       + '"En båt väntar vid <målbro>" i en egen grupp i stället för att ge målgruppen "beräknad broöppning strax"): 137 '
       + '→ 138 övergångar; två stycken ren ersättning (6,7 min) och en delad grupp (3,5 min). VENTICELLO 211844250 låg '
       + '141 m från Stridsbergsbron i 0 kn 13/7 08:53:49. Känd kostnad: nästa fix 09:05:18 ligger bortom bron, så '
@@ -1653,7 +1694,18 @@ module.exports = [
     hours: 17,
     locked: true,
     expectedNotifications: 116,
-    note: 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 198 → 203 övergångar. WILMA V 258322930 kröp 262 → 147 → 100 m från '
+      + 'Stridsbergsbron i 1,8–0,7–1,2 kn 08:44–08:56 och korsade efter 08:56:40 i ett glapp på 13 min: vänttext '
+      + '08:50:41–09:06:45 i stället för "strax" (halvsann: hon kröp; 4 min räknas som förlorad sann "strax", pris). '
+      + '13:45–13:58: ATHENA 219020486 (91 m, 0,5 kn, korsade i glapp cirka 13:48) och 211452170 (180 m, 1,4 kn, '
+      + 'korsade cirka 13:56) står i väntgruppen; gruppen under gång säger "ETA okänd" 13:45:47–13:46:46 (regelns L; '
+      + 'utan L "om cirka 2" och "om 3", PAPOU:s och CARAT:s siffror, nära öppningen 1,3–1,8 min bort men falska för '
+      + 'båtarna själva, 9,6–10,8: en ungefär rätt siffra för öppningen döljs i cirka 1 min, priset) och sedan "strax" '
+      + 'som förut. Notiser, öppningsvarningar, passager och '
+      + 'händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
+      + 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
       + '"En båt väntar vid <målbro>" i en egen grupp i stället för att ge målgruppen "beräknad broöppning strax"): 191 '
       + '→ 198 övergångar; två stycken ren ersättning (23,9 min) och nio delade grupper (22,3 min). 265625860 låg '
       + '144–146 m från Stridsbergsbron i 0 kn 16:36–17:07 och gick igenom 17:07:28–17:10:28. Notiser, '
@@ -1922,7 +1974,16 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 151,
-    note: 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 311 → 311 övergångar (12 rader bort, 12 nya). Väntgruppen vid '
+      + 'Stridsbergsbron växer 09:02–09:46: LA FEMME 219033332 låg 65–159 m från bron i 0,1–0,5 kn 09:02–09:41 och '
+      + 'korsade 09:42:45; DIONE 219025537 låg 126–180 m i högst 0,5 kn och korsade cirka 09:44:30; YOLO 2 265819150 '
+      + 'låg 152 m i 0,3 kn 09:36 och korsade i ett glapp (cirka 09:44). Rättare för LA FEMME och DIONE (korsningen '
+      + '33–41 min bort), osäker för YOLO 2 (4 min räknas som förlorad sann "strax" om korsningen låg tidigt i '
+      + 'glappet, pris). Notiser, öppningsvarningar, passager och händelsefacit oförändrade, också med '
+      + 'REPLAY_MONITORING=1.  '
+      + 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
       + '"En båt väntar vid <målbro>" i en egen grupp i stället för att ge målgruppen "beräknad broöppning strax"): 273 '
       + '→ 311 övergångar; sex stycken ren ersättning (171,7 min) och 49 delade grupper (60,8 min). ANDREA 219031446 låg '
       + '134–149 m från Stridsbergsbron i 0–0,5 kn 5/8 01:08:39–03:19:03 (146 fix) och gick igenom 03:19–03:20; förut '
@@ -2634,7 +2695,21 @@ module.exports = [
       'DEFAULT-FLASH: 2026-08-06T08:47:00.040Z "Inga båtar" inklämd (30s) '
         + 'mellan två "En … Stridsbergsbron"-texter utan passage',
     ],
-    note: 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 338 → 337 övergångar. FILOU 211593250 låg 87–102 m från '
+      + 'Stridsbergsbron i 0–1,5 kn 10:33–11:20 och korsade 11:28 (glapp): vänttext 10:41:57–10:49:52 i stället för '
+      + '"strax", och gruppen under gång säger "ETA okänd" (regelns L; utan L MARY 219028537:s egen siffra "om 16 → '
+      + '8", hon korsade 55–63 min senare: falsk); FILOU:s strax-blink 11:18:50–11:19:57 försvinner (rättare). DORY '
+      + 'MAN 211411410: 148 m från bron i 0,3 kn 13:22:11, 67 m i 0,7 kn 13:27:38, korsade cirka 13:31 (en köare vid '
+      + 'bron korsade 13:30:21): vänttext 13:28:15–13:31:35, och gruppen under gång säger "ETA okänd" 13:28:15–13:31:35 '
+      + 'där basens "strax" var sant (regelns pris). Utan regelns L hade den visat LENYA 250004362:s "om 5/4", för hög '
+      + 'mot öppningen (U106), men rätt för LENYA själv, som korsade cirka 13:32:20: den siffran döljs. Nytt WARN '
+      + 'INV-18 13:28:15 Klaffbron 0,5 → 15: Klaffbrons del är identisk med basen; den nya övergången 13:28:15, där '
+      + 'bara Stridsbergsbrons del ändrades, upprepar Klaffbrons "strax" inom 5 min från en annan båts "om 15" '
+      + '13:31:35, och INV-18:s serie hoppar över vänttexten emellan. Inga fatala utslag. Notiser, öppningsvarningar, '
+      + 'passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
+      + 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
       + '"En båt väntar vid <målbro>" i en egen grupp i stället för att ge målgruppen "beräknad broöppning strax"): 287 '
       + '→ 338 övergångar; tolv stycken ren ersättning (160,4 min), 61 delade grupper (125,7 min) och fyra stycken (1,0 '
       + 'min) där bara tidpunkten skiljer (6/8 10:27:47, 7/8 10:38:36, 13:31:35 och 13:32:44: en publicerad textändring '
@@ -2895,7 +2970,13 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 24,
-    note: 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 79 → 80 övergångar. PHOENIX 276015380 låg still 112–114 m från '
+      + 'Stridsbergsbron (0 kn, positioner 14:27, 14:37, 14:49) och korsade 14:53 (glapp 12 min): vänttext '
+      + '14:27:49–14:38 i stället för "strax" (sann väntan, korsningen 16–26 min bort; rättare). Notiser, '
+      + 'öppningsvarningar, passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
+      + 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
       + '"En båt väntar vid <målbro>" i en egen grupp i stället för att ge målgruppen "beräknad broöppning strax"): 79 → '
       + '79 övergångar; två stycken ren ersättning (20,7 min). PHOENIX 276015380 låg 112–113 m från Stridsbergsbron i 0 '
       + 'kn 24/8 14:38:00 och 14:50:18. Känd kostnad: nästa fix 15:02:19 ligger bortom bron, så vänttexten '
@@ -3005,7 +3086,13 @@ module.exports = [
     lockOpenings: true,
     lockEvents: true,
     expectedNotifications: 24,
-    note: 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
+    note: 'BROTEXT OMLÅST 2026-12-03 (omgång 14, FÖRSLAG till ägaren, gäller först efter ägarens ja: vänttext på '
+      + 'uppehållstid, en båt som hörts inom 300 m före sin målbro i minst 5 min utan någon position över 1,5 kn '
+      + 'visas som "En båt väntar vid <målbro>"): 72 → 72 övergångar (en rad flyttad). EMBLA 265566930 låg 168–121 m '
+      + 'från Stridsbergsbron i 0,7–0,3 kn 16:42–16:45 och korsade 16:51:35 (täta positioner): vänttexten kommer '
+      + '16:45:37 i stället för med köbeviset 16:48:36 (rättare: korsningen 6 min bort). Notiser, öppningsvarningar, '
+      + 'passager och händelsefacit oförändrade, också med REPLAY_MONITORING=1.  '
+      + 'BROTEXT OMLÅST 2026-11-24 (omgång 8, U65, ägarens beslut: en båt i bekräftad kö vid själva målbron visas som '
       + '"En båt väntar vid <målbro>" i en egen grupp i stället för att ge målgruppen "beräknad broöppning strax"): 68 → '
       + '72 övergångar; två stycken ren ersättning (4,8 min). TINY 265679440 låg 109–111 m från Klaffbron i 0,1–0,3 kn '
       + '10/9 15:37–15:40 och gick igenom 15:39:44–15:40:12; EMBLA 265566930 låg 141 m från Stridsbergsbron i 0,8 kn '
