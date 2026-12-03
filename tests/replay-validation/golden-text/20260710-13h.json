@@ -29,7 +29,7 @@
  },
  {
   "iso": "2026-07-10T05:52:19.331Z",
-  "text": "En båt på väg mot Klaffbron, beräknad broöppning strax; En båt på väg mot Stridsbergsbron, beräknad broöppning om 7 minuter"
+  "text": "En båt på väg mot Klaffbron, ETA okänd; En båt på väg mot Stridsbergsbron, beräknad broöppning om 7 minuter"
  },
  {
   "iso": "2026-07-10T05:53:06.186Z",
@@ -108,7 +108,7 @@
   "text": "Två båtar på väg mot Klaffbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-10T08:39:30.040Z",
+  "iso": "2026-07-10T08:34:30.040Z",
   "text": "Två båtar på väg mot Klaffbron, ETA okänd"
  },
  {
@@ -200,7 +200,7 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-10T10:19:00.040Z",
+  "iso": "2026-07-10T10:17:00.040Z",
   "text": "En båt på väg mot Klaffbron, ETA okänd"
  },
  {
@@ -284,16 +284,24 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning om 4 minuter; Två båtar på väg mot Stridsbergsbron, beräknad broöppning strax"
  },
  {
+  "iso": "2026-07-10T10:58:30.040Z",
+  "text": "En båt på väg mot Klaffbron, beräknad broöppning om 4 minuter; Två båtar på väg mot Stridsbergsbron, ETA okänd"
+ },
+ {
   "iso": "2026-07-10T10:59:16.216Z",
-  "text": "En båt på väg mot Klaffbron, beräknad broöppning strax; Två båtar på väg mot Stridsbergsbron, beräknad broöppning strax"
+  "text": "En båt på väg mot Klaffbron, ETA okänd; Två båtar på väg mot Stridsbergsbron, ETA okänd"
+ },
+ {
+  "iso": "2026-07-10T11:00:16.615Z",
+  "text": "En båt på väg mot Klaffbron, beräknad broöppning strax; Två båtar på väg mot Stridsbergsbron, ETA okänd"
  },
  {
   "iso": "2026-07-10T11:02:16.618Z",
-  "text": "En båt på väg mot Klaffbron, beräknad broöppning strax; En båt på väg mot Stridsbergsbron, beräknad broöppning strax"
+  "text": "En båt på väg mot Klaffbron, beräknad broöppning strax; En båt på väg mot Stridsbergsbron, ETA okänd"
  },
  {
   "iso": "2026-07-10T11:02:16.643Z",
-  "text": "Två båtar på väg mot Stridsbergsbron, beräknad broöppning strax"
+  "text": "Två båtar på väg mot Stridsbergsbron, ETA okänd"
  },
  {
   "iso": "2026-07-10T11:03:30.040Z",
@@ -310,6 +318,10 @@
  {
   "iso": "2026-07-10T11:11:09.060Z",
   "text": "En båt väntar vid Stridsbergsbron; Två båtar på väg mot Stridsbergsbron, beräknad broöppning strax"
+ },
+ {
+  "iso": "2026-07-10T11:15:00.040Z",
+  "text": "En båt väntar vid Stridsbergsbron; Två båtar på väg mot Stridsbergsbron, ETA okänd"
  },
  {
   "iso": "2026-07-10T11:20:00.040Z",
@@ -384,8 +396,12 @@
   "text": "Två båtar på väg mot Klaffbron, beräknad broöppning strax; Två båtar på väg mot Stridsbergsbron, beräknad broöppning om 7 minuter"
  },
  {
+  "iso": "2026-07-10T11:40:00.040Z",
+  "text": "Två båtar på väg mot Klaffbron, ETA okänd; Två båtar på väg mot Stridsbergsbron, beräknad broöppning om 7 minuter"
+ },
+ {
   "iso": "2026-07-10T11:43:09.837Z",
-  "text": "Två båtar på väg mot Klaffbron, beräknad broöppning strax; Två båtar på väg mot Stridsbergsbron, beräknad broöppning om 4 minuter"
+  "text": "Två båtar på väg mot Klaffbron, ETA okänd; Två båtar på väg mot Stridsbergsbron, beräknad broöppning om 4 minuter"
  },
  {
   "iso": "2026-07-10T11:44:04.792Z",
@@ -408,11 +424,11 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning om 14 minuter; En båt på väg mot Stridsbergsbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-10T11:54:30.040Z",
-  "text": "En båt på väg mot Klaffbron, ETA okänd; En båt på väg mot Stridsbergsbron, beräknad broöppning strax"
+  "iso": "2026-07-10T11:52:00.040Z",
+  "text": "En båt på väg mot Klaffbron, beräknad broöppning om 14 minuter; En båt på väg mot Stridsbergsbron, ETA okänd"
  },
  {
-  "iso": "2026-07-10T11:57:00.040Z",
+  "iso": "2026-07-10T11:54:30.040Z",
   "text": "En båt på väg mot Klaffbron, ETA okänd; En båt på väg mot Stridsbergsbron, ETA okänd"
  },
  {
@@ -520,7 +536,7 @@
   "text": "En båt på väg mot Stridsbergsbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-10T12:50:06.382Z",
+  "iso": "2026-07-10T12:48:30.040Z",
   "text": "En båt på väg mot Stridsbergsbron, ETA okänd"
  },
  {

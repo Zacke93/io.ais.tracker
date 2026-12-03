@@ -300,6 +300,9 @@ describe('F02: inbromsningsregeln (enhet, _processETAWithProtection)', () => {
  * strax; fältet "u33" i fixturen). Texterna och övriga notisfält är de låsta.
  * U65 (2026-11-24): i stilla332 ligger båten i kö vid målbron och texten visar
  * "En båt väntar vid Klaffbron" medan köbeviset står (fältet "u65").
+ * Femminutersregeln (förslag, blir U109 vid ägarens ja): i redanstrax och
+ * stilla332 blir "strax" på en position äldre än 5 min "ETA okänd" (fältet
+ * "u109"); notiserna och övriga texter är de låsta.
  */
 describe('F02: inbromsningsregeln genom appen', () => {
   const run = (name) => new Promise((resolve, reject) => {

@@ -162,13 +162,24 @@ describe('Fältdygn 23–24 augusti: rådatabelagd täckning genom hela appen', 
       const variant = JSON.parse(/__REPLAY_JSON__(.*)__END__/s.exec(stdout)[1]);
       const unknown = 'En båt på väg mot Stridsbergsbron, ETA okänd';
       const extras = variant.bridgeTextTransitions.filter((e) => e.text === unknown);
-      expect(extras).toHaveLength(3);
-      expect(replay.bridgeTextTransitions.filter((e) => e.text === unknown)).toHaveLength(3);
+      // Femminutersregeln (förslag, blir U109 vid ägarens ja): PHOENIX "strax"
+      // från 14:21 faller till "ETA okänd" när hennes position är 5 min gammal
+      // (14:27:30), innan nästa position ger vänttexten. Det är en fjärde
+      // "ETA okänd"; de tre andra är som förut 10-minutersåldrandet i kön.
+      expect(extras).toHaveLength(4);
+      expect(replay.bridgeTextTransitions.filter((e) => e.text === unknown)).toHaveLength(4);
       // Bara den första inittextens tid följer den flyttade appstarten.
       expect(variant.bridgeTextTransitions.slice(1)).toEqual(replay.bridgeTextTransitions.slice(1));
-      const first = extras[0];
       const rows = fs.readFileSync(INPUT, 'utf8').trim().split('\n').map(JSON.parse)
         .filter((r) => r.mmsi === '276015380');
+      const soft = extras[0];
+      const beforeSoft = rows.filter((r) => r.aisTimestamp <= soft.t).at(-1);
+      expect(soft.t - beforeSoft.aisTimestamp).toBeGreaterThan(5 * 60000);
+      expect(soft.t - beforeSoft.aisTimestamp).toBeLessThanOrEqual(10 * 60000);
+      const afterSoft = variant.bridgeTextTransitions[variant.bridgeTextTransitions.indexOf(soft) + 1];
+      expect(afterSoft.text).toBe('En båt väntar vid Stridsbergsbron');
+      expect(afterSoft.t - soft.t).toBeLessThanOrEqual(30000);
+      const first = extras[1];
       const before = rows.filter((r) => r.aisTimestamp <= first.t).at(-1);
       const after = rows.find((r) => r.aisTimestamp > first.t);
       expect(first.t - before.aisTimestamp).toBeGreaterThan(10 * 60000);

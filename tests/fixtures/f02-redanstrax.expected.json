@@ -35,10 +35,6 @@
   ],
   [
    1784542470040,
-   "En båt på väg mot Klaffbron, beräknad broöppning strax"
-  ],
-  [
-   1784542590040,
    "En båt på väg mot Klaffbron, ETA okänd"
   ],
   [
@@ -59,5 +55,6 @@
    "Kanalinfarten",
    -1
   ]
- ]
+ ],
+ "u109": "Femminutersregeln (förslag till ägaren, blir U109 vid ägarens ja; skärper U16): båtens sista position kom 10:09:30, 304 m före Klaffbron i 1,2 kn. 10:14:30 är den 5 min gammal, så texten säger \"ETA okänd\" i stället för en uttömd \"strax\" (10:14:30–10:16:30 förut). Övriga texter och notiserna oförändrade"
 }

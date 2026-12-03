@@ -8,7 +8,7 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-12T07:11:30.040Z",
+  "iso": "2026-07-12T07:06:30.040Z",
   "text": "En båt på väg mot Klaffbron, ETA okänd"
  },
  {
@@ -40,7 +40,7 @@
   "text": "En båt på väg mot Stridsbergsbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-12T09:30:30.040Z",
+  "iso": "2026-07-12T09:25:30.040Z",
   "text": "En båt på väg mot Stridsbergsbron, ETA okänd"
  },
  {
@@ -132,6 +132,10 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning strax; En båt väntar vid Stridsbergsbron"
  },
  {
+  "iso": "2026-07-12T10:56:21.276Z",
+  "text": "En båt på väg mot Klaffbron, ETA okänd; En båt väntar vid Stridsbergsbron"
+ },
+ {
   "iso": "2026-07-12T10:56:26.860Z",
   "text": "En båt väntar vid Stridsbergsbron"
  },
@@ -193,10 +197,6 @@
  },
  {
   "iso": "2026-07-12T11:33:30.040Z",
-  "text": "En båt på väg mot Klaffbron, beräknad broöppning strax"
- },
- {
-  "iso": "2026-07-12T11:35:30.040Z",
   "text": "En båt på väg mot Klaffbron, ETA okänd"
  },
  {
@@ -252,6 +252,10 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning strax"
  },
  {
+  "iso": "2026-07-12T13:00:57.629Z",
+  "text": "En båt på väg mot Klaffbron, ETA okänd"
+ },
+ {
   "iso": "2026-07-12T13:00:57.654Z",
   "text": "En båt på väg mot Stridsbergsbron, beräknad broöppning om 5 minuter"
  },
@@ -268,7 +272,7 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-12T13:38:30.040Z",
+  "iso": "2026-07-12T13:33:30.040Z",
   "text": "En båt på väg mot Klaffbron, ETA okänd"
  },
  {
@@ -276,7 +280,7 @@
   "text": "En båt på väg mot Klaffbron, beräknad broöppning strax"
  },
  {
-  "iso": "2026-07-12T13:51:00.040Z",
+  "iso": "2026-07-12T13:46:00.040Z",
   "text": "En båt på väg mot Klaffbron, ETA okänd"
  },
  {

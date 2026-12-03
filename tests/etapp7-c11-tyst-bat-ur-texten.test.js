@@ -65,7 +65,13 @@ describe('C11: imminent-flaggan kräver FÄRSK position vid konsumtionen', () =>
     expect(text).not.toContain('strax');
   });
 
-  test('gränsen ÄR STALE_ETA_HARD — exakt på gränsen färsk, 1 s över stale', () => {
+  // Femminutersregeln (förslag till ägaren, blir U109 vid ägarens ja; skärper
+  // U16): "strax" kräver en position som är högst STALE_ETA_SOFT gammal. C11:s
+  // konsumtionsgrind vid STALE_ETA_HARD står kvar i koden (hasFreshPosition),
+  // men en imminent båt mellan 5 och 10 min ger redan "ETA okänd" (H1), så
+  // gränsen som syns i texten är STALE_ETA_SOFT. Före förslaget låste testet
+  // STALE_ETA_HARD med samma mutationsbevis.
+  test('gränsen för "strax" ÄR STALE_ETA_SOFT — exakt på gränsen strax, 1 s över "ETA okänd", också vid STALE_ETA_HARD', () => {
     // Mutationsbevis: flyttas grinden ens en millisekund byter båda raderna
     // svar. Talet härleds ur UI_CONSTANTS, aldrig ur en lokal kopia.
     //
@@ -82,10 +88,15 @@ describe('C11: imminent-flaggan kräver FÄRSK position vid konsumtionen', () =>
     try {
       const now = Date.parse('2026-08-22T10:00:00.000Z');
       jest.setSystemTime(now);
-      const at = svc().generateBridgeText([vessel({ timestamp: now - HARD })]);
-      const over = svc().generateBridgeText([vessel({ timestamp: now - HARD - 1000 })]);
+      const SOFT = UI_CONSTANTS.STALE_ETA_SOFT_THRESHOLD_MS;
+      const at = svc().generateBridgeText([vessel({ timestamp: now - SOFT })]);
+      const over = svc().generateBridgeText([vessel({ timestamp: now - SOFT - 1000 })]);
+      const hard = svc().generateBridgeText([vessel({ timestamp: now - HARD })]);
+      const overHard = svc().generateBridgeText([vessel({ timestamp: now - HARD - 1000 })]);
       expect(at).toContain('strax');
-      expect(over).toContain('ETA okänd');
+      expect(over).toBe('En båt på väg mot Klaffbron, ETA okänd');
+      expect(hard).toBe('En båt på väg mot Klaffbron, ETA okänd');
+      expect(overHard).toBe('En båt på väg mot Klaffbron, ETA okänd');
     } finally {
       jest.useRealTimers();
     }

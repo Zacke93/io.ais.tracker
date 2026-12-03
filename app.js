@@ -7946,11 +7946,22 @@ class AISBridgeApp extends Homey.App {
     const positionIsFresh = lastHeardMs > 0
       ? (Date.now() - lastHeardMs) <= UI_CONSTANTS.STALE_ETA_HARD_THRESHOLD_MS
       : true;
+    // FÖRSLAG A300, U109 vid ägarens ja (spegling av BridgeTextService.hasStraxFreshPosition och
+    // _straxEta): "strax" kräver en position som är högst 5 min gammal.
+    const positionIsStraxFresh = lastHeardMs > 0
+      ? (Date.now() - lastHeardMs) <= UI_CONSTANTS.STALE_ETA_SOFT_THRESHOLD_MS
+      : true;
     const imminentEligible = firstVessel._isImminentAtTargetBridge === true
-      && !targetIsZombie && positionIsFresh;
+      && !targetIsZombie && positionIsFresh && positionIsStraxFresh;
     // Zombiens nedräkning hör till den redan skedda passagen — motorn nollar
     // lead:ens ETA på exakt samma sätt (leadIsZombie ⇒ null).
-    const etaForClause = targetIsZombie ? null : firstVessel.etaMinutes;
+    const frozenStrax = !positionIsStraxFresh && firstVessel._etaIsExtrapolated !== true
+      && Number.isFinite(firstVessel.etaMinutes) && firstVessel.etaMinutes < 3;
+    // FÖRSLAG H1: en båt vars "strax" tappats enbart av 5-minutersgränsen
+    // visar ingen siffra (spegling av BridgeTextService._straxLostToAge).
+    const straxLostToAge = !targetIsZombie && positionIsFresh && !positionIsStraxFresh
+      && firstVessel._isImminentAtTargetBridge === true;
+    const etaForClause = (targetIsZombie || frozenStrax || straxLostToAge) ? null : firstVessel.etaMinutes;
     const hasEtaClause = Number.isFinite(etaForClause) || imminentEligible;
     const etaSuffix = hasEtaClause
       ? `, ${formatETABroOpeningClause(etaForClause, {
