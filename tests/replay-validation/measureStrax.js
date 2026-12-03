@@ -23,11 +23,17 @@
  *                                                     #   (replayRunner och lib/ därifrån)
  *   npm run measure:strax -- --reuse                   # dom om utan ny uppspelning, ur
  *                                                     #   utkatalogens replay/
+ *   npm run measure:strax -- --jamfor=<kodkopia>       # parad jämförelse: basen (--app, annars den
+ *                                                     #   här kopian) mot varianten, prov för prov
  *   npm run measure:strax -- --jobs=2                  # parallella uppspelningar (standard 1)
  *   npm run measure:strax -- --episod-min=5            # episodlistans gräns i textrapporten
  * Utdata: strax.txt (läsbar) och strax.json (allt: prov, episoder, aggregat) i
  * utkatalogen, och replay/<id>.json + replay/<id>.spy.jsonl (uppspelningen och
- * spionens rader, för --reuse).
+ * spionens rader, för --reuse). Med --jamfor dessutom strax-variant.txt/.json,
+ * jamfor.txt/.json (ändrade prov, domar, episoder, textbyten, växlingar, utskick)
+ * och replay-variant/. Båda sidor provas då på samma rutnät, från den tidigaste första
+ * textövergången till den senaste sista + 10 min; basens tal kan därför skilja en
+ * halvminut från en körning utan --jamfor.
  *
  * UPPSPELNING: varje korpus spelas med replayRunner som i `replay:all` (samma miljö,
  * ingen extra loggnivå), med det här skriptet som `--require`-förladdning
@@ -56,11 +62,12 @@
  *     före t. Utan korsning: inget av det (vände, låg kvar, korpusen slut).
  *   SÄKERT: hela korsningsfönstret på rätt sida om gränsen. Rätt säkert: fönstrets
  *     slut ≤ 3 min fram. Fel säkert: fönstrets början > 3 min fram, eller efter
- *     passagen med hela fönstret före t. Fönstret är facitets: en punkt utom i ett
- *     glapp (inferred: över 900 s, eller över 120 s med en stilla ändpunkt).
- *     STRÄNGT SÄKERT: samma, men varje korsning vars positionspar ligger mer än 120 s
- *     isär räknas som ett fönster över hela paret (en interpolation över 2–15 min
- *     är ingen tidpunkt).
+ *     passagen med hela fönstret före t. Fönstret är hela positionsparet för varje
+ *     korsning vars två positioner ligger mer än 120 s isär (en interpolation över
+ *     2–15 min är ingen tidpunkt), annars en punkt (sakerDom()).
+ *     SÄKERT ENLIGT FACIT (omgång 13, sakerFacit()): fönster bara för en korsning som
+ *     facit märker som glapp (inferred: över 900 s, eller över 120 s med en stilla
+ *     ändpunkt). Redovisas som egen kolumn, "säkert (facit)".
  *   Föraren (förare()): båten vars data driver "strax": ledaren när ledarens färska
  *     siffra är under 3 ("eta<3", också "eta<3+närvaro"), annars närvarobåten
  *     (imminent-flaggan eller under målbron), helst den som korsar först.
@@ -92,7 +99,9 @@
  *     sida utanför 300 m, båda i farledskorridoren 250 m), "hörs" när de två
  *     positionerna ligger högst 90 s isär (fixtid). Inträdet interpoleras till 300 m.
  *     Vistelsen slutar med korsningen eller när båten är mer än 350 m ut på samma
- *     sida ("lämnade").
+ *     sida ("lämnade"). "Hörd glest" = positionerna högst 300 s isär. För N = 3, 5 och 8 min:
+ *     ligger kvar (inte korsad, inte lämnad) och hörd (en position inom 300 m de sista
+ *     90 s, respektive 300 s, före tidpunkten), och resttiden till korsningen.
  *   Grupp (kallgrupp()): ur jsonl-filen, aldrig ur en lista: källorna (feed / msgType:
  *     bara AISstream, båda, AISHub ensam) och säsongen (medianpositionens månad i UTC:
  *     april–oktober sommar, annars vinter).
@@ -124,6 +133,8 @@ const STOPP_KN = 1;
 const STOPP_MS = 3 * MIN;
 const KORRIDOR_M = 250; // makeGtPassages FAIRWAY_MAX_OFFSET_M
 const HORS_S = 90;
+const HORS_GLEST_S = 300; // "hörd högst var 300:e sekund"
+const KVAR_MIN = [3, 5, 8]; // uppehållets tidpunkter för "ligger kvar efter N min"
 const STRANG_GAP_S = 120; // makeGtPassages STOPPED_ENDPOINT_GAP_S
 
 // ---------------------------------------------------------------------------
@@ -461,8 +472,8 @@ function utfall(sv) {
   return sv.s <= RATT_MIN ? 'rätt' : 'för tidigt';
 }
 
-/** Fel säkert / osäkert / utan korsning / rätt (säkert = hela fönstret på rätt sida). */
-function saker(sv) {
+/** Domen över ett fönster: fel säkert / osäkert / utan korsning / rätt säkert / osäkert. */
+function sakerDom(sv) {
   if (sv.s === null) {
     if (!sv.passerad) return 'utan';
     return sv.pasSaker ? 'säkert' : 'osäkert';
@@ -471,11 +482,16 @@ function saker(sv) {
   return sv.sMin > RATT_MIN ? 'säkert' : 'osäkert';
 }
 
-/** Samma dom med det stränga fönstret (sMinS/sMaxS, pasSakerS). */
-function sakerStrangt(sv) {
-  return saker({
+/** Säkert: fönster över hela positionsparet när det är mer än 120 s (sMinS/sMaxS, pasSakerS). */
+function saker(sv) {
+  return sakerDom({
     ...sv, sMin: sv.sMinS, sMax: sv.sMaxS, pasSaker: sv.pasSakerS,
   });
+}
+
+/** Säkert enligt facit (omgång 13): fönster bara för en korsning märkt som glapp. */
+function sakerFacit(sv) {
+  return sakerDom(sv);
 }
 
 /** Stillhetsepisoder (fart < 1 kn i minst 3 min, fixtid) per båt. */
@@ -610,10 +626,11 @@ function varforIngenVanttext(nb, bro) {
  * @param {object[]} in.rader - lasRader()
  * @param {object[]} in.passages - buildFacit().passages
  * @param {object} in.gt - makeGtPassages-modulen
- * @returns {object} prov, episoder, växlingar, täckning, uppehåll
+ * @param {{t0:number, t1:number}} [in.rutnat] - gemensamt rutnät i jämförelseläget
+ * @returns {object} prov, episoder, växlingar, täckning, uppehåll, och (ej i json) serie per bro
  */
 function analyseraKorning({
-  id, transitions, leads, spy, rader, passages, gt,
+  id, transitions, leads, spy, rader, passages, gt, rutnat,
 }) {
   const fairway = gt.buildFairway();
   const STATION = stationer(gt);
@@ -667,13 +684,27 @@ function analyseraKorning({
     vaxlingar: {},
     uppehall: uppehallUrRadata(spar, kors, STATION),
   };
-  if (!transitions.length) return ut;
+  // Serien (alla prov, alla klausuler) behövs bara för den parade jämförelsen och
+  // passagerna utan löfte; den skrivs aldrig i json.
+  Object.defineProperty(ut, 'serie', { value: {}, enumerable: false, writable: true });
+  ut.kors = kors;
+  Object.defineProperty(ut, 'kors', { enumerable: false });
+  if (!transitions.length) {
+    for (const bro of MALBROAR) {
+      ut.vaxlingar[bro] = vaxlingar(transitions, bro);
+      ut.serie[bro] = [];
+    }
+    ut.utanLofte = [];
+    return ut;
+  }
   const leadAt = new Map((leads || []).map((l) => [l.t, l]));
-  const t0 = transitions[0].t;
-  const t1 = transitions[transitions.length - 1].t + SVANS_MIN * MIN;
+  const t0 = rutnat ? rutnat.t0 : transitions[0].t;
+  const t1 = rutnat ? rutnat.t1 : transitions[transitions.length - 1].t + SVANS_MIN * MIN;
 
   for (const bro of MALBROAR) {
     const tack = {};
+    const serie = [];
+    ut.serie[bro] = serie;
     let i = -1;
     let grp = [];
     let wgrp = [];
@@ -690,6 +721,9 @@ function analyseraKorning({
       const k = i >= 0 ? klausul(text, bro) : 'ingen';
       const kk = klassAv(k);
       tack[kk] = (tack[kk] || 0) + 0.5;
+      serie.push({
+        t, k, v: harVanttext(text, bro), g: grp, w: wgrp, text,
+      });
 
       if (k === 'strax') {
         const sv = sanning(kors, grp, bro, t);
@@ -710,7 +744,7 @@ function analyseraKorning({
           korsGapS: sv.gapS ?? null,
           utfall: utfall(sv),
           saker: saker(sv),
-          sakerStrangt: sakerStrangt(sv),
+          sakerFacit: sakerFacit(sv),
           mek: fo.mek,
           egen: fo.egen,
           drvMmsi: fo.drv ? fo.drv.mmsi : null,
@@ -742,6 +776,7 @@ function analyseraKorning({
           s: sv.s,
           sMin: sv.sMin ?? null,
           sMax: sv.sMax ?? null,
+          sMaxS: sv.sMaxS ?? null,
           glapp: !!sv.glapp,
           passerad: !!sv.passerad,
           korsMmsi: sv.mmsi || null,
@@ -776,6 +811,7 @@ function analyseraKorning({
             passerad: !!sv.passerad,
             utfall: utfall(sv),
             saker: saker(sv),
+            sakerFacit: sakerFacit(sv),
             ...nara,
           });
         }
@@ -789,6 +825,39 @@ function analyseraKorning({
     spar, kors, STATION, stoppFore,
   });
   ut.vantEpisoder = vantEpisoder(ut.vant, kors);
+  ut.utanLofte = MALBROAR.flatMap((bro) => passagerUtanLofte(ut.serie[bro], kors, bro, id, kg.grupp));
+  return ut;
+}
+
+/**
+ * Passager utan löfte: en linjekorsning av målbron (inte märkt som glapp) av en båt som
+ * texten kände (i på-väg- eller väntgruppen någon gång de sista 10 min), där texten de
+ * sista 2 min före korsningen aldrig visade "strax" eller en siffra för hennes grupp.
+ * @returns {object[]} en post per sådan korsning, med vad texten visade
+ */
+function passagerUtanLofte(serie, kors, bro, id, grupp) {
+  const ut = [];
+  if (!serie.length) return ut;
+  const tA = serie[0].t;
+  const tB = serie[serie.length - 1].t;
+  for (const c of kors) {
+    if (c.bridge !== bro || c.inferred || c.tS < tA + 10 * MIN || c.tS > tB) continue;
+    const kand = serie.some((p) => p.t >= c.tS - 10 * MIN && p.t <= c.tS && (p.g.includes(c.mmsi) || p.w.includes(c.mmsi)));
+    if (!kand) continue;
+    const sista = serie.filter((p) => p.t >= c.tS - 2 * MIN && p.t <= c.tS);
+    const lofte = sista.some((p) => p.g.includes(c.mmsi) && (p.k === 'strax' || /^(om|cirka) /.test(p.k)));
+    if (lofte) continue;
+    const visade = {};
+    for (const p of sista) {
+      let x = 'inte i texten';
+      if (p.w.includes(c.mmsi)) x = 'väntar';
+      else if (p.g.includes(c.mmsi)) x = klassAv(p.k);
+      visade[x] = (visade[x] || 0) + 1;
+    }
+    ut.push({
+      id, grupp, bro, mmsi: c.mmsi, tKors: c.tS, iso: new Date(Math.round(c.tS)).toISOString(), visade,
+    });
+  }
   return ut;
 }
 
@@ -802,6 +871,20 @@ function vaxlingar(transitions, bro) {
     const k = klassAv(klausul(x.text, bro));
     if (!fas.length || fas[fas.length - 1].k !== k) fas.push({ k, t: x.t });
   }
+  // Väntar → strax → väntar: tillståndet "väntar" när texten har vänttexten för bron och
+  // gruppen under gång inte säger "strax".
+  const fas2 = [];
+  for (const x of transitions) {
+    const k = klausul(x.text, bro);
+    let z = klassAv(k);
+    if (k !== 'strax' && harVanttext(x.text, bro)) z = 'väntar';
+    if (!fas2.length || fas2[fas2.length - 1].k !== z) fas2.push({ k: z, t: x.t });
+  }
+  let vantStraxVant = 0;
+  for (let j = 1; j + 1 < fas2.length; j++) {
+    if (fas2[j - 1].k === 'väntar' && fas2[j + 1].k === 'väntar' && fas2[j].k === 'strax'
+        && fas2[j + 1].t - fas2[j].t <= VAXLING_MIN * MIN) vantStraxVant++;
+  }
   let alla = 0;
   const per = {};
   const exempel = [];
@@ -813,7 +896,9 @@ function vaxlingar(transitions, bro) {
       exempel.push(`${new Date(fas[j].t).toISOString().slice(0, 19)} via ${fas[j].k}`);
     }
   }
-  return { alla, per, exempel };
+  return {
+    alla, per, exempel, vantStraxVant,
+  };
 }
 
 /** Sammanhängande "strax"-prov (samma bro, 30 s isär) med en beskrivning ur rådatan. */
@@ -971,7 +1056,7 @@ function vantEpisoder(prov, kors) {
 
 /**
  * Uppehållet inom 300 m före en målbro, bara ur rådatan (se docblocket).
- * @returns {object[]} inträden {mmsi, bro, te, hors, utfall, dwell, glapp, hordVid5, kvarVid5}
+ * @returns {object[]} inträden {mmsi, bro, te, hors, horsGlest, utfall, dwell, glapp, vid: {N: {kvar, hord, hordGlest, rest}}}
  */
 function uppehallUrRadata(spar, kors, STATION) {
   const ut = [];
@@ -1002,14 +1087,18 @@ function uppehallUrRadata(spar, kors, STATION) {
           utf = 'korsade';
           dwell = (c.tS - te) / MIN;
         } else utf = lamnade ? 'lämnade' : 'låg kvar till slutet';
-        // Läget 5 min efter inträdet: kvar inom 300 m (inte korsad, inte lämnad) och hörd?
-        const t5 = te + 5 * MIN;
-        const kvarVid5 = (utf === 'korsade' && dwell > 5) || (utf === 'lämnade' && lamnade.f > t5)
-          || (utf === 'låg kvar till slutet' && l[l.length - 1].f >= t5);
-        let hordVid5 = false;
-        if (kvarVid5) {
-          const fore5 = l.filter((r) => r.f <= t5 && r.f >= t5 - HORS_S * 1000);
-          hordVid5 = fore5.some((r) => Math.abs(r.s - S) <= NARA_M && Math.sign(r.s - S) === sp);
+        // Läget N min efter inträdet: kvar inom 300 m (inte korsad, inte lämnad), och hörd,
+        // dvs. en position inom 300 m de sista 90 s (tätt) respektive 300 s (glest) före.
+        const vid = {};
+        for (const n of KVAR_MIN) {
+          const tn = te + n * MIN;
+          const kvar = (utf === 'korsade' && dwell > n) || (utf === 'lämnade' && lamnade.f > tn)
+            || (utf === 'låg kvar till slutet' && l[l.length - 1].f >= tn);
+          const hordInom = (sek) => kvar && l.some((r) => r.f <= tn && r.f >= tn - sek * 1000
+            && Math.abs(r.s - S) <= NARA_M && Math.sign(r.s - S) === sp);
+          vid[n] = {
+            kvar, hord: hordInom(HORS_S), hordGlest: hordInom(HORS_GLEST_S), rest: utf === 'korsade' && dwell > n ? dwell - n : null,
+          };
         }
         ut.push({
           mmsi,
@@ -1017,12 +1106,11 @@ function uppehallUrRadata(spar, kors, STATION) {
           te,
           iso: new Date(Math.round(te)).toISOString(),
           hors,
+          horsGlest: q.f - p.f <= HORS_GLEST_S * 1000,
           utfall: utf,
           dwell,
           glapp: c ? c.inferred : false,
-          kvarVid5,
-          hordVid5,
-          restVid5: utf === 'korsade' && dwell > 5 ? dwell - 5 : null,
+          vid,
         });
         // Nästa inträde räknas först efter korsningen eller efter att båten lämnat.
         const slut = [c && utf === 'korsade' ? c.tS : null, lamnade ? lamnade.t : null].filter(Number.isFinite);
@@ -1065,20 +1153,20 @@ function straxTal(prov) {
     fel: 0,
     felSakert: 0,
     felOsakert: 0,
-    rattSakertStrangt: 0,
-    felSakertStrangt: 0,
+    rattSakertFacit: 0,
+    felSakertFacit: 0,
     glappOver3: 0,
   };
   for (const p of prov) {
     if (p.utfall === 'rätt') {
       c.ratt += 0.5;
       if (p.saker === 'rätt säkert') c.rattSakert += 0.5;
-      if (p.sakerStrangt === 'rätt säkert') c.rattSakertStrangt += 0.5;
+      if (p.sakerFacit === 'rätt säkert') c.rattSakertFacit += 0.5;
     } else {
       c.fel += 0.5;
       if (p.saker === 'säkert') c.felSakert += 0.5;
       else if (p.saker === 'osäkert') c.felOsakert += 0.5;
-      if (p.sakerStrangt === 'säkert') c.felSakertStrangt += 0.5;
+      if (p.sakerFacit === 'säkert') c.felSakertFacit += 0.5;
     }
     if (p.utfall === 'efter passagen') c.efter += 0.5;
     if (p.utfall === 'utan korsning') c.utan += 0.5;
@@ -1105,11 +1193,11 @@ function vantTal(prov, episoder) {
     }
     if (p.s <= 1) {
       c.inom1 += 0.5;
-      if (p.sMax <= 1) c.inom1Sakert += 0.5;
+      if (p.sMaxS <= 1) c.inom1Sakert += 0.5;
     }
     if (p.s <= 3) {
       c.inom3 += 0.5;
-      if (p.sMax <= 3) c.inom3Sakert += 0.5;
+      if (p.sMaxS <= 3) c.inom3Sakert += 0.5;
     } else if (p.s <= 10) c.inom10 += 0.5;
     else c.over10 += 0.5;
   }
@@ -1127,13 +1215,23 @@ function vantTal(prov, episoder) {
   return c;
 }
 
-/** Uppehållsfördelningen (rådata). */
+/** Uppehållsfördelningen (rådata): hörda tätt (≤ 90 s), hörda högst var 300:e s, alla. */
 function uppehallTal(intraden) {
-  const tal = (xs, kravHord) => {
+  const tal = (xs, hordKrav) => {
     const kors = xs.filter((x) => x.utfall === 'korsade');
     const inom = (m) => kors.filter((x) => x.dwell <= m).length;
-    const kvar5 = xs.filter((x) => x.kvarVid5 && (!kravHord || x.hordVid5));
-    const rest = kvar5.filter((x) => x.restVid5 !== null).map((x) => x.restVid5);
+    const kvar = {};
+    for (const n of KVAR_MIN) {
+      const k = xs.filter((x) => x.vid[n].kvar && (!hordKrav || x.vid[n][hordKrav]));
+      const rest = k.filter((x) => x.vid[n].rest !== null).map((x) => x.vid[n].rest);
+      kvar[n] = {
+        kvar: k.length,
+        korsade: rest.length,
+        restMedian: median(rest),
+        inom1: rest.filter((x) => x <= 1).length,
+        inom3: rest.filter((x) => x <= 3).length,
+      };
+    }
     return {
       intraden: xs.length,
       korsade: kors.length,
@@ -1145,14 +1243,14 @@ function uppehallTal(intraden) {
       inom15: inom(15),
       dwellMedian: median(kors.map((x) => x.dwell)),
       glappKors: kors.filter((x) => x.glapp).length,
-      kvarVid5: kvar5.length,
-      kvarVid5Korsade: rest.length,
-      restMedian: median(rest),
-      restInom1: rest.filter((x) => x <= 1).length,
-      restInom3: rest.filter((x) => x <= 3).length,
+      kvar,
     };
   };
-  return { horda: tal(intraden.filter((x) => x.hors), true), alla: tal(intraden, false) };
+  return {
+    horda: tal(intraden.filter((x) => x.hors), 'hord'),
+    glest: tal(intraden.filter((x) => x.horsGlest), 'hordGlest'),
+    alla: tal(intraden, null),
+  };
 }
 
 /** Summerar körningarna per grupp. */
@@ -1169,8 +1267,9 @@ function sammanstall(korningar) {
         vantEpisoder: [],
         uppehall: [],
         overgangar: 0,
-        vaxlingar: { alla: 0, per: {} },
+        vaxlingar: { alla: 0, per: {}, vantStraxVant: 0 },
         tackning: {},
+        utanLofte: [],
       };
     }
     const G = grupper[g];
@@ -1182,8 +1281,10 @@ function sammanstall(korningar) {
     G.vantEpisoder.push(...k.vantEpisoder);
     G.uppehall.push(...k.uppehall);
     G.overgangar += k.overgangar;
+    G.utanLofte.push(...(k.utanLofte || []));
     for (const b of Object.values(k.vaxlingar)) {
       G.vaxlingar.alla += b.alla;
+      G.vaxlingar.vantStraxVant += b.vantStraxVant || 0;
       for (const [x, n] of Object.entries(b.per)) G.vaxlingar.per[x] = (G.vaxlingar.per[x] || 0) + n;
     }
     for (const t of Object.values(k.tackning)) {
@@ -1244,6 +1345,32 @@ const sogKlass = (v) => {
   return v < 3 ? '3 1–3 kn' : '4 ≥ 3 kn';
 };
 
+/**
+ * Koncentrationen: hur stor del av gruppens felminuter som ligger i den största korpusen,
+ * och gruppens tal utan den. Ett tal som vilar på en dag ska inte läsas som ett medelvärde.
+ */
+function koncentration(prov) {
+  const per = {};
+  for (const p of prov) {
+    if (!per[p.id]) per[p.id] = { min: 0, fel: 0 };
+    per[p.id].min += 0.5;
+    if (p.utfall !== 'rätt') per[p.id].fel += 0.5;
+  }
+  const ids = Object.keys(per).sort((a, b) => per[b].fel - per[a].fel || a.localeCompare(b));
+  const tot = straxTal(prov);
+  if (!ids.length) return null;
+  const st = ids[0];
+  return {
+    storst: st,
+    storstFel: per[st].fel,
+    storstMin: per[st].min,
+    andel: tot.fel > 0 ? per[st].fel / tot.fel : 0,
+    utanMin: tot.min - per[st].min,
+    utanFel: tot.fel - per[st].fel,
+    korpusar: ids.length,
+  };
+}
+
 /** Bygger rapportobjektet (json) ur körningarna. */
 function byggRapport(korningar, meta) {
   const grupper = sammanstall(korningar);
@@ -1270,6 +1397,14 @@ function byggRapport(korningar, meta) {
     rapport.grupper[g] = {
       korningar: G.korningar,
       strax: straxTal(G.strax),
+      koncentration: koncentration(G.strax),
+      utanLofte: G.utanLofte.length,
+      utanLofteVisade: G.utanLofte.reduce((a, x) => {
+        const top = Object.entries(x.visade).sort((m, n) => n[1] - m[1])[0];
+        const k = top ? top[0] : 'inga prov';
+        a[k] = (a[k] || 0) + 1;
+        return a;
+      }, {}),
       farskhet: fordela(G.strax, (p) => p.farsk),
       mekanism: fordela(G.strax, (p) => p.mekKlass),
       felklass: fordela(fel, (p) => p.felKlass),
@@ -1308,6 +1443,7 @@ function byggRapport(korningar, meta) {
   }
   rapport.episoder = korningar.flatMap((k) => k.episoder);
   rapport.vantEpisoder = korningar.flatMap((k) => k.vantEpisoder);
+  rapport.utanLofte = korningar.flatMap((k) => k.utanLofte || []);
   rapport.prov = {
     strax: korningar.flatMap((k) => k.strax),
     vant: korningar.flatMap((k) => k.vant),
@@ -1315,6 +1451,18 @@ function byggRapport(korningar, meta) {
   };
   rapport.uppehall = korningar.flatMap((k) => k.uppehall.map((x) => ({ id: k.id, grupp: k.kallgrupp.grupp, ...x })));
   return rapport;
+}
+
+/** Koncentrationen per grupp (skrivs alltid ut under grupptabellen). */
+function koncentrationTabell(grupper, gl) {
+  return tabell(['grupp', 'största korpus (felminuter)', 'dess fel / gruppens fel', 'andel', 'gruppen utan den: fel av min strax', 'andel rätt utan den'],
+    gl.map((g) => {
+      const k = grupper[g].koncentration;
+      const c = grupper[g].strax;
+      if (!k) return [gruppNamn(g), '–', '–', '–', '–', '–'];
+      return [gruppNamn(g), k.storst, `${fmt1(k.storstFel)} / ${fmt1(c.fel)}`, `${Math.round(k.andel * 100)} %`,
+        `${fmt1(k.utanFel)} av ${fmt1(k.utanMin)}`, pct(k.utanMin - k.utanFel, k.utanMin)];
+    }));
 }
 
 const sanningText = (e) => {
@@ -1348,14 +1496,16 @@ function renderText(rapport, { episodMin = 5 } = {}) {
   L.push('');
   L.push('## 1. Minuter "strax" för en målbro, per grupp');
   L.push(tabell(['grupp', 'körn.', 'min strax', 'rätt', 'andel', 'rätt säkert', '> 3 före', '> 5', '> 10', 'efter passagen', 'utan korsning', 'fel säkert', 'fel osäkert', 'glappkorsning > 3',
-    'rätt / fel säkert, strängt'],
+    'rätt / fel säkert enligt facit (omg 13)'],
   gl.map((g) => {
     const G = rapport.grupper[g];
     const c = G.strax;
     return [gruppNamn(g), G.korningar.length, fmt1(c.min), fmt1(c.ratt), pct(c.ratt, c.min), fmt1(c.rattSakert), fmt1(c.over3), fmt1(c.over5),
       fmt1(c.over10), fmt1(c.efter), fmt1(c.utan), fmt1(c.felSakert), fmt1(c.felOsakert), fmt1(c.glappOver3),
-      `${fmt1(c.rattSakertStrangt)} / ${fmt1(c.felSakertStrangt)}`];
+      `${fmt1(c.rattSakertFacit)} / ${fmt1(c.felSakertFacit)}`];
   })));
+  L.push('');
+  L.push(koncentrationTabell(rapport.grupper, gl));
   L.push('');
   L.push('## 2. Per körning');
   L.push(tabell(['körning', 'grupp', 'min strax', 'rätt', '> 3', 'efter passagen', 'utan', 'väntar (min)', 'ETA okänd ≤ 500 m (min)', 'textbyten', 'växlingar'],
@@ -1417,17 +1567,25 @@ function renderText(rapport, { episodMin = 5 } = {}) {
     L.push('');
     L.push('### 3.9 Textbyten och växlingar ("strax" → X → "strax", X ≤ 10 min)');
     const via = Object.entries(G.vaxlingar.per).sort().map(([x, n]) => `via ${x} ${n}`).join(', ');
-    L.push(`textbyten ${G.overgangar}; växlingar ${G.vaxlingar.alla}${via ? ` (${via})` : ''}`);
+    L.push(`textbyten ${G.overgangar}; växlingar ${G.vaxlingar.alla}${via ? ` (${via})` : ''}; väntar → strax → väntar ${G.vaxlingar.vantStraxVant}`);
+    const visade = Object.entries(G.utanLofteVisade).sort((a, b) => b[1] - a[1]).map(([x, n]) => `${x} ${n}`).join(', ');
+    L.push(`passager utan "strax" eller siffra de sista 2 min före korsningen: ${G.utanLofte}${visade ? ` (texten visade mest: ${visade})` : ''}`);
     L.push(`minuter per klausul (båda målbroarna): ${Object.entries(G.tackning).sort((a, b) => b[1] - a[1]).map(([x, n]) => `${x} ${fmt1(n)}`).join('; ')}`);
     L.push('');
     const u = G.uppehall;
-    L.push('### 3.10 Uppehåll inom 300 m före en målbro (bara rådata; hörd = två positioner högst 90 s isär)');
-    L.push(tabell(['inträden', 'antal', 'korsade', 'lämnade', 'låg kvar till slutet', 'korsar ≤ 3 min', '≤ 5', '≤ 8', '≤ 15', 'median (min)', 'korsning i glapp',
-      'kvar efter 5 min', 'sedan korsade', 'resttid median (min)', 'inom nästa minut', 'inom 3 min'],
-    [['hörda', u.horda], ['alla', u.alla]].map(([n, x]) => [n, x.intraden, x.korsade, x.lamnade, x.lagKvar,
-      `${x.inom3} (${pct(x.inom3, x.intraden)})`, `${x.inom5} (${pct(x.inom5, x.intraden)})`, `${x.inom8} (${pct(x.inom8, x.intraden)})`,
-      `${x.inom15} (${pct(x.inom15, x.intraden)})`, fmt1(x.dwellMedian), x.glappKors, x.kvarVid5, x.kvarVid5Korsade, fmt1(x.restMedian),
-      `${x.restInom1} (${pct(x.restInom1, x.kvarVid5)})`, `${x.restInom3} (${pct(x.restInom3, x.kvarVid5)})`])));
+    L.push('### 3.10 Uppehåll inom 300 m före en målbro (bara rådata)');
+    L.push('hörd = två positioner högst 90 s isär vid inträdet (och en position inom 300 m de sista 90 s före N min);'
+      + ' hörd glest = högst 300 s (respektive 300 s)');
+    const URADER = [['hörda', u.horda], ['hörd högst var 300:e s', u.glest], ['alla', u.alla]];
+    L.push(tabell(['inträden', 'antal', 'korsade', 'lämnade', 'låg kvar till slutet', 'korsar ≤ 3 min', '≤ 5', '≤ 8', '≤ 15', 'median (min)', 'korsning i glapp'],
+      URADER.map(([n, x]) => [n, x.intraden, x.korsade, x.lamnade, x.lagKvar,
+        `${x.inom3} (${pct(x.inom3, x.intraden)})`, `${x.inom5} (${pct(x.inom5, x.intraden)})`, `${x.inom8} (${pct(x.inom8, x.intraden)})`,
+        `${x.inom15} (${pct(x.inom15, x.intraden)})`, fmt1(x.dwellMedian), x.glappKors])));
+    L.push(tabell(['ligger kvar efter N min', ...KVAR_MIN.map((n) => `N = ${n}: kvar / sedan korsade / resttid median / inom nästa minut / inom 3 min`)],
+      URADER.map(([n, x]) => [n, ...KVAR_MIN.map((m) => {
+        const k = x.kvar[m];
+        return `${k.kvar} / ${k.korsade} / ${fmt1(k.restMedian)} / ${k.inom1} (${pct(k.inom1, k.kvar)}) / ${k.inom3} (${pct(k.inom3, k.kvar)})`;
+      })])));
   }
   L.push('');
   L.push(`## 4. Episoder där "strax" stod mer än ${episodMin} min`);
@@ -1455,6 +1613,293 @@ function renderText(rapport, { episodMin = 5 } = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// PARAD JÄMFÖRELSE (--jamfor=<kodkopia>): samma korpusar på basen och på en variant,
+// samma rutnät, prov för prov.
+// ---------------------------------------------------------------------------
+
+const arVant = (x) => x.v || x.k === 'väntar';
+
+/**
+ * Domen över ett ändrat prov (basens och variantens tillstånd i samma halvminut).
+ * Tillstånd: { k: klausul(), v: harVanttext(), g: på-väg-gruppen, w: väntgruppen }.
+ * Typ: vad basen sa → vad varianten säger. Dom mot sanningen:
+ *   "strax" som försvinner eller tillkommer döms med "strax"-sanningen (gruppen under gång
+ *   hos den sida som sa "strax"); annars döms en vänttext som tillkommer eller försvinner med
+ *   vänttextens sanning (väntgruppens första korsning: inom 3 min = kön rör sig, då hade
+ *   "strax" varit sant; efter passagen; annars ligger kön kvar). Övrigt är likgiltigt.
+ * @returns {null|{typ:string, dom:string, s:number|null, saker:string|null, sakerFacit:string|null}}
+ */
+function domAndring(b, v, kors, bro, t) {
+  if (b.k === v.k && b.v === v.v) return null;
+  const bStrax = b.k === 'strax';
+  const vStrax = v.k === 'strax';
+  let typ = 'övrigt';
+  if (bStrax && !vStrax) {
+    if (arVant(v) && !arVant(b)) typ = 'strax → vänttext';
+    else if (v.k === 'ETA okänd') typ = 'strax → ETA okänd';
+    else if (/^(om|cirka) /.test(v.k)) typ = 'strax → siffra';
+    else typ = 'strax → övrigt';
+  } else if (vStrax && !bStrax) typ = arVant(b) ? 'vänttext → strax' : 'något → strax';
+  let dom = 'likgiltig';
+  let sv = null;
+  if (bStrax !== vStrax) {
+    const egen = bStrax ? b.g : v.g;
+    const annan = bStrax ? v.g : b.g;
+    sv = sanning(kors, egen.length ? egen : annan, bro, t);
+    const u = utfall(sv);
+    const pre = bStrax ? 'strax bort' : 'ny strax';
+    if (u === 'rätt') dom = `${pre}: sann`;
+    else if (u === 'för tidigt') dom = `${pre}: falsk, > 3 min före`;
+    else if (u === 'efter passagen') dom = `${pre}: falsk, efter passagen`;
+    else dom = `${pre}: utan korsning`;
+  } else if (arVant(b) !== arVant(v)) {
+    const ny = arVant(v);
+    sv = sanning(kors, ny ? v.w : b.w, bro, t);
+    let lage = 'kön ligger kvar';
+    if (sv.s === null && sv.passerad) lage = 'efter passagen';
+    else if (sv.s !== null && sv.s <= RATT_MIN) lage = 'kön rör sig inom 3 min';
+    dom = `${ny ? 'ny vänttext' : 'vänttext bort'}: ${lage}`;
+  }
+  return {
+    typ, dom, s: sv ? sv.s : null, saker: sv ? saker(sv) : null, sakerFacit: sv ? sakerFacit(sv) : null,
+  };
+}
+
+/** Är domen en vinst, en förlust eller likgiltig? */
+function domRiktning(dom) {
+  if (/^strax bort: falsk|^ny vänttext: kön ligger kvar|^vänttext bort: (kön rör sig|efter passagen)/.test(dom)) return 'vinst';
+  if (/^strax bort: sann|^ny strax: falsk|^ny vänttext: (kön rör sig|efter passagen)|^vänttext bort: kön ligger kvar/.test(dom)) return 'förlust';
+  return 'likgiltig';
+}
+
+/** Notiser (hela objektet), öppningsvarningar och målbropassager som skiljer, som multimängder. */
+function jamforUtskick(rb, rv) {
+  const sig = (r) => [
+    ...(r.notifications || []).map((x) => `notis ${JSON.stringify(x)}`),
+    ...(r.openingWarnings || []).map((x) => `öppningsvarning ${JSON.stringify(x)}`),
+    ...(r.targetPassages || []).map((x) => `målbropassage ${JSON.stringify(x)}`),
+  ];
+  const kvar = new Map();
+  for (const x of sig(rb)) kvar.set(x, (kvar.get(x) || 0) + 1);
+  const ut = [];
+  for (const x of sig(rv)) {
+    if (kvar.get(x)) kvar.set(x, kvar.get(x) - 1);
+    else ut.push(`bara i varianten: ${x}`);
+  }
+  for (const [x, n] of kvar) for (let i = 0; i < n; i++) ut.push(`bara i basen: ${x}`);
+  return {
+    lika: ut.length === 0,
+    skillnader: ut,
+    antal: {
+      notiser: [(rb.notifications || []).length, (rv.notifications || []).length],
+      oppningsvarningar: [(rb.openingWarnings || []).length, (rv.openingWarnings || []).length],
+      malbropassager: [(rb.targetPassages || []).length, (rv.targetPassages || []).length],
+    },
+  };
+}
+
+/** Prov för prov för en körning. B och V är analyseraKorning() på samma rutnät. */
+function jamforKorning(B, V) {
+  const andrade = [];
+  for (const bro of MALBROAR) {
+    const sb = B.serie[bro];
+    const sv = V.serie[bro];
+    if (sb.length !== sv.length) throw new Error(`olika rutnät för ${B.id} ${bro}`);
+    for (let i = 0; i < sb.length; i++) {
+      const d = domAndring(sb[i], sv[i], B.kors, bro, sb[i].t);
+      if (!d) continue;
+      andrade.push({
+        id: B.id,
+        grupp: B.kallgrupp.grupp,
+        bro,
+        t: sb[i].t,
+        kb: sb[i].k,
+        kv: sv[i].k,
+        vb: sb[i].v,
+        vv: sv[i].v,
+        ...d,
+        textV: sv[i].text,
+      });
+    }
+  }
+  return andrade;
+}
+
+/** Episoder där basens "strax" blivit något annat, med sann och falsk "strax" som förlorats. */
+function jamforEpisoder(andrade) {
+  const xs = andrade.filter((a) => a.kb === 'strax' && a.kv !== 'strax')
+    .sort((a, b) => (a.id + a.bro).localeCompare(b.id + b.bro) || a.t - b.t);
+  const ep = [];
+  for (const a of xs) {
+    const e = ep[ep.length - 1];
+    if (e && e.id === a.id && e.bro === a.bro && a.t - e.tSist <= PROV_MS) {
+      e.tSist = a.t;
+      e.prov.push(a);
+    } else {
+      ep.push({
+        id: a.id, grupp: a.grupp, bro: a.bro, t0: a.t, tSist: a.t, prov: [a],
+      });
+    }
+  }
+  return ep.map((e) => {
+    const ist = {};
+    for (const p of e.prov) {
+      const k = klassAv(p.kv);
+      ist[k] = (ist[k] || 0) + 0.5;
+    }
+    return {
+      id: e.id,
+      grupp: e.grupp,
+      bro: e.bro,
+      iso: new Date(e.t0).toISOString(),
+      min: e.prov.length / 2,
+      sann: e.prov.filter((p) => p.dom === 'strax bort: sann').length / 2,
+      sannSakert: e.prov.filter((p) => p.dom === 'strax bort: sann' && p.saker === 'rätt säkert').length / 2,
+      falsk: e.prov.filter((p) => /^strax bort: falsk/.test(p.dom)).length / 2,
+      falskSakert: e.prov.filter((p) => /^strax bort: falsk/.test(p.dom) && p.saker === 'säkert').length / 2,
+      s0: e.prov[0].s,
+      sSist: e.prov[e.prov.length - 1].s,
+      istallet: ist,
+    };
+  });
+}
+
+/** Jämförelsens rapportobjekt per grupp. */
+function byggJamforelse(par, meta) {
+  const grupper = {};
+  const G = (g) => {
+    if (!grupper[g]) {
+      grupper[g] = {
+        korningar: 0,
+        andrade: [],
+        episoder: [],
+        bas: {
+          overgangar: 0, vaxlingar: 0, viaOkand: 0, vantStraxVant: 0, passageUnderVant: 0, utanLofte: 0,
+        },
+        variant: {
+          overgangar: 0, vaxlingar: 0, viaOkand: 0, vantStraxVant: 0, passageUnderVant: 0, utanLofte: 0,
+        },
+        utskick: { lika: 0, olika: 0, skillnader: [] },
+      };
+    }
+    return grupper[g];
+  };
+  const sida = (S, K) => {
+    S.overgangar += K.overgangar;
+    for (const b of Object.values(K.vaxlingar)) {
+      S.vaxlingar += b.alla;
+      S.viaOkand += b.per['ETA okänd'] || 0;
+      S.vantStraxVant += b.vantStraxVant || 0;
+    }
+    S.passageUnderVant += K.vantEpisoder.reduce((a, e) => a + e.passageUnder, 0);
+    S.utanLofte += (K.utanLofte || []).length;
+  };
+  for (const p of par) {
+    for (const g of [p.bas.kallgrupp.grupp, 'allt']) {
+      const X = G(g);
+      X.korningar += 1;
+      X.andrade.push(...p.andrade);
+      X.episoder.push(...p.episoder);
+      sida(X.bas, p.bas);
+      sida(X.variant, p.variant);
+      if (p.utskick.lika) X.utskick.lika += 1;
+      else {
+        X.utskick.olika += 1;
+        X.utskick.skillnader.push(...p.utskick.skillnader.map((x) => `${p.bas.id}: ${x}`));
+      }
+    }
+  }
+  const rapport = { meta, grupper: {}, utskick: par.map((p) => ({ id: p.bas.id, ...p.utskick })) };
+  for (const [g, X] of Object.entries(grupper)) {
+    const perTyp = {};
+    const perDom = {};
+    for (const a of X.andrade) {
+      perTyp[a.typ] = (perTyp[a.typ] || 0) + 0.5;
+      if (!perDom[a.dom]) {
+        perDom[a.dom] = {
+          min: 0, saker: 0, sakerFacit: 0, riktning: domRiktning(a.dom),
+        };
+      }
+      const d = perDom[a.dom];
+      d.min += 0.5;
+      const sak = (x) => x === 'säkert' || x === 'rätt säkert';
+      if (sak(a.saker)) d.saker += 0.5;
+      if (sak(a.sakerFacit)) d.sakerFacit += 0.5;
+    }
+    const istallet = {};
+    for (const a of X.andrade.filter((x) => x.kb === 'strax' && x.kv !== 'strax')) {
+      const k = klassAv(a.kv);
+      istallet[k] = (istallet[k] || 0) + 0.5;
+    }
+    rapport.grupper[g] = {
+      korningar: X.korningar,
+      andradeMin: X.andrade.length / 2,
+      perTyp,
+      perDom,
+      istallet,
+      sannBort: X.episoder.filter((e) => e.sann > 0).sort((a, b) => b.sann - a.sann),
+      falskBortTopp: [...X.episoder].filter((e) => e.falsk > 0).sort((a, b) => b.falsk - a.falsk).slice(0, 10),
+      bas: X.bas,
+      variant: X.variant,
+      utskick: X.utskick,
+    };
+  }
+  rapport.andrade = par.flatMap((p) => p.andrade.map(({ textV, ...rest }) => rest));
+  return rapport;
+}
+
+function renderJamforelse(J) {
+  const L = [];
+  const gl = [...GRUPPORDNING.filter((g) => J.grupper[g]), 'allt'];
+  L.push('"STRAX"-MÅTTET, PARAD JÄMFÖRELSE (measure:strax --jamfor)');
+  L.push(`bas: ${J.meta.bas}; variant: ${J.meta.variant}; körningar: ${J.utskick.length}; samma rutnät (30 s, mottagningstid) på båda sidor`);
+  L.push('Ändrat prov = målbrons klausul eller vänttexten skiljer i samma halvminut. Säkert = fönster över positionspar > 120 s; facit = omgång 13.');
+  for (const g of gl) {
+    const X = J.grupper[g];
+    L.push('');
+    L.push(`## ${gruppNamn(g)} (${X.korningar} körningar): ${fmt1(X.andradeMin)} ändrade minuter`);
+    L.push('');
+    L.push(tabell(['bas → variant', 'min'], Object.entries(X.perTyp).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, fmt1(n)])));
+    L.push('');
+    L.push(tabell(['dom mot sanningen', 'riktning', 'min', 'säkert', 'säkert enligt facit (omg 13)'],
+      Object.entries(X.perDom).sort((a, b) => a[0].localeCompare(b[0])).map(([k, d]) => [k, d.riktning, fmt1(d.min), fmt1(d.saker), fmt1(d.sakerFacit)])));
+    if (Object.keys(X.istallet).length) {
+      L.push('');
+      L.push(`"strax" blev i stället (målbrons klausul för gruppen under gång): ${Object.entries(X.istallet).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${fmt1(n)} min`).join('; ')}`);
+    }
+    L.push('');
+    L.push(tabell(['', 'textbyten', 'växlingar strax → X → strax', 'varav via "ETA okänd"', 'väntar → strax → väntar', 'korsade medan hon stod i vänttexten',
+      'passager utan "strax"/siffra sista 2 min'],
+    [['bas', X.bas], ['variant', X.variant]].map(([n, s]) => [n, s.overgangar, s.vaxlingar, s.viaOkand, s.vantStraxVant, s.passageUnderVant, s.utanLofte])));
+    L.push('');
+    L.push(`notiser, öppningsvarningar och målbropassager: ${X.utskick.olika === 0 ? 'lika i alla körningar' : `OLIKA i ${X.utskick.olika} körningar`}`);
+    for (const x of X.utskick.skillnader.slice(0, 50)) L.push(`  ${x}`);
+    if (X.utskick.skillnader.length > 50) L.push(`  … och ${X.utskick.skillnader.length - 50} till (se jamfor.json)`);
+    const epRad = (e) => [e.id, e.bro, e.iso.slice(5, 19).replace('T', ' '), fmt1(e.min), `${fmt1(e.sann)} (${fmt1(e.sannSakert)})`, `${fmt1(e.falsk)} (${fmt1(e.falskSakert)})`,
+      e.s0 === null ? 'ingen/förbi' : fmt1(e.s0), Object.entries(e.istallet).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${fmt1(n)}`).join(', ')];
+    const EPH = ['körning', 'bro', 'från (UTC)', 'min ändrat', 'sann strax bort (säkert)', 'falsk strax bort (säkert)', 'korsning vid start (min fram)', 'texten i stället'];
+    if (X.sannBort.length) {
+      L.push('');
+      L.push(`Episoder där sann "strax" förloras: ${X.sannBort.length}`);
+      L.push(tabell(EPH, X.sannBort.map(epRad)));
+    }
+    if (X.falskBortTopp.length) {
+      L.push('');
+      L.push('De tio största episoderna där falsk "strax" tas bort');
+      L.push(tabell(EPH, X.falskBortTopp.map(epRad)));
+    }
+  }
+  L.push('');
+  const rader = L.join('\n').split('\n');
+  const ut = [];
+  for (let i = 0; i < rader.length; i++) {
+    if (rader[i].startsWith('|') && i > 0 && rader[i - 1].startsWith('|') && (rader[i + 1] || '').startsWith('|---')) ut.push('');
+    ut.push(rader[i]);
+  }
+  return ut.join('\n');
+}
+
+// ---------------------------------------------------------------------------
 // UPPSPELNINGEN
 // ---------------------------------------------------------------------------
 
@@ -1469,12 +1914,14 @@ function parseArgs(argv) {
     jobs: 1,
     reuse: false,
     episodMin: 5,
+    jamfor: null,
   };
   for (const a of argv) {
     if (a.startsWith('--out=')) opts.outDir = path.resolve(a.slice(6));
     else if (a.startsWith('--corpus=')) opts.corpus = a.slice(9).split(',').filter(Boolean);
     else if (a.startsWith('--jsonl=')) opts.jsonl.push(...a.slice(8).split(',').filter(Boolean).map((f) => path.resolve(f)));
     else if (a.startsWith('--app=')) opts.app = path.resolve(a.slice(6));
+    else if (a.startsWith('--jamfor=')) opts.jamfor = path.resolve(a.slice(9));
     else if (a.startsWith('--jobs=')) opts.jobs = Math.max(1, Number(a.slice(7)) || 1);
     else if (a === '--reuse') opts.reuse = true;
     else if (a.startsWith('--episod-min=')) opts.episodMin = Number(a.slice(13)) || 5;
@@ -1511,14 +1958,25 @@ function valjJobb(opts) {
   return jobb;
 }
 
-function spelaUpp(jobb, opts) {
-  const dir = path.join(opts.outDir, 'replay');
+/** Har en sparad uppspelning allt som behövs (också utskicken för jämförelsen)? */
+function kanAteranvandas(jsonFil, spyFil) {
+  if (!fs.existsSync(jsonFil) || !fs.existsSync(spyFil)) return false;
+  try {
+    return Array.isArray(JSON.parse(fs.readFileSync(jsonFil, 'utf8')).notifications);
+  } catch (e) {
+    return false;
+  }
+}
+
+function spelaUpp(jobb, opts, app = opts.app, katalog = 'replay') {
+  const dir = path.join(opts.outDir, katalog);
+  fs.mkdirSync(dir, { recursive: true });
   const jsonFil = path.join(dir, `${filnamn(jobb.id)}.json`);
   const spyFil = path.join(dir, `${filnamn(jobb.id)}.spy.jsonl`);
-  if (opts.reuse && fs.existsSync(jsonFil) && fs.existsSync(spyFil)) return Promise.resolve({ jsonFil, spyFil, ateranvand: true });
+  if (opts.reuse && kanAteranvandas(jsonFil, spyFil)) return Promise.resolve({ jsonFil, spyFil, ateranvand: true });
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['--require', __filename, path.join(opts.app, 'tests/replay-validation/replayRunner.js'), jobb.jsonl], {
-      cwd: opts.app,
+    const child = spawn(process.execPath, ['--require', __filename, path.join(app, 'tests/replay-validation/replayRunner.js'), jobb.jsonl], {
+      cwd: app,
       env: { ...process.env, STRAX_MEASURE_SPY: spyFil },
       stdio: ['ignore', 'pipe', 'ignore'],
     });
@@ -1545,6 +2003,9 @@ function spelaUpp(jobb, opts) {
         processErrors: r.processErrors,
         bridgeTextTransitions: r.bridgeTextTransitions,
         bridgeTextLeads: r.bridgeTextLeads,
+        notifications: r.notifications || [],
+        openingWarnings: r.openingWarnings || [],
+        targetPassages: r.targetPassages || [],
       }));
       resolve({ jsonFil, spyFil, ateranvand: false });
     });
@@ -1562,17 +2023,12 @@ function kodBeskrivning(app) {
     const andrad = execFileSync('git', ['-C', app, 'status', '--porcelain', '--', 'app.js', 'lib', 'drivers'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     return `${rev}${andrad ? ' med ocommittade ändringar i appkoden' : ''}`;
   } catch (e) {
-    return 'okänd (ingen git)';
+    return `${path.basename(app)} (ingen git)`;
   }
 }
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
-  // eslint-disable-next-line global-require
-  const gt = require(path.join(opts.app, 'tests/replay-validation/makeGtPassages.js'));
-  const jobb = valjJobb(opts);
-  fs.mkdirSync(path.join(opts.outDir, 'replay'), { recursive: true });
-  const start = Date.now();
+/** Spelar upp alla jobb för en kodkopia, högst opts.jobs åt gången. */
+async function spelaUppAlla(jobb, opts, app, katalog, etikett) {
   const resultat = new Array(jobb.length);
   let nasta = 0;
   const arbetare = async () => {
@@ -1580,29 +2036,73 @@ async function main() {
       const i = nasta++;
       const t = Date.now();
       // eslint-disable-next-line no-await-in-loop
-      resultat[i] = await spelaUpp(jobb[i], opts);
-      process.stdout.write(`${resultat[i].ateranvand ? 'ÅTER' : 'OK  '} ${jobb[i].id.padEnd(20)} (${((Date.now() - t) / 1000).toFixed(1)} s)\n`);
+      resultat[i] = await spelaUpp(jobb[i], opts, app, katalog);
+      process.stdout.write(`${resultat[i].ateranvand ? 'ÅTER' : 'OK  '} ${etikett} ${jobb[i].id.padEnd(20)} (${((Date.now() - t) / 1000).toFixed(1)} s)\n`);
     }
   };
   await Promise.all(Array.from({ length: Math.min(opts.jobs, jobb.length) }, arbetare));
-  const korningar = jobb.map((j, i) => {
-    const r = JSON.parse(fs.readFileSync(resultat[i].jsonFil, 'utf8'));
-    return analyseraKorning({
-      id: j.id,
-      transitions: r.bridgeTextTransitions || [],
-      leads: r.bridgeTextLeads || [],
-      spy: lasSpy(resultat[i].spyFil),
-      rader: lasRader(j.jsonl, gt),
-      passages: gt.buildFacit(j.jsonl).passages,
-      gt,
-    });
-  });
-  const rapport = byggRapport(korningar, { kod: kodBeskrivning(opts.app), korpusar: jobb.map((j) => j.id) });
+  return resultat.map((r) => ({ ...r, replay: JSON.parse(fs.readFileSync(r.jsonFil, 'utf8')) }));
+}
+
+function skrivRapport(korningar, opts, kod, jobb, namn) {
+  const rapport = byggRapport(korningar, { kod, korpusar: jobb.map((j) => j.id) });
   const text = renderText(rapport, { episodMin: opts.episodMin });
-  fs.writeFileSync(path.join(opts.outDir, 'strax.json'), `${JSON.stringify(rapport)}\n`);
-  fs.writeFileSync(path.join(opts.outDir, 'strax.txt'), text);
+  fs.writeFileSync(path.join(opts.outDir, `${namn}.json`), `${JSON.stringify(rapport)}\n`);
+  fs.writeFileSync(path.join(opts.outDir, `${namn}.txt`), text);
+  return text;
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  // eslint-disable-next-line global-require
+  const gt = require(path.join(opts.app, 'tests/replay-validation/makeGtPassages.js'));
+  const jobb = valjJobb(opts);
+  fs.mkdirSync(opts.outDir, { recursive: true });
+  const start = Date.now();
+  const bas = await spelaUppAlla(jobb, opts, opts.app, 'replay', 'bas');
+  const variant = opts.jamfor ? await spelaUppAlla(jobb, opts, opts.jamfor, 'replay-variant', 'variant') : null;
+  const indata = jobb.map((j) => ({ rader: lasRader(j.jsonl, gt), passages: gt.buildFacit(j.jsonl).passages }));
+  const analys = (sida, i, rutnat) => analyseraKorning({
+    id: jobb[i].id,
+    transitions: sida[i].replay.bridgeTextTransitions || [],
+    leads: sida[i].replay.bridgeTextLeads || [],
+    spy: lasSpy(sida[i].spyFil),
+    rader: indata[i].rader,
+    passages: indata[i].passages,
+    gt,
+    rutnat,
+  });
+  if (!variant) {
+    const korningar = jobb.map((j, i) => analys(bas, i, null));
+    const text = skrivRapport(korningar, opts, kodBeskrivning(opts.app), jobb, 'strax');
+    process.stdout.write(`\n${text}\n`);
+    process.stdout.write(`Skrev ${path.join(opts.outDir, 'strax.txt')} och strax.json (${((Date.now() - start) / 1000).toFixed(1)} s)\n`);
+    return;
+  }
+  // Jämförelsen: ett gemensamt rutnät från den tidigaste första textövergången till den
+  // senaste sista + 10 min, så att varje halvminut finns på båda sidor.
+  const par = jobb.map((j, i) => {
+    const tb = bas[i].replay.bridgeTextTransitions || [];
+    const tv = variant[i].replay.bridgeTextTransitions || [];
+    const forsta = [tb[0], tv[0]].filter(Boolean).map((x) => x.t);
+    const sista = [tb[tb.length - 1], tv[tv.length - 1]].filter(Boolean).map((x) => x.t);
+    const rutnat = forsta.length ? { t0: Math.min(...forsta), t1: Math.max(...sista) + SVANS_MIN * MIN } : null;
+    const B = analys(bas, i, rutnat);
+    const V = analys(variant, i, rutnat);
+    const andrade = rutnat ? jamforKorning(B, V) : [];
+    return {
+      bas: B, variant: V, andrade, episoder: jamforEpisoder(andrade), utskick: jamforUtskick(bas[i].replay, variant[i].replay),
+    };
+  });
+  skrivRapport(par.map((p) => p.bas), opts, kodBeskrivning(opts.app), jobb, 'strax');
+  skrivRapport(par.map((p) => p.variant), opts, kodBeskrivning(opts.jamfor), jobb, 'strax-variant');
+  const J = byggJamforelse(par, { bas: kodBeskrivning(opts.app), variant: kodBeskrivning(opts.jamfor), korpusar: jobb.map((j) => j.id) });
+  const text = renderJamforelse(J);
+  fs.writeFileSync(path.join(opts.outDir, 'jamfor.json'), `${JSON.stringify(J)}\n`);
+  fs.writeFileSync(path.join(opts.outDir, 'jamfor.txt'), text);
   process.stdout.write(`\n${text}\n`);
-  process.stdout.write(`Skrev ${path.join(opts.outDir, 'strax.txt')} och strax.json (${((Date.now() - start) / 1000).toFixed(1)} s)\n`);
+  process.stdout.write(`Skrev jamfor.txt/.json, strax.txt/.json (basen) och strax-variant.txt/.json i ${opts.outDir}`
+    + ` (${((Date.now() - start) / 1000).toFixed(1)} s)\n`);
 }
 
 module.exports = {
@@ -1616,12 +2116,21 @@ module.exports = {
   sanning,
   utfall,
   saker,
-  sakerStrangt,
+  sakerFacit,
   forare,
   mekanismKlass,
   felKlass,
   varforIngenVanttext,
   analyseraKorning,
+  passagerUtanLofte,
+  domAndring,
+  domRiktning,
+  jamforKorning,
+  jamforEpisoder,
+  jamforUtskick,
+  byggJamforelse,
+  renderJamforelse,
+  koncentration,
   vaxlingar,
   uppehallUrRadata,
   sparPerBat,

@@ -309,10 +309,13 @@ describe('measure:strax: vänttexten och uppehållet', () => {
     const u = k.uppehall[0];
     expect(u.hors).toBe(true);
     expect(u.utfall).toBe('korsade');
-    expect(u.kvarVid5).toBe(true);
-    expect(u.hordVid5).toBe(true);
+    expect(u.vid[5].kvar).toBe(true);
+    expect(u.vid[5].hord).toBe(true);
+    expect(u.vid[8].hordGlest).toBe(true);
+    expect(u.horsGlest).toBe(true);
     expect(u.dwell).toBeCloseTo((695 + 80) / 60, 1);
-    expect(u.restVid5).toBeCloseTo((695 + 80) / 60 - 5, 1);
+    expect(u.vid[5].rest).toBeCloseTo((695 + 80) / 60 - 5, 1);
+    expect(u.vid[8].rest).toBeCloseTo((695 + 80) / 60 - 8, 1);
   });
 });
 
@@ -361,8 +364,8 @@ describe('measure:strax: spionen ändrar inget', () => {
   });
 });
 
-describe('measure:strax: strängt säkert och passage under vänttexten', () => {
-  test('en korsning interpolerad över ett par mer än 120 s isär är en punkt i facit men ett fönster strängt', () => {
+describe('measure:strax: säkert och passage under vänttexten', () => {
+  test('en korsning interpolerad över ett par mer än 120 s isär är en punkt i facit men ett fönster för säkert', () => {
     const S = STATION.Klaffbron;
     // FIKTIV ÅTTA hörs 400 m före Klaffbron och nästa gång 10 min senare norr om bron (600 s < 900 s: ingen glappmarkering).
     const rows = [
@@ -379,8 +382,8 @@ describe('measure:strax: strängt säkert och passage under vänttexten', () => 
     const sv = ms.sanning(kors, ['265990008'], 'Klaffbron', T0);
     expect(sv.glapp).toBe(false);
     expect(sv.s).toBeCloseTo(400 / 60, 1); // punkten: 2/3 av paret
-    expect(ms.saker(sv)).toBe('säkert');
-    expect(ms.sakerStrangt(sv)).toBe('osäkert'); // fönstret börjar vid provet
+    expect(ms.sakerFacit(sv)).toBe('säkert'); // omgång 13: punkten
+    expect(ms.saker(sv)).toBe('osäkert'); // fönstret börjar vid provet
   });
 
   test('passage under vänttexten räknas bara för båten som själv stod i vänttexten', () => {
@@ -413,5 +416,94 @@ describe('measure:strax: strängt säkert och passage under vänttexten', () => 
     const e = k.vantEpisoder[0];
     expect(e.passageUnder).toBe(1);
     expect(e.kvarEfterPassage[0]).toBeCloseTo((480 - 370) / 60, 1);
+  });
+});
+
+describe('measure:strax: parad jämförelse och koncentration', () => {
+  // FIKTIV ELVA går norrut mot Klaffbron i 2 m/s och korsar 590 s efter T0 (som i första testet).
+  const S = STATION.Klaffbron;
+  let kors;
+  beforeAll(() => {
+    const rows = gang('265990011', 'FIKTIV ELVA', {
+      s0: S - 1180, v: 2, fran: T0, till: T0 + 900 * 1000,
+    });
+    const fil = path.join(tmp, 'jamfor.jsonl');
+    fs.writeFileSync(fil, `${rows.map((r) => JSON.stringify(r)).join('\n')}\n`);
+    kors = ms.korsningar(gt.buildFacit(fil).passages);
+  });
+  const g = ['265990011'];
+  const tl = (k, v = false, w = []) => ({
+    k, v, g: k === 'ingen' || k === 'väntar' ? [] : g, w,
+  });
+
+  test('"strax" som blir något annat döms med sanningen för gruppen under gång', () => {
+    expect(ms.domAndring(tl('strax'), tl('strax'), kors, 'Klaffbron', T0)).toBeNull();
+    const tidig = ms.domAndring(tl('strax'), tl('ETA okänd'), kors, 'Klaffbron', T0); // 9,8 min före
+    expect(tidig.typ).toBe('strax → ETA okänd');
+    expect(tidig.dom).toBe('strax bort: falsk, > 3 min före');
+    expect(ms.domRiktning(tidig.dom)).toBe('vinst');
+    const sann = ms.domAndring(tl('strax'), tl('om 3'), kors, 'Klaffbron', T0 + 420 * 1000); // 2,8 min före
+    expect(sann.typ).toBe('strax → siffra');
+    expect(sann.dom).toBe('strax bort: sann');
+    expect(sann.saker).toBe('rätt säkert');
+    expect(ms.domRiktning(sann.dom)).toBe('förlust');
+    const efter = ms.domAndring(tl('strax'), tl('ingen'), kors, 'Klaffbron', T0 + 720 * 1000);
+    expect(efter.dom).toBe('strax bort: falsk, efter passagen');
+    const tillVant = ms.domAndring(tl('strax'), tl('väntar', true, g), kors, 'Klaffbron', T0);
+    expect(tillVant.typ).toBe('strax → vänttext');
+  });
+
+  test('ny "strax" och vänttext som tillkommer eller försvinner', () => {
+    const ny = ms.domAndring(tl('om 5'), tl('strax'), kors, 'Klaffbron', T0 + 30 * 1000);
+    expect(ny.typ).toBe('något → strax');
+    expect(ny.dom).toBe('ny strax: falsk, > 3 min före');
+    const franVant = ms.domAndring(tl('väntar', true, g), tl('strax'), kors, 'Klaffbron', T0 + 480 * 1000);
+    expect(franVant.typ).toBe('vänttext → strax');
+    expect(franVant.dom).toBe('ny strax: sann');
+    // Vänttext som tillkommer bredvid en oförändrad siffra: kön ligger kvar 9,8 min (sann).
+    const nyVant = ms.domAndring(tl('om 9'), tl('om 9', true, g), kors, 'Klaffbron', T0);
+    expect(nyVant.typ).toBe('övrigt');
+    expect(nyVant.dom).toBe('ny vänttext: kön ligger kvar');
+    expect(ms.domRiktning(nyVant.dom)).toBe('vinst');
+    const sen = ms.domAndring(tl('om 3'), tl('om 3', true, g), kors, 'Klaffbron', T0 + 480 * 1000);
+    expect(sen.dom).toBe('ny vänttext: kön rör sig inom 3 min');
+    expect(ms.domRiktning(sen.dom)).toBe('förlust');
+    expect(ms.domAndring(tl('om 9'), tl('om 8'), kors, 'Klaffbron', T0).dom).toBe('likgiltig');
+  });
+
+  test('passage utan löfte: korsningen kom utan "strax" eller siffra de sista 2 min', () => {
+    const serie = [];
+    for (let t = T0 - 600 * 1000; t <= T0 + 900 * 1000; t += 30000) {
+      // Texten säger "ETA okänd" hela tiden: ingen siffra och ingen "strax" före korsningen.
+      serie.push({
+        t, k: 'ETA okänd', v: false, g, w: [], text: '',
+      });
+    }
+    const ut = ms.passagerUtanLofte(serie, kors, 'Klaffbron', 'x', 'sommar-aisstream');
+    expect(ut).toHaveLength(1);
+    expect(ut[0].visade).toEqual({ 'ETA okänd': 4 }); // proven 480–570 s, korsningen 590 s
+    serie.find((p) => p.t === T0 + 540 * 1000).k = 'strax';
+    expect(ms.passagerUtanLofte(serie, kors, 'Klaffbron', 'x', 'sommar-aisstream')).toHaveLength(0);
+  });
+
+  test('utskicken jämförs som multimängder och varje skillnad skrivs ut', () => {
+    const n = { t: 1, bridge: 'Klaffbron', eta: 5 };
+    const lika = ms.jamforUtskick({ notifications: [n], openingWarnings: [], targetPassages: [] }, { notifications: [{ ...n }] });
+    expect(lika.lika).toBe(true);
+    const olika = ms.jamforUtskick({ notifications: [n, n] }, { notifications: [n, { ...n, eta: 4 }] });
+    expect(olika.lika).toBe(false);
+    expect(olika.skillnader).toHaveLength(2);
+    expect(olika.skillnader[0]).toMatch(/^bara i varianten: notis/);
+  });
+
+  test('koncentrationen: den största korpusens andel av felen och gruppen utan den', () => {
+    const p = (id, utfall) => ({ id, utfall });
+    const prov = [p('a', 'för tidigt'), p('a', 'för tidigt'), p('a', 'rätt'), p('b', 'för tidigt'), p('b', 'rätt'), p('b', 'rätt')];
+    const k = ms.koncentration(prov);
+    expect(k.storst).toBe('a');
+    expect(k.storstFel).toBe(1);
+    expect(k.andel).toBeCloseTo(2 / 3, 5);
+    expect(k.utanFel).toBe(0.5);
+    expect(k.utanMin).toBe(1.5);
   });
 });

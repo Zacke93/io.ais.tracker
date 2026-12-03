@@ -1682,15 +1682,21 @@ npm run measure:strax                                   # alla korpusar i corpor
 npm run measure:strax -- --corpus=20260806-42h          # namngivna korpusar
 npm run measure:strax -- --jsonl=<ais.jsonl>            # en fältkörning (state.json bredvid)
 npm run measure:strax -- --corpus=alla --jsonl=<fil>    # banken och fältkörningen
+npm run measure:strax -- --jamfor=<kodkopia>            # parad jämförelse: den här kopian mot en variant
 npm run measure:strax -- --out=<katalog> --app=<kodkopia> --jobs=2 --reuse
 ```
 
 Utdata: `strax.txt` och `strax.json` (alla prov, episoder och aggregat) i
 utkatalogen, som standard `<os.tmpdir()>/ais-tracker-strax`, och uppspelningen
 under `replay/` (läses igen med `--reuse`). `--app=<kodkopia>` spelar upp en
-annan kodkopias app, så att en regel prövas genom att köra måttet på basen och på
-kopian och jämföra samma tabeller. Banken och fyra fältkörningar tar ungefär en
-minut på en kärna.
+annan kodkopias app. `--jamfor=<kodkopia>` prövar en regel: samma korpusar spelas på
+basen och på varianten, på samma rutnät, och varje ändrad halvminut döms mot
+sanningen (falsk eller sann "strax" bort, ny "strax", ny eller förlorad vänttext,
+likgiltig; säkert för sig), med episoderna där sann "strax" förloras, textbyten och
+växlingar före och efter, och notiser, öppningsvarningar och målbropassager jämförda
+objekt för objekt (`jamfor.txt`/`.json`, och båda sidornas vanliga rapport). Banken
+och fyra fältkörningar tar ungefär en minut per sida på en kärna. Prövat på omgång 13:s
+femminutersregel (A300): samma tal som omgång 13 och inga ändrade notiser.
 
 **Så mäts det** (definitionerna står också i skriptets docblock):
 - Prov var 30:e sekund i mottagningstid (när användaren såg texten) för varje
@@ -1700,9 +1706,10 @@ minut på en kärna.
   båtar på väg mot bron, i positionernas egen tid (fixtid), och i ett glapp
   fönstrets mitt. Rätt = korsning inom 3 min (också upp till 1 min efter).
   "Efter passagen" = en båt i gruppen korsade inom 10 min före provet.
-  **Säkert** = hela korsningsfönstret på rätt sida om gränsen; redovisa alltid
-  säkert för sig. Strängt säkert räknar dessutom varje korsning interpolerad över
-  ett positionspar mer än 120 s isär som ett fönster (en undre gräns).
+  **Säkert** = hela korsningsfönstret på rätt sida om gränsen, där varje korsning
+  interpolerad över ett positionspar mer än 120 s isär räknas som ett fönster över
+  hela paret (en undre gräns); redovisa alltid säkert för sig. Omgång 13:s säkert
+  (fönster bara för facitets glapp) står kvar som kolumnen "säkert enligt facit".
 - Föraren är båten vars data driver "strax" (ledaren för en siffra under 3,
   annars närvarobåten); hennes positionsålder delar minuterna i färsk (≤ 90 s),
   gles (90–300 s) och tyst (> 300 s). Felminuterna delas på klass: a hörs och
@@ -1715,7 +1722,10 @@ minut på en kärna.
   10 min. Uppehållet inom 300 m före en målbro mäts bara ur rådatan.
 
 **Läs utfallet** per grupp, som skriptet bestämmer ur jsonl-filen (källorna:
-bara AISstream, båda, AISHub ensam; säsongen: april–oktober sommar). November
+bara AISstream, båda, AISHub ensam; säsongen: april–oktober sommar). Under
+grupptabellen står alltid hur stor del av gruppens felminuter som ligger i den
+största korpusen och gruppens tal utan den: ett tal som vilar på en dag är inget
+medelvärde. November
 kan inte visa felen: de ligger i sommartrafiken. På `849aed5` gav banken och
 fältkörningarna k1–k4 exakt omgång 13:s tal (omgång 14, spår M).
 
