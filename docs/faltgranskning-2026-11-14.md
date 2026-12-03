@@ -6442,3 +6442,62 @@ provet kan varken visa nyttan eller priset.
    tillägget. Ingen synlig följd i något som körts.
 8. Punkterna 3, 4, 6 och 7 i 22.6 står kvar. Punkt 1 (den här omgången), punkt 2 (verktyget, 23.1)
    och punkt 5 (buggjägarens krasch, 23.6) är genomförda.
+
+### 23.9 Slutbatteriet
+
+Kört 2026-12-03 kl. 08:41–10:46 lokal tid på spetsen `d813d36` (mätverktyget, buggjägarens rättning
+och de två reglerna sammanslagna), med de tunga stegen genom kön och med nattjakten. Det är spetsen
+före dokumentcommiterna, som bara rör dokumentationen. Alla 18 steg slutade med kod 0 och
+arbetskopian var ren efteråt. Jämförelsen görs mot batteriet med tystnadslarmet i omgång 13 (22.7),
+som har samma appkod som `849aed5`.
+
+| Steg | Utfall |
+|---|---|
+| `npm run lint` | 0 fel, samma 4 varningar som omgång 13 |
+| hela jest (`--detectOpenHandles`) | 465 sviter, 7 393 test gröna, 2 överhoppade (omgång 13: 462 och 7 307); de tre nya sviterna är mätverktygets och de två reglernas |
+| `replay:all`, med och utan monitoring | alla 26 låsta korpusar matchar sitt facit (textfacit omlåst för reglerna, 23.3 och 23.4); notiser och öppningsvarningar har samma antal som i omgång 13 i varje korpus; WARN 37 → 38 (nedan) |
+| `replay:synthetic` | 277 scenarier rena; de 267 äldre raderna identiska med omgång 13; WARN-baslinjen oförändrad (27 rader i 26 scenarier) |
+| `replay:openings` | som omgång 13 utom en rad: nattens facit räknar 46 texter mot 45 |
+| soak och `replay:monitoring` (72 h) | stabila, 0 processfel |
+| `measure:eta` | kört i alla 26 korpusar; den parade jämförelsen mot `849aed5` står i 23.5 (inget påstående sämre) |
+| fassvepet, med och utan monitoring | 26 korpusar gröna |
+| omstartssvepet (`replay:restart`) | som omgång 13 utom "fel text" 287 → 288 min i 20260804-17h; inga processfel och inga timers kvar efter `onUninit` |
+| `hunt:selftest` | grönt (26 av 26) |
+| snabbjakten | 45 utslag i 19 kluster (omgång 13: 46 i 20); kandidater 0 |
+| standardjakten | 209 utslag i 36 kluster (219 i 41); kandidaterna samma kluster med 5 utslag |
+| nattjakten (20 000 världar, slumpfrö 1) | 2 320 utslag i 89 kluster (2 374 i 96); kandidaterna samma 12 kluster med 96 utslag (93); 0 motorfel |
+| `git status --porcelain` | tom, före och efter nattjakten |
+
+**`replay:all`, WARN 37 → 38.** Det nya är ett INV-18 i 20260806-42h (Klaffbron 13:28:15, "strax →
+om 15"), artefakten i punkt 5 i 23.8. Tre äldre INV-18-rader (två i 20260713-41h, en i
+20260917-16h) har samma hopp som förut men börjar nu på "om 4" i stället för "strax": det "strax"
+som texten förut fick på en tyst båt är "ETA okänd" med femminutersregeln, och serien hoppar över
+den klausulen.
+
+**Jakterna, kluster för kluster mot omgång 13.** I snabbjakten och standardjakten är alla kluster
+som finns kvar identiska; de som är borta (ett respektive fem) hör till studsarna och väntkedjan
+nedan. I nattjakten är 82 kluster identiska.
+
+- **Sju kluster är borta (64 utslag):** studsarna "siffra → strax → siffra" på en tyst båt
+  (`U16-TICK-OMG11B`, `U16-F40-STRAX-STUDS`) och väntkedjan i INV-10. De uppstår inte med
+  femminutersregeln.
+- **Kandidatklustret för sågtand (INV-3) har 31 utslag mot 28.** De tre nya är artefakterna i 23.7
+  (två "om 7 → om 13", ett "om 4 → om 11"). De frias inte med någon registerpost.
+- **Klustret där "strax" blev en siffra medan bäraren stod i väntgruppen**
+  (`C-BÄRARE-LÄMNADE-OMG11B`, sågtand) har 1 utslag, mot 2 i omgång 13 och 9 före tillägget om den
+  andra båtens siffra (23.3). De åtta fallen i 23.7 är borta, och kandidaten "strax → om 16" likaså.
+- **Fyra kluster med registerpost ändrar antal med ett fåtal utslag** (`C-BÄRARE-LÄMNADE-OMG11B`
+  oscillation 29 → 32, `U34-LEDARBYTE-OMG11B` sågtand 260 → 263 och oscillation 38 → 42 samt
+  11 → 10 under stress, `U1-C11-TYST-FÖRE-DEFAULT` 53 → 52). Granskaren hade bara härlett dem, så
+  dirigenten byggde om de 13 världarna bakom de elva nya utslagen och de två som bytt form, och
+  spelade dem på `849aed5`, på vänttextregeln ensam och på båda reglerna. I alla 13 har brons text
+  samma siffror och samma hopp som på `849aed5`, och vänttextregeln ensam ger samma text som
+  `849aed5`. I åtta världar är skillnaden att ett "strax" på en tyst bärare har blivit "ETA okänd"
+  inom två minuter före hoppet; ibland var det ett falskt "strax" (nästa korsning mer än tre
+  minuter bort), ibland ett sant, och det är priset i 23.4, inte ett nytt. I de fem övriga är brons
+  text oförändrad (i en värld flyttad två sekunder), och den nya punkten i serien kommer från
+  en textövergång vid den andra bron. Det är samma artefakt som i punkt 5 i 23.8. De fyra utslag som
+  är borta är inte utredda värld för värld.
+
+Inget kandidatutslag är oförklarat, och bland de utslag som skiljer mot omgång 13 visar inget en
+siffra där texten förut hade ett sant "strax".
