@@ -126,14 +126,26 @@ describe('L14 (b): färskhetsgrinden — C11:s konsumtionsspärr', () => {
     expect(out).not.toContain('broöppning strax');
   });
 
-  test('precis inom gränsen ⇒ klausulen står kvar (gränsen får inte glida)', () => {
+  // Femminutersregeln (förslag, blir U109 vid ägarens ja): nödfallbacken
+  // speglar motorn, så "strax" kräver en position högst STALE_ETA_SOFT gammal.
+  // Strax under 10 min ger nu ingen klausul alls (inte "strax", ingen siffra);
+  // strax under 5 min står "strax" kvar. Före förslaget låste testet att
+  // klausulen stod kvar strax under STALE_ETA_HARD.
+  test('precis inom 5-minutersgränsen ⇒ "strax" står kvar; strax under 10 min ingen "strax" (gränsen får inte glida)', () => {
     const app = riggApp();
-    const nastanGammal = Date.now() - (STALE_HARD - 5 * 1000);
+    const SOFT = UI_CONSTANTS.STALE_ETA_SOFT_THRESHOLD_MS;
+    const inomSoft = Date.now() - (SOFT - 5 * 1000);
     const out = app._generateSafeFallbackText([vesselNorthOfKlaff({
+      timestamp: inomSoft,
+      lastPositionUpdate: inomSoft,
+    })], null);
+    expect(out).toContain('beräknad broöppning strax');
+    const nastanGammal = Date.now() - (STALE_HARD - 5 * 1000);
+    const out2 = app._generateSafeFallbackText([vesselNorthOfKlaff({
       timestamp: nastanGammal,
       lastPositionUpdate: nastanGammal,
     })], null);
-    expect(out).toContain('beräknad broöppning strax');
+    expect(out2).not.toContain('broöppning strax');
   });
 
   test('KLOCKDOMÄNEN: färsk lastPositionUpdate räddar en gammal timestamp (max av båda)', () => {

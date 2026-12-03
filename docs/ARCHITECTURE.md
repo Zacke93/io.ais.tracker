@@ -2941,7 +2941,9 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
   (:3496–3505): exhausted + ≤500 m ⇒ imminent trots >300 m, MEN bara inom **90 s**
   av uttömningen (`_etaExhaustedAtMs`, ZWERK-tidslocket 2026-07-03 — därefter
   "ETA okänd"). Echo-gate/imminent-hold: GPS-osäkert sampel behåller föregående
-  imminent-läge ENDAST om datat är färskt ≤10 min (F40-gränsen; :3429–3442);
+  imminent-läge ENDAST om datat är färskt ≤10 min (F40-gränsen; :3429–3442;
+  förslaget om femminutersregeln, omgång 14, låter flaggan stå men låter
+  texten bära den bara på en position högst 5 min gammal);
   per-tick-nollningen sker :3441. **H17 (2026-08-22):** 90 s-taket prövas
   numera FÖRE hållningen — hållningen hoppar över HELA återhärledningen, så
   en exhausted-seedad flagga (`_imminentFromExhausted`) kringgick taket och
@@ -3072,7 +3074,9 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
    av reglerna i §4 och ovan: siffran står fryst i 5 min (en ETA under 3 min ger
    då "strax"), extrapoleras 5–10 min ("om cirka N"; uttömd "strax" högst 90 s
    inom 500 m), imminent-flaggan ger "strax" tills positionen är 10 min gammal
-   (U16), och därefter står "ETA okänd" tills visningstrappan (10/15/20/25 min,
+   (U16; förslaget om femminutersregeln, omgång 14, gör det till 5 min och
+   sedan "ETA okänd", se stycket "Känd gräns: hur mycket 'strax' går att lita
+   på"), och därefter står "ETA okänd" tills visningstrappan (10/15/20/25 min,
    punkt 1) tar båten ur texten. Mätningen (spår T): ett prov var 30 s för varje
    båt med målbro vars position är äldre än 90 s, mot rådatans linjekorsning och
    korsningens tidsgränser. Banken utan AISHub (16 korpusar, 254 h, 305
@@ -4282,9 +4286,15 @@ banken och 9 i k1–k2.
   h: 20,5 min falsk bort mot 9,5 min sann, varav 2,5 säkert), och i november
   ändras ingen minut. Inga notiser, öppningsvarningar eller målbropassager
   ändras (30 körningar och 98 byggda världar). Priset: växlingarna "strax" →
-  annat → "strax" går från 29 till 41, och två 6–15 s långa blink "strax → om 5
-  minuter → strax" (20260713-41h och 20260806-42h) fälls av `replay:all` som
-  fatala INV-3-utslag (U16-studsen, nu vid 300 s; en hysteres är inte prövad).
+  annat → "strax" går från 29 till 41, och `replay:all` fäller tre fatala
+  INV-3-utslag: två 6–15 s långa blink "strax → om 5 minuter → strax"
+  (20260713-41h 14/7 09:01 vid Stridsbergsbron och 20260806-42h 7/8 13:28) och
+  en sågtand "om 17 → om 25" (20260713-41h 14/7 07:24:34 vid Klaffbron; omgång
+  13 räknade bara blinken). Alla tre är U16-studsen, nu vid 300 s: klausulen
+  faller till en annan båts siffra när den tysta bäraren passerar 5 min. En
+  hysteres kan inte ta bort dem, eftersom "strax" i alla tre kommer tillbaka på
+  den tysta båtens egen nya position; rättningen är H1 (omgång 14, förslaget
+  nedan).
   Av 17 mätbara nya siffror där basen sa "strax" blev 11 bättre, 3 lika och 3
   sämre (en sann "strax" blev "om 4–6"), så U28 är inte entydig. Ett ja kräver
   omlåst textfacit i 17 korpusar (U13), 5 ändrade jest-test, U16:s registerposter
@@ -4307,9 +4317,10 @@ banken och 9 i k1–k2.
   i 79,5 min, och i 81 min rörde sig båten nära bron i minst 0,5 kn, så att
   köbeviset (U65) inte hade någon stillhet att belägga; 84 av de 125 min ligger
   i 20260804-both-21h. I hela underlaget uteblev vänttexten av det skälet i
-  331,5 min. En egen omgång om "strax" i sommartrafik (A300 med hysteres, och
-  vänttext på uppehållstid i stället för stillhet) prövas mot banken och kan gå
-  vid sidan av ett fältprov.
+  331,5 min. En egen omgång om "strax" i sommartrafik (omgång 14: vänttext på
+  uppehållstid i stället för stillhet, och A300 med H1 i stället för en
+  hysteres) prövades mot banken vid sidan av fältprov 5; de två förslagen står
+  nedan.
 - *Vänttext på uppehållstid (förslag till ägaren, omgång 14, spår V och P;
   blir U108 vid ägarens ja och gäller först då, eftersom den ändrar när
   vänttexten i ägarbeslutet U65 väljs).* **Vad:** en båt som har hörts inom
@@ -4424,6 +4435,63 @@ banken och 9 i k1–k2.
   "Fritidsbåtar som driver nära bron i 0,5–1,5 kn får 'strax' hela väntan;
   vänttext på uppehållstid (5 min, 1,5 kn) tog 28 av 150 felminuter med båda
   källorna mot 4 sanna och avstods."
+
+- *"Strax" bara på en position yngre än 5 min, med H1 (förslag till ägaren,
+  omgång 14, spår H och P; blir U109 vid ägarens ja och gäller först då,
+  eftersom det skärper ägarbeslutet U16).* **Vad:** både närvaron vid bron
+  (imminent-flaggan, en båt under själva målbron) och en fryst siffra under 3
+  min ger "strax" bara på en position högst 5 min gammal
+  (`BridgeTextService.hasStraxFreshPosition`, `_straxEta`; STALE_ETA_SOFT,
+  samma gräns som när siffran börjar extrapoleras). "5 min" räknas i
+  mottagningstid, alltså från när appen tog emot den senaste godtagna
+  positionen (`max(timestamp, lastPositionUpdate)`, samma klocka som
+  10-minutersgränsen i U16), inte i positionens egen tid: för en
+  AISHub-position, som är 20–120 s gammal när den tas emot, kan "strax"
+  därför stå på en position som är upp till cirka 7 min gammal. **H1:** när den båt som
+  bar "strax" har tappat det enbart av åldern (5–10 min) säger klausulen "ETA
+  okänd", inte en annan båts siffra eller hennes egen extrapolerade
+  (`_straxLostToAge`); en färsk båt som själv bär "strax" (närvaro eller en
+  färsk siffra under 3 min) behåller det, och efter 10 min gäller U16 som
+  förut. Nödfallbacken i app.js speglar båda. Imminent-flaggan sätts som
+  förut; vänttexten, notiserna (U33 frågar samma `_straxEta` och närvaro),
+  öppningsvarningarna och ETA-kedjan berörs inte. **Varför:** i sommartrafik
+  med bara AISstream står "strax" på positioner 5–10 min gamla för båtar som
+  redan gått igenom bron i ett radioglapp (U68 känd gräns (a)); A300 ensam gav
+  tre fatala INV-3-utslag och tre sanna "strax" som blev för höga siffror
+  (stycket om A300 ovan), och H1 tar bort alla sex, eftersom regeln då aldrig
+  byter "strax" mot en siffra. **Mätningen** (`npm run measure:strax --
+  --jamfor`, 30 körningar, ovanpå vänttexten på uppehållstid; "säkert" som i
+  stycket ovan): med båda källorna 4,5 min falsk "strax" (1 säkert) och 8,5
+  för en redan passerad båt blir "ETA okänd" mot 5,5 sann (0,5 säkert),
+  andelen rätt 57 → 59 %; AISHub ensam 5 (3,5) mot 3 (0); bara AISstream
+  111,5 (44,5) och 92,5 för en passerad båt mot 32,5 (1), 35 → 42 %; hela
+  underlaget 121 (49) och 101 mot 41 (1,5). November och k1–k4: 0 ändrade
+  minuter. Utan vänttextregeln under (spår H, på `849aed5`): med båda
+  källorna 20,5 falska mot 9,5 sanna, med bara AISstream 216 mot 41,5.
+  `measure:eta` (U28): 0 parade påståenden ändrade och ingen ny siffra där
+  texten förut sa "strax". **Priset:** en ny sorts blink, "strax → ETA okänd
+  → strax", på två sätt: (1) en tyst båt som hörs igen 5–10 min efter sin
+  förra position får "strax" tillbaka på sin egen nya position efter 30 s
+  till 5 min "ETA okänd" (ingen hysteres kan ta bort det utan att dölja ett
+  äkta "strax"); (2) när en annan, färsk båt blir imminent medan den tysta
+  båten är 5–10 min gammal står "ETA okänd" i 1,5–4,5 min mellan två
+  "strax", ibland inom 3 min före en verklig korsning, så att en riktig
+  siffra nära bron göms (granskningens byggda tidslinjer). I banken går
+  växlingarna "strax → annat → strax" 27 → 28 i hela underlaget, varav via
+  "ETA okänd" 3 → 8, och med båda källorna 5 → 7; passager utan "strax" eller siffra de
+  sista 2 min 22 → 25 (korsningar i glapp 53 → 61), alla för båtar som går
+  igenom utan att höras; och en annan båts siffra göms i upp till 5 min också
+  när den är rätt (spår H: 29,5 min i banken, 6 nära sanningen, NORDIC SOLA
+  15/7 08:42 "om 8–9" mot 6,4–11,4; 71 min i byggda världar med två båtar).
+  Notiser, öppningsvarningar och målbropassager oförändrade (30 körningar och
+  147 byggda världar). Buggjägarens poster U16-F40-STRAX-STUDS och
+  U16-TICK-OMG11B matchar då ingenting och ligger kvar vid 600 s (en flyttad
+  F40-post skulle fria just den studs H1 förhindrar; docs/BUGGJAKT.md §7).
+  **Prövat och avstått** (spår H): H2 (H1 bara medan den tysta båten kan ligga
+  kvar före bron) halverar priset men behåller sågtanden och två av tre sämre
+  siffror; en hysteres (se ovan). **Säger ägaren nej** gäller U16 och stycket
+  om A300 ovan, med tillägget att H1 tar bort A300:s tre fatala utslag och
+  tre sämre siffror men gömmer en annan båts siffra i upp till 5 min.
 
 **F07 gick in (ETA-etappen under ägarbeslutet U28, 2026-11-15): klampen
 försvarar det användaren ser.** Buggjägarens kort

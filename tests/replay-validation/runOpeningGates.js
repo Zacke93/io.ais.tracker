@@ -101,6 +101,14 @@ const RUNNER = path.join(__dirname, 'replayRunner.js');
 //     • 05:56:38 "om 8 minuter" → "om 7". Samma fartyg 30 s senare, 2 022 m
 //       från Stridsbergsbron i 9,7 kn = 6,8 min → 7. Gamla värdet var
 //       pessimistiskt av exakt samma två skäl (fel bropunkt + för långt gap).
+// ── FEMMINUTERSREGELN (förslag, omgång 14; blir U109 vid ägarens ja) ───────
+// field-texts.txt 45 → 46 övergångar: en ny rad, index 12, 2026-08-02
+// 22:41:48 "En båt på väg mot Klaffbron, ETA okänd". TIM (212571000) hördes
+// sist 22:36:32, 263 m söder om Klaffbron i 3,8 kn, och nästa position kom
+// 22:41:52, 354 m norr om bron (korsningen cirka 22:38:44). "Strax" stod
+// förut på den gamla positionen till 22:41:52; med regeln blir det "ETA
+// okänd" när positionen är 5 min gammal, 4 s före nästa position. Notiserna
+// och övriga rader är oförändrade. Säger ägaren nej återställs raden.
 const AB_DIR = process.env.OPENING_AB_DIR || null;
 const NIGHT_DIR = path.join(__dirname, 'night-facit');
 // Omlåst 2026-09-12: JUNOs sista rena fix 06:05:18.716 ligger före

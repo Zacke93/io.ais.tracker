@@ -7235,6 +7235,9 @@ const SCENARIOS = [
   // söder om Klaffbron och hörs igen först 40 min efter sista positionen.
   // Imminent-flaggan håller "strax" tills positionen är 10 min gammal (U16),
   // sedan "ETA okänd" tills mitt-i-passage-nivån (20 min) tar henne ur texten.
+  // Femminutersregeln (förslag, blir U109 vid ägarens ja; skärper U16):
+  // "strax" bara tills positionen är 5 min gammal, sedan "ETA okänd" (H1);
+  // före förslaget stod fönstret [1, 585, 'strax'], [630, 1185, 'okänd'].
   // När hon hörs igen är hon raderad (30 min) och ny för appen, stilla bortom
   // den sista bron, och kommer inte tillbaka i texten. Passagesvepet ger då
   // "passerade … under AIS-tystnad" för Järnvägsbron och Klaffbron; för
@@ -7276,13 +7279,116 @@ const SCENARIOS = [
         mmsi: '968020001',
         anchor: 'largestGap',
         bridge: 'Stridsbergsbron',
-        windows: [[1, 585, 'strax'], [630, 1185, 'okänd'], [1230, 3000, 'ingen']],
+        windows: [[1, 285, 'strax'], [330, 1185, 'okänd'], [1230, 3000, 'ingen']],
       }],
       noticeForms: {
         Stallbackabron: ['tyst'], Stridsbergsbron: ['närmar'], Järnvägsbron: ['tyst'], Klaffbron: ['tyst'], Olidebron: [],
       },
       expectedOpenings: ['Stridsbergsbron', 'Klaffbron'],
       maxOpeningsPerBridge: { Stridsbergsbron: 1, Klaffbron: 1 },
+    },
+  },
+  // FÖRSLAG A300 + H1 (omgång 14, spår H; U109 vid ägarens ja, skärper U16): en båt i
+  // 6 kn söderut tystnar 250 m norr om Stridsbergsbron och går igenom i
+  // glappet (som scenariot ovan). En andra båt kommer söderut 3,3 km bakom i
+  // 4 kn och hörs var 30:e s; hennes siffra ligger kring 10–14 min medan den
+  // tysta båten är 5–10 min gammal. "Strax" i 5 min, sedan "ETA okänd" (inte
+  // den andra båtens siffra: den tysta båten ligger närmast bron), och när den
+  // tysta båten är äldre än 10 min den andra båtens siffra, som i dag.
+  {
+    name: 'tyst-båt-250m-före-Stridsbergsbron-och-hörd-båt-med-siffra-ETA-okänd-5-10-min (A300+H1)',
+    seed: 14001,
+    vessels: [
+      {
+        mmsi: '968140001',
+        name: 'SYNT-H-TYST',
+        startS: METRICS.cum[4] + 1500,
+        legs: [
+          { toS: METRICS.cum[4] + 250, speedKn: 6, intervalS: 30 },
+          {
+            toS: METRICS.cum[2] - 400, speedKn: 6, intervalS: 30, gapFromS: METRICS.cum[4] + 250, gapToS: METRICS.cum[2] - 400,
+          },
+          { stopS: 2700, stopIntervalS: 60, stopSog: 0 },
+        ],
+      },
+      {
+        mmsi: '968140002',
+        name: 'SYNT-H-HORD',
+        startS: METRICS.total - 115,
+        legs: [{ toS: METRICS.cum[4] - 300, speedKn: 4, intervalS: 30 }],
+      },
+    ],
+    patchSamples: (samples) => {
+      const own = samples.filter((x) => x.mmsi === '968140001');
+      let t0 = null;
+      for (let i = 0; i + 1 < own.length; i++) {
+        if (own[i + 1].aisTimestamp - own[i].aisTimestamp > 120000) {
+          t0 = own[i].aisTimestamp; break;
+        }
+      }
+      for (let i = samples.length - 1; i >= 0; i--) {
+        const x = samples[i];
+        if (x.mmsi === '968140001' && x.aisTimestamp > t0 && x.aisTimestamp < t0 + 2400 * 1000) samples.splice(i, 1);
+      }
+    },
+    expect: {
+      clauseWindows: [{
+        mmsi: '968140001',
+        anchor: 'largestGap',
+        bridge: 'Stridsbergsbron',
+        windows: [[1, 285, 'strax'], [330, 585, 'okänd'], [630, 900, 'num']],
+      }],
+    },
+  },
+  // Motfall till H1: samma tysta båt, men den andra båten är nära och färsk.
+  // Hon kommer söderut från 200 m söder om Stallbackabron i 5 kn, hennes
+  // siffra går under 3 min när den tysta båten är cirka 4 min gammal, och hon
+  // går in i 300 m.
+  // Den färska båten bär "strax" hela vägen: H1 får aldrig ta bort ett "strax"
+  // som en färsk båt bär.
+  {
+    name: 'tyst-båt-250m-före-Stridsbergsbron-och-färsk-båt-som-når-bron-strax-står-kvar (A300+H1, motfall)',
+    seed: 14002,
+    vessels: [
+      {
+        mmsi: '968140003',
+        name: 'SYNT-H-TYST2',
+        startS: METRICS.cum[4] + 1500,
+        legs: [
+          { toS: METRICS.cum[4] + 250, speedKn: 6, intervalS: 30 },
+          {
+            toS: METRICS.cum[2] - 400, speedKn: 6, intervalS: 30, gapFromS: METRICS.cum[4] + 250, gapToS: METRICS.cum[2] - 400,
+          },
+          { stopS: 2700, stopIntervalS: 60, stopSog: 0 },
+        ],
+      },
+      {
+        mmsi: '968140004',
+        name: 'SYNT-H-FARSK',
+        startS: METRICS.cum[5] - 200,
+        legs: [{ toS: METRICS.cum[3] - 300, speedKn: 5, intervalS: 30 }],
+      },
+    ],
+    patchSamples: (samples) => {
+      const own = samples.filter((x) => x.mmsi === '968140003');
+      let t0 = null;
+      for (let i = 0; i + 1 < own.length; i++) {
+        if (own[i + 1].aisTimestamp - own[i].aisTimestamp > 120000) {
+          t0 = own[i].aisTimestamp; break;
+        }
+      }
+      for (let i = samples.length - 1; i >= 0; i--) {
+        const x = samples[i];
+        if (x.mmsi === '968140003' && x.aisTimestamp > t0 && x.aisTimestamp < t0 + 2400 * 1000) samples.splice(i, 1);
+      }
+    },
+    expect: {
+      clauseWindows: [{
+        mmsi: '968140003',
+        anchor: 'largestGap',
+        bridge: 'Stridsbergsbron',
+        windows: [[1, 420, 'strax']],
+      }],
     },
   },
   // U69 (omgång 9): en sändare som inte är ett fartyg ignoreras helt. Ett
