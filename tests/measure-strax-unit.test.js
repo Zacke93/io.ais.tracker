@@ -686,3 +686,146 @@ describe('measure:strax: rättningsvarvet, vägarna bakom taken och jämförelse
     expect(ms.kanAteranvandas(json, spy, app)).toBe(true);
   });
 });
+
+describe('measure:strax: granskningens andra varv, aggregaten och --reuse', () => {
+  test('rätt säkert: gränsen för fönstrets början är exakt t − 1 min', () => {
+    const sv = (sMinS) => ({
+      s: 1, sMin: 1, sMax: 1, sMinS, sMaxS: 2, passerad: false,
+    });
+    expect(ms.saker(sv(-1))).toBe('rätt säkert');
+    expect(ms.saker(sv(-1.5))).toBe('rätt osäkert');
+  });
+
+  test('vänttextens "inom 1 / 3 min, säkert" kräver att fönstret börjar efter t − 1 min', () => {
+    const p = (sMinS) => ({
+      s: 0.5, sMin: 0.5, sMax: 0.5, sMinS, sMaxS: 0.8, passerad: false,
+    });
+    const c = ms.vantTal([p(-5), p(-0.5)], []);
+    expect(c.inom1).toBe(1);
+    expect(c.inom3).toBe(1);
+    expect(c.inom1Sakert).toBe(0.5);
+    expect(c.inom3Sakert).toBe(0.5);
+  });
+
+  test('vänttextens prov bär det stränga fönstret, inte facitets punkt', () => {
+    const S = STATION.Klaffbron;
+    // FIKTIV FJORTON väntar 400 m före Klaffbron och hörs nästa gång 600 s senare norr om bron.
+    const rows = [
+      {
+        mmsi: '265990014', shipName: 'FIKTIV FJORTON', ...punkt(S - 400), sog: 2, aisTimestamp: T0, fixTs: T0,
+      },
+      {
+        mmsi: '265990014', shipName: 'FIKTIV FJORTON', ...punkt(S + 200), sog: 2, aisTimestamp: T0 + 600 * 1000, fixTs: T0 + 600 * 1000,
+      },
+    ];
+    const k = korning({
+      rows,
+      transitions: [{ t: T0, text: 'En båt väntar vid Klaffbron' }, { t: T0 + 300 * 1000, text: TOM }],
+      leads: [{ t: T0, vessels: grupp('Klaffbron', ['265990014'], 'Klaffbron') }, { t: T0 + 300 * 1000, vessels: [] }],
+    });
+    const v0 = k.vant.find((x) => x.t === T0);
+    expect(v0.sMin).toBeCloseTo(400 / 60, 1); // facit: punkten
+    expect(v0.sMinS).toBeCloseTo(0, 5); // strängt: parets början
+    expect(v0.sMaxS).toBeCloseTo(10, 5);
+  });
+
+  describe('passager utan löfte i aggregaten: glappkorsningarna i egen kolumn', () => {
+    let k;
+    beforeAll(() => {
+      const SK = STATION.Klaffbron;
+      const SS = STATION.Stridsbergsbron;
+      // FIKTIV FEMTON korsar Klaffbron 590 s efter T0 (positioner var 20:e s, ingen glapp).
+      // FIKTIV SEXTON (via AISHub) tystnar före Stridsbergsbron och hörs igen 20 min senare:
+      // korsningen är ett glapp med mitten 800 s efter T0. Texten säger "ETA okänd" hela tiden.
+      const rows = [
+        ...gang('265990015', 'FIKTIV FEMTON', {
+          s0: SK - 1180, v: 2, fran: T0, till: T0 + 900 * 1000,
+        }),
+        ...gang('265990016', 'FIKTIV SEXTON', {
+          s0: SS - 624, v: 2, fran: T0, till: T0 + 200 * 1000,
+        }).map((r) => ({ ...r, feed: 'aishub' })),
+        ...gang('265990016', 'FIKTIV SEXTON', {
+          s0: SS + 276, v: 2, fran: T0 + 1400 * 1000, till: T0 + 1600 * 1000,
+        }).map((r) => ({ ...r, feed: 'aishub' })),
+      ];
+      const text = 'En båt på väg mot Klaffbron, ETA okänd; En båt på väg mot Stridsbergsbron, ETA okänd';
+      const vessels = [...grupp('Klaffbron', ['265990015']), ...grupp('Stridsbergsbron', ['265990016'])];
+      k = korning({
+        rows,
+        transitions: [{ t: T0 - 700 * 1000, text }, { t: T0 + 1500 * 1000, text: TOM }],
+        leads: [{ t: T0 - 700 * 1000, vessels }, { t: T0 + 1500 * 1000, vessels: [] }],
+      });
+      k.antalRader = rows.length;
+      k.antalHub = rows.filter((r) => r.feed === 'aishub').length;
+    });
+
+    test('körningen: en passage utan glapp och en i glapp', () => {
+      expect(k.utanLofte).toHaveLength(2);
+      expect(k.utanLofte.filter((x) => x.glapp)).toHaveLength(1);
+      expect(k.utanLofte.find((x) => x.glapp).bro).toBe('Stridsbergsbron');
+    });
+
+    test('grundrapporten räknar dem i var sin kolumn och visar AISHub-andelen', () => {
+      const r = ms.byggRapport([k], { kod: 'test' });
+      const G = r.grupper[k.kallgrupp.grupp];
+      expect(G.utanLofte).toBe(1);
+      expect(G.utanLofteGlapp).toBe(1);
+      const text = ms.renderText(r);
+      expect(text).toMatch(/före korsningen: 1 .*dessutom 1 korsningar i ett glapp/);
+      const andel = `${Math.round((k.antalHub / k.antalRader) * 100)} %`;
+      expect(andel).not.toBe('50 %');
+      expect(text).toContain(`| ${k.id} | sommar, båda källorna | ${andel} |`);
+    });
+
+    test('jämförelsen räknar dem i var sin kolumn på båda sidor', () => {
+      const J = ms.byggJamforelse([{
+        bas: k, variant: k, andrade: [], episoder: [], utskick: { lika: true, skillnader: [] },
+      }], { bas: 'a', variant: 'b' });
+      const X = J.grupper.allt;
+      expect(X.bas.utanLofte).toBe(1);
+      expect(X.bas.utanLofteGlapp).toBe(1);
+      expect(X.variant.utanLofte).toBe(1);
+      expect(X.variant.utanLofteGlapp).toBe(1);
+    });
+  });
+
+  describe('--reuse: identiteten skrivs vid uppspelningen och prövas helt', () => {
+    let app;
+    let opts;
+    const jobb = { id: 'fiktiv', jsonl: '' };
+    beforeAll(() => {
+      // En påhittad kodkopia: en replayRunner som bara skriver ett tomt resultat, och de två
+      // moduler som spionen läser.
+      app = fs.mkdtempSync(path.join(tmp, 'app-'));
+      fs.mkdirSync(path.join(app, 'tests/replay-validation'), { recursive: true });
+      fs.mkdirSync(path.join(app, 'lib/services'), { recursive: true });
+      fs.mkdirSync(path.join(app, 'lib/utils'), { recursive: true });
+      fs.writeFileSync(path.join(app, 'tests/replay-validation/replayRunner.js'),
+        "process.stdout.write('__REPLAY_JSON__' + JSON.stringify({ sampleCount: 0, processErrors: 0, bridgeTextTransitions: [],"
+        + " bridgeTextLeads: [], notifications: [], openingWarnings: [], targetPassages: [] }) + '__END__\\n');\n");
+      fs.writeFileSync(path.join(app, 'lib/services/BridgeTextService.js'),
+        'class B {}\nB.prototype._buildGroupPhrase = function f() { return \'\'; };\nmodule.exports = B;\n');
+      fs.writeFileSync(path.join(app, 'lib/utils/bridgeQueue.js'), 'module.exports = {};\n');
+      jobb.jsonl = path.join(app, 'fiktiv.jsonl');
+      fs.writeFileSync(jobb.jsonl, '');
+      opts = { outDir: path.join(tmp, 'ut-reuse'), reuse: true, app };
+    });
+
+    test('uppspelningen sparar kodkopians identitet, och samma kodkopia återanvänds', async () => {
+      const r1 = await ms.spelaUpp(jobb, opts, app);
+      expect(r1.ateranvand).toBe(false);
+      const sparad = JSON.parse(fs.readFileSync(r1.jsonFil, 'utf8'));
+      expect(sparad.kod.sokvag).toBe(path.resolve(app));
+      const r2 = await ms.spelaUpp(jobb, opts, app);
+      expect(r2.ateranvand).toBe(true);
+    });
+
+    test('samma sökväg men ett annat skick vägras', () => {
+      const json = path.join(opts.outDir, 'replay', 'fiktiv.json');
+      const spy = path.join(opts.outDir, 'replay', 'fiktiv.spy.jsonl');
+      const r = JSON.parse(fs.readFileSync(json, 'utf8'));
+      fs.writeFileSync(json, JSON.stringify({ ...r, kod: { ...r.kod, beskrivning: 'abc1234 med ocommittade ändringar i appkoden' } }));
+      expect(() => ms.kanAteranvandas(json, spy, app)).toThrow(/--reuse vägrar/);
+    });
+  });
+});

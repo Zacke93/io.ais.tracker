@@ -2176,6 +2176,7 @@ module.exports = {
   renderJamforelse,
   koncentration,
   kanAteranvandas,
+  spelaUpp,
   farskKlass,
   vaxlingar,
   uppehallUrRadata,
