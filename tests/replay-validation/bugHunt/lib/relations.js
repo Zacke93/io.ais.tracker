@@ -504,6 +504,11 @@ function comparePhase(base, utfall, meta) {
 /**
  * Slår ihop klassade M-FAS-fynd som bara skiljer i δ (samma korpus,
  * mekanism, bro, riktning, mmsi och registerutfall).
+ * Bankspårets övriga fynd har inget δ: den låsta bankens fynd
+ * (selftest.js#lockedBankFindings, relation 'BAS') uppstår när basen själv
+ * har ett fatalt utslag utan knownInvariantExceptions. De går igenom orörda,
+ * i insamlingsordning och före de hopslagna. Förut sorterades alla fynd på
+ * `ursprung.deltaS[0]`, och ett sådant fynd fällde fas 3 med MOTORFEL.
  * @param {object[]} findings - klassade fynd
  * @param {number[]} deltaOrder - profilens δ-ordning
  * @returns {object[]} hopslagna fynd
@@ -513,14 +518,11 @@ function mergePhaseFindings(findings, deltaOrder = []) {
     const i = deltaOrder.indexOf(d);
     return i < 0 ? 999 : i;
   };
-  const out = [];
+  const isPhase = (f) => (f.ursprung || {}).relation === 'M-FAS';
+  const out = findings.filter((f) => !isPhase(f));
   const index = new Map();
-  const sorted = [...findings].sort((a, b) => rank(a.ursprung.deltaS[0]) - rank(b.ursprung.deltaS[0]));
+  const sorted = findings.filter(isPhase).sort((a, b) => rank(a.ursprung.deltaS[0]) - rank(b.ursprung.deltaS[0]));
   for (const f of sorted) {
-    if (f.ursprung.relation !== 'M-FAS') {
-      out.push(f);
-      continue;
-    }
     const reg = f.register || {};
     const k = [f.ursprung.korpus, f.ursprung.monitoring, f.orakel, signature.normalize(f.klass), f.bro, f.riktning, f.mmsi, reg.klass, reg.post].join('\u0001');
     if (!index.has(k)) {

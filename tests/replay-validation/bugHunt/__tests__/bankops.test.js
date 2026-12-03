@@ -182,4 +182,55 @@ describe('buggjägaren: projektioner och fasjämförelse', () => {
     expect(acc.belägg.meddelanden).toEqual(['DEFAULT-FLASH … (56s)', 'DEFAULT-FLASH … (60s)']);
     expect(acc.belägg.perDelta.map((p) => p.deltaS)).toEqual([7, -11.52]);
   });
+
+  test('mergePhaseFindings släpper igenom den låsta bankens fynd, som saknar ursprung.deltaS', () => {
+    // Fas 3 föll med MOTORFEL (TypeError på ursprung.deltaS[0]) när basen hade
+    // ett fatalt utslag utan undantag: lockedBankFindings ger då ett fynd i
+    // bankspåret med relation 'BAS' och utan δ.
+    const rel = require('../lib/relations');
+    const { makeFinding } = require('../lib/finding');
+    const msg = 'ETA-OSCILLATION: 2026-07-14T09:01:26.752Z Stridsbergsbron 0.5→5→0.5 inom 32s';
+    const fas = (deltaS) => makeFinding({
+      orakel: 'INV-F',
+      klass: 'INV-3 ETA-OSCILLATION',
+      inv: 'INV-3',
+      bro: 'Stridsbergsbron',
+      detalj: msg,
+      belägg: { meddelanden: [msg] },
+      spår: 'bank',
+      ursprung: { korpus: '20260713-41h', relation: 'M-FAS', deltaS: [deltaS] },
+      register: { klass: 'KANDIDAT', post: null },
+    });
+    const bas = makeFinding({
+      orakel: 'INV-F',
+      klass: 'INV-3 ETA-OSCILLATION',
+      inv: 'INV-3',
+      bro: 'Stridsbergsbron',
+      detalj: msg,
+      belägg: { meddelanden: [msg] },
+      spår: 'bank',
+      ursprung: {
+        korpus: '20260713-41h', relation: 'BAS', rader: 2565, timmar: 41,
+      },
+      taggar: ['LÅST-BANK'],
+      register: { klass: 'KANDIDAT', post: null },
+    });
+    const utanUrsprung = { ...bas, ursprung: undefined };
+    let out;
+    expect(() => {
+      out = rel.mergePhaseFindings([fas(-11.52), bas, fas(7), utanUrsprung], [7, -11.52]);
+    }).not.toThrow();
+    // Den låsta bankens fynd först, orörda och i insamlingsordning; M-FAS-fynden hopslagna.
+    expect(out).toHaveLength(3);
+    expect(out[0]).toBe(bas);
+    expect(out[1]).toBe(utanUrsprung);
+    expect(out[0].ursprung.deltaS).toBeUndefined();
+    expect(out[2].ursprung.relation).toBe('M-FAS');
+    expect(out[2].ursprung.deltaS).toEqual([7, -11.52]);
+    expect(out[2].belägg.perDelta.map((p) => p.deltaS)).toEqual([7, -11.52]);
+    // Utan fynd från den låsta banken är utfallet detsamma som förut.
+    const bara = rel.mergePhaseFindings([fas(-11.52), fas(7)], [7, -11.52]);
+    expect(bara).toHaveLength(1);
+    expect(bara[0].ursprung.deltaS).toEqual([7, -11.52]);
+  });
 });
