@@ -5917,6 +5917,10 @@ november ändras inte. A300 står kvar som ägarfråga, eftersom den skärper U1
 omgång om "strax" i sommartrafik (22.6). Det mätningen egentligen visar, att "strax" med båda
 källorna är rätt i bara 52 % av sommarminuterna, rör A300 inte.
 
+**Rättelse (omgång 14).** Utslagen var tre, inte två: utöver de två blinken gav A300 en sågtand i
+20260713-41h (2026-07-14 07:24:34 vid Klaffbron, 17 → 25 min). Rättningen blev inte en hysteres;
+se 23.4.
+
 ### 22.4 Slussavgången norrut (U103)
 
 **Situationen.** SPIKEN lämnade slussen söder om Kanalinfarten 2026-12-01 och fick 18:05:57 texten
@@ -6105,3 +6109,336 @@ kluster med samma utslag som utan rättningen (nattjakten 96 kluster, kandidater
 93 utslag), och inga motorfel. Det är väntat: uppspelningen modellerar inte källhälsa, så
 rättningen prövas av jest och av granskarens byggda tidslinjer (22.5). Commiten efter `131c3dd` rör
 bara dokumentationen.
+
+## 23. Omgång 14: "strax" i sommartrafik, 3 december 2026
+
+Tillagt 2026-12-03. Omgång 13 mätte att texten "beräknad broöppning strax" är rätt i 92–98 % av
+minuterna i november men bara i 52 % i sommartrafik med båda källorna (22.2), och sköt frågan till
+en egen omgång (22.6). Ägaren sade ja till den 2026-12-03, och den gick vid sidan av fältprov 5
+(startat samma natt på `849aed5`): novembertrafik kan inte visa felet, den inspelade sommartrafiken
+kan. Besluten U106 och U107 fattade dirigenten på ägarens uppdrag, och ägaren kan ändra dem. De två
+reglerna (23.3 och 23.4) rör ägarens egna beslut U65 och U16 och är därför förslag tills ägaren har
+svarat; de får numren U108 och U109 vid ett ja. Alla tider är UTC.
+
+Spåren:
+
+- **Måttet som verktyg (M):** `npm run measure:strax`, och felminuterna uppdelade på orsak (23.1,
+  23.2).
+- **Vänttext på uppehållstid (V):** "En båt väntar vid <målbro>" för en båt som ligger kvar före
+  bron utan att stå still (23.3).
+- **"Strax" bara på en position yngre än fem minuter (H):** regeln som omgång 13 avstod från, nu
+  utan blinken (23.4), och rättningen av buggjägarens krasch (23.6).
+- **Byggaren (P)** gjorde de två reglerna färdiga på en egen gren, och två oberoende granskare
+  prövade mätverktyget och reglerna (23.7).
+
+### 23.1 Måttet som verktyg (`npm run measure:strax`)
+
+Omgång 13 räknade "strax"-minuterna med lösa skript, och två spår fick olika summor (22.2).
+Måttet är nu ett verktyg i repot (`tests/replay-validation/measureStrax.js`, beskrivet i
+`docs/VALIDATION.md`), så att samma räkning kan göras på banken, på ett fältprov och på en
+kodändring.
+
+**Definitionen** är den från 22.2: ett prov var 30:e sekund i mottagningstid för varje målbro så
+länge texten säger "strax" för den; sanningen är den tidigaste korsningen av målbrons linje bland
+båtarna i textens grupp; rätt = korsning inom 3 min (också upp till 1 min efter). Nytt är:
+
+- **"Säkert".** En korsning mellan två positioner mer än 120 s isär är ett fönster, inte en
+  tidpunkt. Ett prov är säkert rätt bara om hela fönstret ligger mellan 1 min före och 3 min efter
+  provet, och säkert fel bara om hela fönstret ligger utanför. Omgång 13:s mildare definition står
+  kvar som en egen kolumn.
+- **Felklasserna** a–e (23.2), **vänttextens sanning** (korsar den väntande båten medan texten
+  säger att hon väntar?), **passager utan löfte** (korsningar där texten de sista två minuterna
+  varken sade "strax" eller en siffra; korsningar i radioglapp redovisas för sig) och
+  **växlingarna** "strax" → annat → "strax" inom 10 min.
+- **Det parade läget** (`--jamfor=<kodkopia>`): samma inspelningar spelas upp på två kodkopior,
+  och varje prov som ändras döms mot samma sanning: falsk "strax" bort, sann "strax" bort, ny
+  "strax". Notiser, öppningsvarningar och passager jämförs som hela objekt.
+- **Källgruppen** bestäms ur inspelningen (bara AISstream, båda källorna, AISHub ensam), och
+  utskriften säger hur stor del av felen som ligger i en enda inspelning.
+
+Verktyget ändrar ingen appkod och inget facit, och `measure:eta` är identisk med och utan det.
+
+**Talen på `849aed5`** (bankens 26 korpusar och fältkörningarna k1–k4):
+
+| Grupp | Min "strax" | Rätt | Säkert rätt | Fel | Säkert fel |
+|---|---|---|---|---|---|
+| Sommar, bara AISstream (16 korpusar) | 1 124 | 397,5 (35 %) | 107,0 | 726,5 | 242,5 |
+| Sommar, båda källorna (7) | 312 | 162 (52 %) | 125,5 | 150 | 95,0 |
+| Sommar, AISHub ensam (20260806-42h) | 144,5 | 60,5 (42 %) | 49,0 | 84 | 60,5 |
+| November, banken och k1–k4 | 283 | 264 (93 %) | 264,0 | 19 | 16,5 |
+| **Allt (30 körningar)** | **1 863,5** | **884 (47 %)** | **545,5** | **979,5** | **414,5** |
+
+Totalerna är omgång 13:s (spår D, 22.2). Skillnaden mellan "rätt" och "säkert rätt" är
+korsningarna i radioglapp: med bara AISstream vilar 290,5 av de 397,5 rätta minuterna på en
+korsning vars tid inte går att veta på minuten.
+
+**Granskningen.** En oberoende granskare räknade om tre korpusar med ett eget skript utan
+verktygets kod, drog stickprov mot rådatan och muterade verktyget. Huvudtalen stämde. Fyra fel
+rättades efter första varvet: "säkert rätt" var för generöst åt ena hållet (ett fönster som började
+långt före provet räknades som säkert; rättningen sänkte säkert rätt från 639,5 till 545,5 min i
+hela underlaget), passagerna i radioglapp räknades inte bland passagerna utan löfte (just där
+femminutersregeln har sitt pris), 30 av 55 mutanter överlevde enhetstesten, och fyra meningar i
+dokumentet sade mer än koden gjorde. Efter rättningen fälls 70 av 70 mutanter.
+
+### 23.2 Var felet ligger
+
+**Felklasserna.** Varje felaktigt prov hör till en klass, efter läget hos båten som bar "strax":
+
+| Klass | Sommar, båda källorna (150 min fel) | Sommar, bara AISstream (726,5) | AISHub ensam (84) | November (19) |
+|---|---|---|---|---|
+| a: hörs tätt (högst 90 s), inom 300 m | 54,5 | 114,5 | 46,0 | 6,0 |
+| b: hörs, siffra under 3 min längre ut | 9,0 | 35,0 | 2,5 | 5,5 |
+| c: hörs glest (90–300 s) | 46,0 | 214,5 | 20,0 | 1,0 |
+| d: tyst (mer än 300 s) | 19,0 | 134,5 | 9,0 | 0 |
+| e: efter passagen | 21,5 | 228,0 | 6,5 | 6,5 |
+
+Med båda källorna är felet alltså inte tystnad: två tredjedelar (a och c) är en båt som hörs och
+ligger inom 300 m. Av de 46 minuterna i klass c gäller 45,5 samma läge som a; skillnaden är bara
+att AISHub levererar ungefär var 67:e sekund med positioner som redan är 30–65 s gamla. Med bara
+AISstream är det tvärtom: tystnad, gleshet och "strax" efter passagen (c, d, e) är fyra femtedelar.
+
+**En enda dag bär två tredjedelar.** 104,5 av de 150 felminuterna med båda källorna ligger i
+inspelningen 20260804-both-21h, dagen 5 augusti. Utan den är "strax" rätt i 68 % av minuterna
+(97 av 142,5). De 16 episoder där "strax" stod mer än 5 min bär 125,5 av de 150.
+
+**Situationen** är kön. LA FEMME kom 2026-08-05 08:57 till 268 m från Stridsbergsbron i 2,6 kn,
+saktade till 0,1–0,5 kn och låg 60–150 m före bron i 45,7 min innan hon gick igenom 09:42. Appen
+hörde henne var 1–2:a minut. Texten sade "strax" i 27 min, eftersom köbeviset (U65) kräver
+stillhet: varje position högst 1 kn och ankaret inom 50 m i en minut. En fritidsbåt som håller
+sig på plats mot strömmen i 0,1–2 kn uppfyller inte det. Sju av de tio längsta episoderna är en
+sådan båt, oftast före Stridsbergsbron norrifrån. Tre är en enda position följd av 15–18 min
+tystnad, där sanningen inte går att veta, och två är konvojer där bara svansen efter sista båten
+är fel.
+
+**Vänttexten har redan en svans.** Med båda källorna korsar 8 av 15 väntande båtar bron medan
+texten säger att de väntar: båten ger sig av, och nästa position kommer först efter korsningen.
+Det är priset för U65 i dag, och varje regel som ger mer vänttext ger mer av det.
+
+**Vad ingen regel når.** En regel om uppehållstid kan tidigast slå till när uppehållet har varat
+en stund, och en regel om positionens ålder når bara tysta båtar. De första minuterna av varje kö
+står därför kvar som falsk "strax" (58,5 min med båda källorna, mätt med fem minuters uppehåll),
+liksom "strax" efter att den sista båten i en konvoj har passerat (12,5 min) och båten som har en
+siffra under 3 min längre ut och sedan bromsar in (9 min; ingen kömodell, U65 (d)). Det som
+fattas är kunskap om när bron öppnar.
+
+### 23.3 Vänttext på uppehållstid (förslag till ägaren, U108 vid ett ja)
+
+**Regeln.** En båt som har hörts inom 300 m före sin målbro i minst 5 min utan någon position över
+1,5 kn får "En båt väntar vid <målbro>" i stället för "strax". Klockan räknas i positionernas tid,
+startar om på varje position över 1,5 kn och nollas över 350 m, vid passage, målbyte, vändning och
+i en kajzon. Regeln gäller aldrig under själva målbron eller under en pågående öppning. När den
+har slagit till står vänttexten som köbeviset gör i dag: tills båten ger sig av eller positionen är
+10 min gammal. Köbeviset (U65) och den stilla båten utanför 350 m (U30) är orörda; regeln lägger
+bara till ett tredje sätt att komma in i väntgruppen. Ett tillägg hör till regeln: medan en båt
+står i väntgruppen på uppehållstid (inte på köbeviset) säger gruppen under gång "ETA okänd" i
+stället för en annan båts siffra på 3 min eller mer (se "Den andra båtens siffra" nedan). Punkten
+"Vänttext på uppehållstid" under "Känd gräns: hur mycket 'strax' går att lita på" i
+`docs/ARCHITECTURE.md` har detaljerna.
+
+**Vad användaren ser.** En fritidsbåt som driver 200 m före bron i 0,8 kn i 20 min: i dag "strax"
+hela tiden, sant de sista tre minuterna; med regeln "strax" i 5 min, sedan "En båt väntar vid
+Stridsbergsbron", och "strax" igen när hon sätter fart. LA FEMME (23.2) är en sådan båt. En vanlig
+passage och hela november ändras inte.
+
+**Mätningen** (parat läge, 30 körningar; 23.5 har hela tabellen). Sommar med båda källorna: 28,5
+min falsk "strax" blir vänttext mot 4,0 min sann, och andelen rätt "strax" går från 52 till 57 %
+(utan 5 augusti från 68 till 75 %: 13,5 falska mot 0 sanna). Med bara AISstream är regeln ungefär
+jämn: 50,5 falska mot 24,0 sanna, andelen står kvar på 35 %. Notiser, öppningsvarningar och
+passager är identiska i alla 30 körningar. Textfacit låstes om i 10 korpusar, varje ändrad rad
+dömd mot rådatan (U13).
+
+**Priset.**
+
+- **Kryparen.** En båt som kryper genom de sista 300 m i cirka 1 kn utan att stanna får "väntar
+  vid" i 1–3 min innan "strax" kommer tillbaka före bron. Hon väntade inte. Testet för XENIA
+  låser det priset.
+- **Fler passager under vänttext.** Båtar som korsar bron medan texten säger att de väntar: 8 → 9
+  med båda källorna, 7 → 16 med bara AISstream. En väntare som tystnar och går igenom står kvar
+  som "väntar" tills positionen är 10 min gammal.
+- **Den ankrade båten.** En båt som ligger för ankar eller förtöjd inom 300 m före en målbro
+  utanför kajzonerna, och som varken sänder navstatus för ankring eller förtöjning eller ligger
+  så still att köbeviset står, får vänttexten så länge hon ligger där. I dag står "strax" lika
+  länge (i en byggd tidslinje 360 min "strax" mot 355 min vänttext), eller växlar mellan "strax"
+  och vänttext (51 gånger på tre timmar). Regeln gör inget sämre där, men evig "strax" blir evig
+  "väntar vid".
+- **Omstarten.** Klockan sparas inte: en omstart under vänttexten ger "strax" i drygt 5 min innan
+  vänttexten är tillbaka. Aldrig sämre än i dag.
+- **Mellanbron nås inte.** En båt som driver strax söder om Järnvägsbron på väg norrut ligger inom
+  300 m från Stridsbergsbron men väntar på Järnvägsbron. Regeln gäller inte henne (efter
+  granskningen, 23.7), så dagens text står kvar; vänttexten vid en mellanbro (U53) kräver
+  stillhet. Inget sådant fall finns i de 890 inspelade timmarna.
+- **Underlaget.** Hälften av vinsten med båda källorna kommer från en enda ködag och ett par köer.
+
+**Den andra båtens siffra (U106).** Utan tillägget gav regeln ett nytt fel. 2026-08-07 13:28–13:31
+vid Stridsbergsbron: DORY MAN, som krupit 81 m på fem minuter, gick till väntgruppen, och texten
+sade "Två båtar väntar vid Stridsbergsbron; En båt på väg mot Stridsbergsbron, beräknad broöppning
+om 5 minuter" (LENYA, 374 m bort). Kön gick igenom 13:30–13:31; "strax" hade varit sant i 2,5 min.
+Banken hade två sådana fall. Nattjaktens byggda världar visade att det inte var en tillfällighet:
+nio nya utslag "strax → siffra", alla en krypare i 0,8–1,4 kn som gick till väntgruppen medan en
+annan båts siffra (8–29 min) visades, och som korsade bron 0,6–2,9 min senare. "Strax" var sant i
+nio av nio. En stillhetsbevisad köare kan inte nå bron på det sättet; en väntare på uppehållstid
+kan vara på väg mot den i upp till 1,5 kn. Därför döljs den andra båtens siffra medan en sådan
+väntare står i texten. Dirigenten valde först bort tillägget (U107) och ändrade sig efter
+nattjakten. Priset: i banken ändras 12,5 min, varav 9 är en falsk eller för hög siffra som blir
+"ETA okänd" (MARY 2026-08-07 10:42, "om 16" där 63 min återstod) och 3,5 är en siffra som låg nära
+(LENYA:s egen ankomst, och 1 min nära öppningen 2026-08-04 13:46); i byggda världar döljs 22 min,
+13 av dem nära sanningen. I granskarens tidslinje med en sann väntare och en båt som går rakt
+igenom döljs en rätt nedräkning i 10,5 min. Texten skiljer därmed på två slags väntare: en stillhetsbevisad köare
+lämnar den andra båtens siffra kvar (U65, känd gräns (d)), en väntare på uppehållstid gör det inte.
+Med tillägget ger regeln ingen ny siffra där texten förut sade "strax" (0 i `measure:eta`, förut
+13).
+
+**Prövat och avstått** (U107): att låta en ankommande båt ärva köns vänttext (når 4–8 av de 58,5
+minuterna i köns början och tar nästan lika mycket sant som falskt med en källa), och en kortare
+hållning för en väntare som tystnat (kostar 11,5 min sann vänttext med båda källorna och gör att
+två slags väntare släpper olika). En åldersgräns på 90 s i varje ögonblick, i stället för en
+klocka, når en fjärdedel så mycket och tredubblar växlingarna. Att nolla klockan när båten kommit
+närmare bron tar bort nästan hela vinsten, eftersom köbåtarna glider fram i kön.
+
+### 23.4 "Strax" bara på en position yngre än fem minuter (förslag till ägaren, U109 vid ett ja)
+
+**Regeln** är A300 från omgång 9 och 13 (U68, U104), med ett tillägg. "Strax" kräver att båten har
+hörts de senaste 5 min (i dag 10, ägarbeslutet U16); annars säger klausulen "ETA okänd".
+Tillägget (H1): medan den tysta båten som bar "strax" är 5–10 min gammal säger klausulen "ETA
+okänd" också när en annan båt i gruppen har en siffra. Tiden räknas från när positionen togs emot,
+med samma klocka som 10-minutersgränsen; en position från AISHub är 20–120 s gammal redan då, så
+"strax" kan stå på en position som är upp till cirka 7 min gammal.
+
+**Rättelse av 22.3.** Omgång 13 skrev att A300 gav två fatala utslag (två blink) och att en
+hysteres mot blinken var oprövad. Det var tre: de två blinken "strax → om 5 minuter → strax" och en
+sågtand i 20260713-41h (2026-07-14 07:24:34 vid Klaffbron, 17 → 25 min). Alla tre har samma orsak:
+den tysta båten tappade "strax" vid 5 min, och klausulen föll till en annan båts siffra. H1 tar
+bort alla tre och de tre sämre siffrorna; en hysteres hade inte hjälpt, eftersom "strax" kommer
+tillbaka på båtens egen nya position. Med H1 ändrar regeln bara "strax" till "ETA okänd" och
+aldrig till en siffra.
+
+**Vad användaren ser.** En båt tystnar 250 m före bron och går igenom utan att höras: i dag
+"strax" i 10 min, med regeln "strax" i 5 min och sedan "ETA okänd". En vanlig passage och hela
+november ändras inte.
+
+**Mätningen.** Regeln ensam (spår H): med bara AISstream försvinner 216 min falsk "strax" och
+andelen rätt går från 35 till 41 %; med båda källorna 20,5 min falsk mot 9,5 sann (52 → 54 %),
+varav 12 från 5 augusti. Ovanpå vänttextregeln: med båda källorna 13 falska mot 5,5 sanna, med bara
+AISstream 204 falska mot 32,5 sanna, i hela underlaget 222 mot 41. Hälften av de falska minuterna
+gällde en båt som redan passerat. Textfacit låstes om i 17 korpusar (U13), och de fem test och
+två lås som höll 10 minuter flyttades.
+
+**Priset.**
+
+- **Passager utan "strax".** Sann "strax" går förlorad när en båt går igenom i tystnad: passager
+  där texten de sista två minuterna varken sade "strax" eller en siffra går från 65 till 86 i hela
+  underlaget med båda reglerna, nästan alla i radioglapp med bara AISstream (40 → 51).
+- **Ett nytt blink, "strax → ETA okänd → strax".** En tyst båt som hörs igen efter 5–10 min ger 30
+  s till 5 min "ETA okänd" mellan två "strax". En annan, färsk båt som kommer inom 300 m medan den
+  tysta är 5–10 min gammal ger 1,5–4,5 min "ETA okänd", i en byggd tidslinje delvis inom 3 min
+  före en verklig korsning. Växlingarna "strax" → annat → "strax" går från 29 till 40 med regeln
+  ensam.
+- **En riktig siffra göms.** En annan båts siffra visas inte medan den tysta båten är 5–10 min
+  gammal, också när siffran är rätt (6 av 30 sådana minuter i inspelad trafik).
+
+Registerposterna för U16-studsen ligger kvar vid 600 s: med H1 uppstår ingen studs, och en post
+flyttad till 300 s skulle fria just det fel regeln ska hindra. Granskaren visade att jakten gör
+studsen och sågtanden till kandidater med registret som det står, om H1 tas bort.
+
+### 23.5 Ägartabellen (U106)
+
+Andel rätt "strax" och minuter mot `849aed5`, mätt med `measure:strax` i parat läge. "Säkert" inom
+parentes är verktygets stränga definition (23.1).
+
+| Grupp | Val | Andel rätt | Falsk "strax" bort (säkert) | Sann "strax" bort (säkert) | Korsade under vänttext | Växlingar |
+|---|---|---|---|---|---|---|
+| Sommar, båda källorna (7) | bara vänttextregeln | 52 → 57 % | 28,5 (22,5) | 4,0 (0) | 8 → 9 | 4 → 5 |
+| | båda reglerna | 52 → 59 % | 41,5 (23,5) | 9,5 (0,5) | 8 → 9 | 4 → 7 |
+| Samma utan 20260804-both-21h (6) | bara vänttextregeln | 68 → 75 % | 13,5 (13,5) | 0 | | |
+| | båda reglerna | 68 → 77 % | 17,0 (13,5) | 3,5 (0) | | |
+| Sommar, AISHub ensam (42h) | bara vänttextregeln | 42 → 44 % | 9,0 (8,0) | 2,5 (0,5) | 6 → 7 | 7 → 7 |
+| | båda reglerna | 42 → 44 % | 14,0 (11,5) | 5,5 (0,5) | 6 → 7 | 7 → 7 |
+| Sommar, bara AISstream (16) | bara vänttextregeln | 35 → 35 % | 50,5 (15,0) | 24,0 (0) | 7 → 16 | 15 → 13 |
+| | båda reglerna | 35 → 42 % | 253,5 (59,5) | 57,5 (1,0) | 7 → 16 | 15 → 13 |
+| November, banken och k1–k4 | båda valen | 98 % och 92 %, oförändrat | 0 | 0 | oförändrat | oförändrat |
+
+Femminutersregeln ensam är mätt av spår H men inte byggd för sig: 52 → 54 % med båda källorna och
+35 → 41 % med bara AISstream. AISHub är valfri i appen och kräver medlemskap med egen
+mottagarstation, så de flesta användare kör med bara AISstream; ägaren kör med båda.
+
+**Beslut U106 (dirigentens läsning av U28).** Ägarens regel U28 säger att inget enskilt påstående i
+`measure:eta` får bli sämre. Ett sant "strax" som blir en för hög siffra räknas som ett sämre
+påstående också när `measure:eta` inte parar ihop de två. Femminutersregeln med H1 har inga sådana
+fall. Vänttextregeln hade två i banken och nio i nattjaktens världar; med tillägget om den andra
+båtens siffra (23.3) har den inga.
+
+**Beslut U107:** köarvet och den kortare hållningen för en tyst väntare tas inte med. Tillägget om
+den andra båtens siffra valdes först bort i samma beslut och togs in efter nattjakten.
+
+### 23.6 Buggjägarens krasch rättad
+
+Punkt 5 i 22.6: jakten stannade med MOTORFEL i `relations.js` när den låsta banken själv gav ett
+nytt fatalt utslag, eftersom sammanläggningen av fynd sorterade på förskjutningen i fyndets
+ursprung och den låsta bankens fynd inte har någon. Rättat med ett test som återskapar felet.
+Självtestet och snabbjakten ger samma utfall som förut på oförändrad appkod (46 utslag i 20
+kluster, 0 kandidater).
+
+### 23.7 Granskningen av reglerna
+
+En oberoende granskare, som inte byggt något av det, prövade grenen med de två reglerna i två varv:
+49 egna byggda tidslinjer (drivande väntare, krypare, båtar som tystnar, vänder, byter målbro,
+ligger i en kajzon, ankrar i timmar, en omstart mitt i uppehållet), 44 mutanter av reglernas
+villkor, stickprov ur det omlåsta textfacit mot rådatan och det parade måttet på tre korpusar.
+
+**Första varvet: båda reglerna godkända med villkor.** Notiser, öppningsvarningar och passager var
+identiska objekt för objekt i alla 30 körningar och i tidslinjerna, omlåsningen stämde mot rådatan,
+måttet gick att reproducera prov för prov, och H1 gav varken "strax → siffra → strax" eller någon
+sågtand. Villkoren:
+
+- **Fel bro i texten.** En båt som driver 15–40 m söder om Järnvägsbron på väg norrut ligger inom
+  300 m från Stridsbergsbron och fick "En båt väntar vid Stridsbergsbron". Rättat: regeln gäller
+  inte när en opasserad mellanbro ligger mellan båten och målbron (23.3).
+- **Priset skulle sägas tydligare:** den ankrade båten, omstarten, att fem minuter räknas från
+  mottagningen, och det nya blinket "strax → ETA okänd → strax" (23.3, 23.4).
+- **U106 var två fall i banken, inte ett.**
+
+**Nattjakten** på grenen med båda reglerna gav samma tolv kandidatkluster som omgång 13 men tolv nya
+utslag. Granskaren byggde om världarna och körde dem på basen, på vänttextregeln ensam och på båda.
+Nio kom av vänttextregeln och var just U106: en krypare i väntgruppen och en annan båts siffra
+bredvid, minuterna före passagen. Åtta av de nio hade friats som mätgräns av registerposten
+`C-BÄRARE-LÄMNADE-OMG11B`, som skrevs när väntgruppen krävde stillhet. Det ledde till tillägget om
+den andra båtens siffra (23.3). Tre kom av femminutersregeln och är artefakter i invarianten: regeln
+lägger till en textövergång inom två minuter före ett hopp som finns i basens text också (två fall
+"om 7 → om 13" när en båt stannar; ett "om 4 → om 11", där texten nu har ett falskt "strax" mindre
+än förut).
+
+**Andra varvet: båda reglerna godkända.** Villkoren var uppfyllda. Med tillägget är "strax → siffra"
+borta i de nio världarna och i det parade måttet, texten går "strax → väntar vid → väntar vid och
+ETA okänd → strax", och inget nytt blink uppstår. En väntgrupp med en stillhetsbevisad köare och
+en väntare på uppehållstid ger rätt form. Minnet av vilken siffra texten senast visade (F07)
+påverkas inte: när siffran kommer tillbaka är det samma värde som utan tillägget. Av elva nya
+mutanter fälls nio; de två som överlever ändrar ingen text. Två anmärkningar utan synlig följd står
+kvar till uppföljningen (23.8).
+
+### 23.8 Uppföljning
+
+**I fältprov 5,** som går på `849aed5` utan reglerna: punkterna i 22.6 står kvar. "Strax" på provet
+mäts nu med `measure:strax` (punkt 2 i 22.6). Reglerna ändrar ingen minut i novembertrafik, så
+provet kan varken visa nyttan eller priset.
+
+**Till nästa omgång, inte genomfört:**
+
+1. Kunskap om när bron öppnar är det enda som når de första minuterna av en kö (23.2) och kryparen
+   som får vänttext (23.3). Frågan om kanalcentralen står kvar hos ägaren.
+2. Sommaren 2027 med båda källorna: mät om med `measure:strax`. Hälften av vinsten för
+   vänttextregeln vilar på en ködag.
+3. Vänttext på uppehållstid vid en mellanbro (båten som driver före Järnvägsbron): en egen regel,
+   inte mätt; inget sådant fall finns i banken.
+4. Samma fråga som tillägget i 23.3 för en stillhetsbevisad köare (U65, känd gräns (d)): ska en
+   ankommande båts siffra visas medan en båt väntar? Inte mätt, och ägarens beslut.
+5. Invarianterna INV-3 och INV-18 bör bygga sin serie bara ur övergångar där den egna brons text
+   ändras och bryta den vid en klausul utan siffra. I dag ger en ny textövergång vid den andra bron
+   ett utslag för ett hopp som fanns förut (ett WARN i 20260806-42h och tre kandidatutslag i
+   nattjakten). Ändringen flyttar basens utslag och hör till en egen omgång.
+6. Registerposten `C-BÄRARE-LÄMNADE-OMG11B` bör kräva att bäraren inte korsar bron inom tre minuter
+   i världens sanning. Med tillägget i 23.3 uppstår fallen inte, men posten skulle fria dem igen.
+7. Signalen för tillägget i 23.3 räknas på alla båtar med samma målbro, inte på textens urval, och
+   nödtexten i `app.js` (som bara används om textbygget kastar) speglar femminutersregeln men inte
+   tillägget. Ingen synlig följd i något som körts.
+8. Punkterna 3, 4, 6 och 7 i 22.6 står kvar. Punkt 1 (den här omgången), punkt 2 (verktyget, 23.1)
+   och punkt 5 (buggjägarens krasch, 23.6) är genomförda.
