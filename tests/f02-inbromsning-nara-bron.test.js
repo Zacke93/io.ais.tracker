@@ -315,15 +315,24 @@ describe('F02: inbromsningsregeln genom appen', () => {
   });
   const klaffStrax = (t) => /på väg mot Klaffbron, beräknad broöppning strax/.test(t);
 
-  test('XENIA-formen: en enda "strax" före passagen, och först inom strax-löftet eller 300 m', async () => {
+  // Vänttexten på uppehållstid (förslag, kräver ägarens ja; rör U65) LÅSER
+  // HÄR SITT PRIS: XENIA kryper i 1,1 kn från 298 m och har efter 5 min
+  // inom 300 m ingen fix över 1,5 kn, så texten säger "En båt väntar vid
+  // Klaffbron" (10:15–10:17:30, 128 → 43 m) och "strax" kommer tillbaka
+  // under bron, cirka 1 min före korsningen 10:18:30. Före regeln: en enda
+  // "strax" 10:10–10:18:30. Två minuter sann "strax" blir vänttext för en
+  // båt som kröp, inte väntade.
+  test('XENIA-formen: "strax" inom strax-löftet eller 300 m, vänttext efter 5 min (kryparpriset), "strax" igen före passagen', async () => {
     const result = await run('xenia');
     const passage = result.targetPassages.find((p) => p.bridge === 'Klaffbron');
     expect(passage).toBeDefined();
     const before = result.bridgeTextTransitions.filter((r) => r.t < passage.t);
+    const klaffWait = (t) => t === 'En båt väntar vid Klaffbron';
     // Antal övergångar TILL strax för Klaffbron: en fördröjd eller
-    // återkommande strax syns här (före regeln: två).
+    // återkommande strax syns här (före inbromsningsregeln: två före 300 m;
+    // med vänttexten på uppehållstid: två, med vänttexten mellan).
     const entries = before.filter((r, i) => klaffStrax(r.text) && !(i > 0 && klaffStrax(before[i - 1].text)));
-    expect(entries).toHaveLength(1);
+    expect(entries).toHaveLength(2);
     const first = entries[0];
     const rows = fs.readFileSync(path.join(__dirname, 'fixtures', 'f02-xenia.jsonl'), 'utf8')
       .trim().split('\n').map(JSON.parse);
@@ -331,9 +340,16 @@ describe('F02: inbromsningsregeln genom appen', () => {
     const meters = geometry.calculateDistance(fix.lat, fix.lon, BRIDGES.klaffbron.lat, BRIDGES.klaffbron.lon);
     const minutesLeft = (passage.t - first.t) / 60000;
     expect(meters <= 300 || minutesLeft <= 3).toBe(true);
-    // Ingen uppgång från strax till minuttal före passagen.
+    // Mellan de två: bara vänttexten, tidigast 5 min efter första "strax".
+    const between = before.filter((r) => r.t > first.t && r.t < entries[1].t);
+    expect(between.map((r) => r.text)).toEqual(['En båt väntar vid Klaffbron']);
+    expect(between[0].t - first.t).toBeGreaterThanOrEqual(5 * 60000);
+    // Priset är begränsat: vänttexten högst 3 min, "strax" igen före passagen.
+    expect(entries[1].t - between[0].t).toBeLessThanOrEqual(3 * 60000);
+    expect(passage.t - entries[1].t).toBeLessThanOrEqual(2 * 60000);
+    // Ingen uppgång från strax till minuttal före passagen (vänttexten är ingen siffra).
     for (let i = 1; i < before.length; i += 1) {
-      if (klaffStrax(before[i - 1].text)) expect(klaffStrax(before[i].text)).toBe(true);
+      if (klaffStrax(before[i - 1].text)) expect(klaffStrax(before[i].text) || klaffWait(before[i].text)).toBe(true);
     }
   }, 120000);
 

@@ -2988,7 +2988,8 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
    **Vänttexten** ("[Räkneord] båt(ar) väntar vid X [på väg mot målbro]") kommer
    ur `_targetGroups`, som läser `bridgeQueue.waitingBridgeForText`: köbeviset
    (`waitingBridge`, 350 m, samma som status, notiser och öppningstjänst; vid en
-   tidigare bro eller, sedan U65, vid målbron själv) eller
+   tidigare bro eller, sedan U65, vid målbron själv), (förslag, omgång 14)
+   uppehållstiden vid målbron (`dwellWaitingBridge`), eller
    **U53 (2026-11-23)** textens kö vid en MELLANBRO (`intermediateTextQueue`):
    bron ligger mellan båten och målbron, högst `INTERMEDIATE_TEXT_QUEUE.MAX_DISTANCE_M`
    (800 m) bort, och köposten bär textstillheten `textWaitConfirmedAt`
@@ -3011,7 +3012,10 @@ Flaggor (bärs av `_createVesselObject`-fältlistan, §8a): `_etaIsExtrapolated`
    under gång. Ersätter U1/U6 (2026-08-08) och beslutet 2026-09-12, där samma
    kö räknades till gruppen under gång med imminent-flaggan
    (`_asQueuedAtTarget`, borttagen) och gav hela gruppen "strax". Inget nytt
-   avstånd och ingen ny stillhetsregel (U62 står kvar). Följderna:
+   avstånd och ingen ny stillhetsregel (U62 står kvar; förslaget om vänttext
+   på uppehållstid, omgång 14, lägger vid ägarens ja till en tredje väg in i
+   väntgruppen, `dwellWaitingBridge`, se stycket "Känd gräns: hur mycket
+   'strax' går att lita på"). Följderna:
    `presentedLead` (F07) väljer ledaren bara bland båtar under gång, så en
    väntande båt dämpar aldrig osedda båtars ETA och lagras aldrig som
    renderat ledarvärde; `vesselSaysStrax` svarar nej för en båt i målbrons
@@ -4306,6 +4310,120 @@ banken och 9 i k1–k2.
   331,5 min. En egen omgång om "strax" i sommartrafik (A300 med hysteres, och
   vänttext på uppehållstid i stället för stillhet) prövas mot banken och kan gå
   vid sidan av ett fältprov.
+- *Vänttext på uppehållstid (förslag till ägaren, omgång 14, spår V och P;
+  blir U108 vid ägarens ja och gäller först då, eftersom den ändrar när
+  vänttexten i ägarbeslutet U65 väljs).* **Vad:** en båt som har hörts inom
+  300 m före sin målbro i minst 5 min (en position minst 5 min efter
+  klockans start) utan någon position över 1,5 kn står i målbrons väntgrupp
+  ("En båt väntar vid <målbro>") i stället för att driva "strax" genom
+  imminent-flaggan (`bridgeQueue.dwellWaitingBridge`, `DWELL_WAIT_TEXT`;
+  klockan är köpostens `dwellSince` i positionens tid,
+  `VesselDataService._noteTargetDwell`). Klockan startar på första positionen
+  inom 300 m, börjar om på varje ny position över 1,5 kn (samma gräns som den
+  bekräftade textväntan vid en mellanbro, U53) och nollas över 350 m (Fix H:s
+  300/350 m), vid passage, målbyte, vändning och i en kajzon (U23). Aldrig
+  under själva målbron, aldrig under en pågående öppning och aldrig när en
+  opasserad mellanbro ligger mellan båten och målbron (samma prov som U53,
+  `isIntermediateBridge`; granskningen av omgång 14, se kända gränser nedan).
+  En båt som
+  tystnar före 5 min behåller dagens text; en båt som tystnar efter står kvar
+  i väntgruppen till köbevisets 10 min (texten lovar aldrig mer med mindre
+  data). **L:** medan en båt står i målbrons väntgrupp på uppehållstid (inte
+  på köbeviset) säger gruppen under gång mot samma bro "ETA okänd" i stället
+  för en siffra på 3 min eller mer; närvaro vid bron och en färsk siffra under
+  3 min ger "strax" som förut, och en stillhetsbevisad köare (U65) lämnar
+  siffran kvar som i dag (signalen `dwellWait` bärs som en egenskap på listan
+  till `_buildGroupPhrase`, eftersom replay-harnessen lindar metoden med två
+  argument). Bara texten läser regeln (`waitingBridgeForText`, och därmed
+  `_targetGroups`, `presentedLead` (F07), `vesselSaysStrax` (U33), app.js
+  UI-utlösare och harnessens `waitingAt`); köbeviset (`waitingBridge`),
+  statusarna, notiserna, öppningsvarningarna och ETA-kedjan (som bara
+  reagerar på en textkö vid en annan bro än målbron) är orörda. En bevisat
+  stilla köare (U30, U65) berörs inte. **Varför:** fritidsbåtar som väntar
+  rapporterar 0,5–2 kn, så köbevisets stillhet går inte att belägga och
+  "strax" står hela väntan (LA FEMME 5/8 08:57: 27 min, korsning efter 46).
+  **Mätningen** (`npm run measure:strax -- --jamfor`, 30 körningar, prov var
+  30:e s i mottagningstid mot rådatans linjekorsning i positionernas tid;
+  "säkert" = hela korsningsfönstret, med positionspar mer än 120 s isär som
+  fönster, på rätt sida om gränsen): sommar med båda källorna (7 korpusar)
+  28 min falsk "strax" (mer än 3 min före korsningen; 22,5 säkert) och 0,5
+  för en redan passerad båt blir vänttext, mot 4 min sann (0 säkert); andelen
+  rätt "strax" 52 → 57 %. Utan inspelningen 2026-08-05 (de flesta köerna):
+  13,5 min falsk mot 0 sann, 68 → 75 %. AISHub ensam (42h): 9 (8) mot 2,5
+  (0,5), 42 → 44 %. Bara AISstream (16): 31,5 (15) och 19 för en passerad båt
+  mot 24 (0), 35 → 35 %. Hela underlaget: 68,5 (45,5) och 19,5 mot 30,5
+  (0,5). November och fältkörningarna k1–k4: 0 ändrade minuter. `measure:eta`
+  (U28): 3 589 parade påståenden oförändrade, 0 bättre, 0 sämre. **Priset:**
+  (1) en båt som kryper genom de sista 300 m i under 1,5 kn och behöver mer
+  än 5 min får vänttexten innan hon korsar (XENIA i
+  `f02-inbromsning-nara-bron`: "väntar vid Klaffbron" 10:15–10:17:30 och
+  "strax" igen cirka 1 min före korsningen; scenariot
+  `kryper-0,8kn-genom-300m-före-Klaffbron-passage-under-vänttext (känd gräns,
+  spår V)`); (2) en båt som tystnar i väntgruppen och går igenom i glappet
+  står kvar som "väntar vid" till 10 min (U65 känd gräns (a), nu också för
+  båtar som inte låg still): båtar som korsade medan de stod i vänttexten 22
+  → 33 (bara AISstream 7 → 16, båda källorna 8 → 9), passager utan "strax"
+  eller siffra de sista 2 min 17 → 22 (korsningar i glapp 48 → 53 till); (3)
+  när en uppehållsväntare går till väntgruppen visar gruppen under gång en
+  annan båts egen siffra (U65 känd gräns (d)). En väntare på uppehållstid kan
+  vara på väg mot bron i upp till 1,5 kn, vilket en stillhetsbevisad köare
+  inte kan, så utan L blev ett sant "strax" en för hög siffra (U106): i
+  banken två gånger (DORY MAN och LENYA 42h 7/8 13:28:30–13:30:30 "om 5/4",
+  2,5 min; BEAUTYFIELD och HELGE 14h 7/7 11:25:00 "om 7", 0,5 min, korsningen
+  i glapp), i buggjägarens nattjakt nio gånger av nio (en krypare i 0,8–1,4
+  kn går till väntgruppen medan gruppen under gång visar en annan båts siffra
+  8–29 min, och kryparen korsar 0,6–2,9 min senare). Med L blir de "ETA
+  okänd", och regeln byter aldrig "strax" mot en siffra: `measure:eta` har
+  inga nya siffror där basen sa "strax". Priset för L: en ankommande båts
+  siffra döljs medan väntaren står kvar, också när den är rätt (inspelad
+  trafik 12,5 min: MARY 42h "om 16 → 8" mot 56–63 min, falsk, 8 min; HELGE
+  14h "om 7" mot 3,5–4,0, för hög, 1 min; PAPOU 17h "om cirka 2", falsk för
+  henne själv men nära öppningen, 1 min; LENYA 42h "om 4", rätt för henne
+  själv men för hög för öppningen, 2,5 min; byggda världar: 22 min i V:s
+  världar med två båtar, 13 av dem nära sanningen, 0 i H:s), och texten
+  skiljer på en väntare på uppehållstid och en stillhetsbevisad köare utan
+  att användaren kan se varför; (4) en båt som ankrar eller förtöjer inom
+  300 m före målbron utanför kajzonerna, utan navstatus 1/5 och utan köbevis
+  (svajar i 0,5–1,5 kn eller sänder glest), får "En båt väntar vid <målbro>"
+  så länge hon ligger där, i timmar; i dag står "strax" lika länge
+  (granskningens byggda tidslinjer: 360 min "strax" blir 355 min vänttext, och
+  51 växlingar "strax"/vänttext på 3 h blir stadig vänttext). Regeln gör inget
+  sämre där, men "evig strax" blir "evig väntar vid"; en båt med köbevis har
+  redan i dag evig vänttext, och tvåtimmarsbackstoppen för förtöjning gäller
+  som förut. **Kända gränser:** (a) mellanbron: en norrgående båt som driver
+  före Järnvägsbron inom 300 m från Stridsbergsbron (0–43 m söder om
+  Järnvägsbron) väntar på Järnvägsbron och behåller dagens "strax"; U53:s
+  vänttext vid mellanbron kräver stillhet (högst 1 kn), och någon vänttext på
+  uppehållstid vid en mellanbro finns inte (omätt, egen regel). Inget sådant
+  fall finns i banken eller k1–k4; scenarierna
+  `driver-1,2kn-15m-söder-om-Järnvägsbron-ingen-vänttext-vid-Stridsbergsbron`
+  och motfallet i 0,3 kn låser det; (b) omstarten: uppehållsklockan sparas
+  inte över en omstart av appen, så en omstart under vänttexten ger
+  vänttext → "strax" i drygt 5 min → vänttext (aldrig sämre än i dag, men en
+  växling). Notiser,
+  öppningsvarningar och målbropassager oförändrade (30 körningar och 81
+  byggda världar). I byggda världar (81, påhittade fartyg längs kanalens
+  geometri, dömda mot den sanna banan) går falsk "strax" före korsningen
+  från 756,5 till 363 min och falsk vänttext från 1,5 till 51,5 min, varav 40
+  för båtar som tystnar under vänttexten och går igenom i glappet; krypare
+  (W1, W1b) tappar 6 respektive 14,5 min sann "strax". **Prövat och
+  avstått** (spår V): en åldersgrind på positionen i varje ögonblick (90/180/300
+  s) når 7/14/25 min i sommar med båda källorna och tre- till fyrdubblar
+  växlingarna när AISHub-positionen pendlar över gränsen; att också nolla
+  klockan när båten kommit 30–100 m närmare bron ("utebliven framfart") tar
+  bort nästan hela vinsten (27,5 → 2,5 min), eftersom köbåtarna glider fram i
+  kön; N = 3 tar dubbelt så mycket sann "strax" som N = 4–5 och N = 6 halva
+  vinsten. Två tillägg avstods (dirigentens beslut U107): ett köarv (en båt som kommer
+  in bakom en väntare går själv till väntgruppen) når 4–8 av de 58,5 min
+  "strax" under de första 5 minuterna av en kö, allt på 2026-08-05, och tar
+  med bara AISstream nästan lika mycket sann som falsk "strax"; en kortare
+  hållning (5 min) för en tyst uppehållsväntare kostar med båda källorna 11,5
+  min sann vänttext och vinner inget, och gör att två slags väntare släpper
+  olika. L avstods först (U107) men togs in efter nattjakten, eftersom U106
+  annars bryts systematiskt för krypare. **Säger ägaren nej** räcker meningen:
+  "Fritidsbåtar som driver nära bron i 0,5–1,5 kn får 'strax' hela väntan;
+  vänttext på uppehållstid (5 min, 1,5 kn) tog 28 av 150 felminuter med båda
+  källorna mot 4 sanna och avstods."
 
 **F07 gick in (ETA-etappen under ägarbeslutet U28, 2026-11-15): klampen
 försvarar det användaren ser.** Buggjägarens kort
