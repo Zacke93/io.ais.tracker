@@ -6508,3 +6508,11 @@ nedan. I nattjakten är 82 kluster identiska.
 
 Inget kandidatutslag är oförklarat, och bland de utslag som skiljer mot omgång 13 visar inget en
 siffra där texten förut hade ett sant "strax".
+
+**Efter ägarens ja (U108, U109).** Commiten med beslutet (`1337788`) ändrar bara kommentarer,
+korpusnoter, beslutsregistrets regeltext och dokument. Batteriet utan nattjakt kördes en gång till
+på den spetsen, 2026-12-03 kl. 14:15–14:54 lokal tid: alla 16 steg slutade med kod 0 och
+arbetskopian var ren. Lint och jest har samma tal som i tabellen. Utskrifterna från `replay:all`
+med och utan monitoring, de 277 scenarierna, `replay:openings` och omstartssvepet skiljer bara i
+sökvägar, och snabbjakten och standardjakten har samma kluster med samma utslag. Commiten efter
+den rör bara dokumentationen.
