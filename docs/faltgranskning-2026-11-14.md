@@ -5774,11 +5774,13 @@ just det.
 
 ## 22. Omgång 13: det sista före fältprov 5, 2 december 2026
 
-Tillagt 2026-12-02. Efter genomgången av fältprov 4 frågade ägaren: "Finns det något mer vi kan
+Tillagt 2026-12-02; läget för tystnadslarmet uppdaterat 2026-12-03 efter ägarens ja. Efter
+genomgången av fältprov 4 frågade ägaren: "Finns det något mer vi kan
 fixa innan vi kör fälttest igen för att få appen att bli så bra som möjligt?" Dirigenten höll
 fältprov 5 tills omgången var klar, eftersom ett prov som startar före rättningarna inte prövar dem
 (som omgång 10 och 11, som aldrig gått i fält), och valde tre saker ur genomgången. Besluten
-U102–U104 fattade dirigenten på ägarens uppdrag, och ägaren kan ändra vart och ett. Alla tider är
+U102–U104 fattade dirigenten på ägarens uppdrag, och ägaren kan ändra vart och ett; U105
+(tystnadslarmet) är ägarens eget beslut. Alla tider är
 UTC. "Mottagningstid" är när appen fick positionen, "positionernas tid" är positionernas egna
 tidsstämplar; korsningen av en brolinje räknas ur positionerna före och efter den.
 
@@ -5788,7 +5790,8 @@ Spåren:
   mycket "strax" går att lita på, och två regler mätta på dagens kod (22.1–22.3, U102, U104).
 - **Minutsiffran för båtar norrut som ökar farten (B, sedan DOK):** mätning, en prototyp och två
   låsande scenarier (22.4, U103).
-- **Tystnadslarmet som går ut dubbelt (C):** ett förslag som väntar på ägarens ja (22.5).
+- **Tystnadslarmet som går ut dubbelt (C):** en rättning som ägaren sade ja till 2026-12-03 (22.5,
+  U105).
 
 Valdes bort: minutsiffran efter väntan och kryp (U100: fyra försök har fallit, och det som fattas
 är kunskap om när bron öppnar), notisen efter korsningen genom åldersframräkning (U98: 23
@@ -5799,10 +5802,10 @@ ser).
 Spåren A, B och D ändrade ingenting i repot. I integrationsgrenen `omg13/integration`, ovanpå `main`
 `166a6e7`: DOK `24fd355` (stycket om U103 i `docs/ARCHITECTURE.md` och scenarierna 9431 och 9432);
 `575b561` (stycket om U102 och U104 i `docs/ARCHITECTURE.md`, antalet scenarier (267) och
-WARN-baslinjen i `docs/VALIDATION.md`); det här avsnittet i en egen dokumentcommit. Ingen av dem
+WARN-baslinjen i `docs/VALIDATION.md`); det här avsnittet i egna dokumentcommits. Ingen av dem
 ändrar appkod.
-Spår C:s förslag ligger på grenen `omg13/C` (`6bae3c6` och `706b0eb`) och är inte sammanslaget; det
-väntar på ägarens ja (22.5).
+Spår C (`6bae3c6` och `706b0eb`) slogs samman i `131c3dd` efter ägarens ja 2026-12-03 och är
+omgångens enda ändring i appkoden (22.5, U105).
 
 ### 22.1 De tio "strax"-fallen (U102)
 
@@ -5966,7 +5969,7 @@ respektive "om 16" där 18,1), och deras minuter över +2 kom senare, när samma
 mellan glesa positioner medan båten ökade. Alla fyra talen är räknade från textens tid i
 uppspelningen (`measure:eta`) till korsningen i rådatan.
 
-### 22.5 Tystnadslarmet (förslag, granskat; väntar på ägarens ja)
+### 22.5 Tystnadslarmet: en notis per tick (U105, ägarens ja 2026-12-03)
 
 **Situationen.** Fältprov 4, 2026-11-28 19:10:53: AISstream hade varit tyst i 118 min medan AISHub
 levererade, och larmet (U73) släpptes. Det gick ut som två nästan lika notiser 6 ms isär: basnotisen
@@ -5982,7 +5985,8 @@ larm två notiser i samma tick vid 90 min (23 %) och 306 av 700 vid 3 h (44 %); 
 alltid basnotisen och entimmesnivån i samma tick. Trippelnotisen i fältprov 1 (2026-11-11 06:55)
 var en felräkning som F2 rättade; med dagens regler ger samma data en notis efter 26 min.
 
-**Förslaget** (grenen `omg13/C`, `6bae3c6` och `706b0eb`, inte sammanslaget). Är basnotisen och en
+**Rättningen** (spår C, `6bae3c6` och `706b0eb`; ett förslag till ägaren, sammanslaget efter ägarens
+ja, och i resten av avsnittet kallat förslaget). Är basnotisen och en
 eller flera nivåer fria i samma tick går en notis: basnotisens text om basen är fri, annars
 trappans. De andra räknas som skickade i samma ögonblick, före leveransen, och rullas tillbaka om
 leveransen misslyckas. Inga tider flyttas och ingen notistext ändras. Det gäller alla tre
@@ -6012,9 +6016,11 @@ jest, `replay:all` mot facit, 265 scenarier med oförändrad WARN-baslinje, `rep
 `replay:monitoring`, `measure:eta` identisk med `main` och snabbjakten utan kandidater; på
 `706b0eb` hela jest med 462 sviter och 7 307 test.
 
-**Läget.** Trappan är ägarens beslut (U29). Frågan ställdes till ägaren 2026-12-02 med tre svar: ja
-som byggt, ja med den bortfallna meningen tillagd i den sammanslagna notisen (en ny ordalydelse),
-eller nej. Grenen slås inte samman utan ägarens ja.
+**Beslutet (U105).** Trappan är ägarens beslut (U29). Frågan ställdes till ägaren 2026-12-02 med
+tre svar: ja som byggt, ja med den bortfallna meningen tillagd i den sammanslagna notisen (en ny
+ordalydelse), eller nej. Dirigenten rekommenderade ja som byggt, och ägaren godkände det
+2026-12-03. Grenen slogs samman i `131c3dd`. Priset ovan står kvar som känd gräns: den bortfallna
+meningen kan läggas till i den sammanslagna notisen i en senare omgång om ägaren vill det.
 
 ### 22.6 Uppföljning
 
@@ -6027,12 +6033,15 @@ eller nej. Grenen slås inte samman utan ägarens ja.
    är ett nytt fynd.
 3. Fallen där texten säger "strax" och notisen för målbron "om 5" (CAROLINA i 22.1): hur ofta, och
    om båten korsar inom 3 min.
-4. Tystnadslarmet (22.5): om två notiser i samma sekund återkommer.
+4. Tystnadslarmet (22.5, U105): ett larm som släpps efter mer än 1 h ska nu gå ut som en notis.
+   Två notiser i samma sekund vore ett fel. Notera också om den bortfallna rådsmeningen saknas i
+   praktiken.
 
 **Till nästa omgång, inte genomfört:**
 
 1. En egen omgång om "strax" i sommartrafik, som prövas mot banken och kan gå vid sidan av ett
-   fältprov: A300 med hysteres mot blinken vid 300 s (och ägarfrågan om U16), och dirigentens
+   fältprov (ägaren sade ja till omgången 2026-12-03; den går vid sidan av fältprov 5): A300 med
+   hysteres mot blinken vid 300 s (och ägarfrågan om U16), och dirigentens
    oprövade idé att byta till U65:s vänttext när "strax" stått i mer än cirka 5 min för en båt som
    fortfarande hörs och ligger kvar före bron inom 300 m, alltså på uppehållstiden i stället för på
    stillhet. Priset att mäta: båtar som kryper igenom efter 6–8 min och får sin passage under
@@ -6055,8 +6064,9 @@ eller nej. Grenen slås inte samman utan ägarens ja.
 Kört 2026-12-02 kl. 17:32–18:11 lokal tid i integrationsgrenens arbetskopia på spetsen `409437a`,
 med de tunga stegen genom kön. Det är spetsen före den här dokumentcommiten, som bara rör
 dokumentationen. Alla 16 steg slutade med kod 0. Jämförelsen görs mot slutbatteriet i omgång 12
-(21.10). Omgången ändrar ingen appkod, så appens utfall ska vara oförändrat överallt; det enda
-som ska skilja är de två nya scenarierna.
+(21.10). Fram till den spetsen ändrar omgången ingen appkod, så appens utfall ska vara oförändrat
+överallt; det enda som ska skilja är de två nya scenarierna. Tystnadslarmet (U105) kom in efteråt
+och har sitt eget batteri sist i avsnittet.
 
 | Steg | Utfall |
 |---|---|
@@ -6083,3 +6093,15 @@ världar, slumpfrö 1): 0 körfel, 0 häng och 0 motorfel, och arbetskopian var 
 är det från omgång 12: samma 96 kluster med samma antal utslag i vart och ett, och kandidaterna är
 samma 12 kluster med 93 utslag. Det enda som skiljer i klustren är radhänvisningen till U17 i
 `docs/ARCHITECTURE.md` i två av dem, som har flyttats av omgångens nya stycken.
+
+**Med tystnadslarmet (U105).** Hela batteriet kördes en gång till, 2026-12-02 kl. 19:36–21:35 lokal
+tid, på spetsen `131c3dd` (sammanslagningen av spår C), den här gången med nattjakten: alla 18
+steg slutade med kod 0, och arbetskopian var ren efteråt. Det enda som skiljer från tabellen ovan
+är jest: 462 sviter och 7 307 test gröna, 2 överhoppade, det vill säga spår C:s nya svit och test.
+`replay:all` med och utan monitoring, de 267 scenarierna, `replay:openings` och omstartssvepet är
+tecken för tecken lika; `measure:eta` och fassvepen skiljer bara i tider och sökvägar, soak och
+`replay:monitoring` bara i minnessiffran. Snabbjakten, standardjakten och nattjakten har samma
+kluster med samma utslag som utan rättningen (nattjakten 96 kluster, kandidaterna 12 kluster med
+93 utslag), och inga motorfel. Det är väntat: uppspelningen modellerar inte källhälsa, så
+rättningen prövas av jest och av granskarens byggda tidslinjer (22.5). Commiten efter `131c3dd` rör
+bara dokumentationen.

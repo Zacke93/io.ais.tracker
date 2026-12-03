@@ -6222,8 +6222,8 @@ under gränsen 40. (3) Ett klocksteg bakåt skjuter upp taket (U72). Loggraden
 `[FEED_SILENT]` säger när tiden passerats men beviset saknas. Låst av
 `tests/u73-larm-bevis.test.js`.
 
-**En notis per tick för samma tystnad** (förslag omgång 13, spår C; trappan är
-ägarens beslut U29, så stycket gäller först efter ägarens ja). *Vad:* basnotisen
+**En notis per tick för samma tystnad (U105)** (förslag till ägaren, omgång 13 spår C; trappan är
+ägarens beslut U29 och ändringen gäller först efter ägarens ja, som kom 2026-12-03). *Vad:* basnotisen
 och trappans nivåer (1 h, 4 h, 1 dygn) för samma tystnad har var sin dygnsspärr.
 När flera av dem är fria i samma tick går nu EN notis: basnotisens text om basen
 är fri, annars trappans (alla nivåer har samma text i samma tick). De andra fria
