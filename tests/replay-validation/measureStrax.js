@@ -22,7 +22,8 @@
  *   npm run measure:strax -- --app=<kodkopia>          # spela upp en annan kodkopias app
  *                                                     #   (replayRunner och lib/ därifrån)
  *   npm run measure:strax -- --reuse                   # dom om utan ny uppspelning, ur
- *                                                     #   utkatalogens replay/
+ *                                                     #   utkatalogens replay/; vägrar om den
+ *                                                     #   kom från en annan kodkopia
  *   npm run measure:strax -- --jamfor=<kodkopia>       # parad jämförelse: basen (--app, annars den
  *                                                     #   här kopian) mot varianten, prov för prov
  *   npm run measure:strax -- --jobs=2                  # parallella uppspelningar (standard 1)
@@ -51,23 +52,33 @@
  *   Gruppen: bridgeTextLeads.vessels vid senaste textövergång ≤ provet; på-väg-gruppen
  *     = targetBridge = bron och utan waitingAt; väntgruppen = waitingAt = bron.
  *   Sanning (sanning()): tidigaste LINJEKORSNING av bron i rådatan
- *     (makeGtPassages.buildFacit) bland gruppens båtar, i [t − 1 min, t + 180 min].
+ *     (makeGtPassages.buildFacit) bland gruppens båtar, i [t − 1 min, t + 180 min],
+ *     OAVSETT RIKTNING: gruppen bär ingen riktning, och en båt som korsar bron åt fel
+ *     håll räknas också (den oberoende granskningen fann 0 sådana prov i fyra korpusar).
  *     Korsningens tid är FIXTID (positionernas egen tid, interpolerad mellan två
- *     positioner); i ett glapp (inferred) fönstrets mitt. s = korsning − prov (min).
- *     Talet blandar alltså två tidsdomäner med avsikt: händelsen i verklig tid mot
- *     när användaren såg texten.
+ *     positioner); i ett glapp (inferred) fönstrets mitt, också för ett glapp på
+ *     timmar. s = korsning − prov (min). Talet blandar alltså två tidsdomäner med
+ *     avsikt: händelsen i verklig tid mot när användaren såg texten. Eftersom mitten
+ *     av ett långt glapp styr "rätt" och "för tidigt" kan utfallet där flytta flera
+ *     minuter; bara SÄKERT (nedan) står stadigt.
  *   Rätt: s ≤ 3 (också −1…0: båten under eller just förbi bron).
  *   Mer än 3 / 5 / 10 min före: s > 3 / 5 / 10.
  *   Efter passagen: ingen korsning från t − 1 min, men en gruppbåt korsade inom 10 min
  *     före t. Utan korsning: inget av det (vände, låg kvar, korpusen slut).
- *   SÄKERT: hela korsningsfönstret på rätt sida om gränsen. Rätt säkert: fönstrets
- *     slut ≤ 3 min fram. Fel säkert: fönstrets början > 3 min fram, eller efter
- *     passagen med hela fönstret före t. Fönstret är hela positionsparet för varje
+ *   SÄKERT (saker()): hela korsningsfönstret inom det dömda intervallet. Rätt säkert:
+ *     fönstret börjar tidigast t − 1 min OCH slutar senast t + 3 min. Fel säkert:
+ *     fönstret börjar efter t + 3 min, eller (efter passagen) varje korsning i de
+ *     10 min före slutar före t − 1 min. Fönstret är hela positionsparet för varje
  *     korsning vars två positioner ligger mer än 120 s isär (en interpolation över
- *     2–15 min är ingen tidpunkt), annars en punkt (sakerDom()).
+ *     2–15 min är ingen tidpunkt), annars en punkt. Paret, 120 s-gränsen och fönstrets
+ *     ändar räknas i MOTTAGNINGSTID (facitets tFrom/tTo), förskjutna med korsningens
+ *     fixförskjutning; i fixtid kan en korsning hamna på andra sidan 120 s.
  *     SÄKERT ENLIGT FACIT (omgång 13, sakerFacit()): fönster bara för en korsning som
  *     facit märker som glapp (inferred: över 900 s, eller över 120 s med en stilla
- *     ändpunkt). Redovisas som egen kolumn, "säkert (facit)".
+ *     ändpunkt), rätt säkert = fönstrets slut ≤ 3 min, efter passagen säkert = slut
+ *     före t. Oförändrad, som egen kolumn "säkert enligt facit (omg 13)".
+ *   "Utan korsning" räknas som FEL i tabellerna (löftet hölls inte), men som
+ *     LIKGILTIG i jämförelsens vinst och förlust (ingen sanning att döma mot).
  *   Föraren (förare()): båten vars data driver "strax": ledaren när ledarens färska
  *     siffra är under 3 ("eta<3", också "eta<3+närvaro"), annars närvarobåten
  *     (imminent-flaggan eller under målbron), helst den som korsar först.
@@ -104,7 +115,9 @@
  *     90 s, respektive 300 s, före tidpunkten), och resttiden till korsningen.
  *   Grupp (kallgrupp()): ur jsonl-filen, aldrig ur en lista: källorna (feed / msgType:
  *     bara AISstream, båda, AISHub ensam) och säsongen (medianpositionens månad i UTC:
- *     april–oktober sommar, annars vinter).
+ *     april–oktober sommar, annars vinter). Per körning: en enda AISHub-rad gör den till
+ *     "båda källorna", och ett avbrott i en källa mitt i körningen syns inte i gruppen,
+ *     bara i AISHub-andelen i tabellen per körning.
  *
  * ÄGARSKAP/GRÄNSER: läser corpora.js, korpusarna och appen; skriver ENDAST i
  * utkatalogen. Lås aldrig måttets tal i ett test: de ska ändras när reglerna ändras.
@@ -462,7 +475,7 @@ function sanning(kors, grupp, bro, t) {
     s: null,
     passerad: fore.length > 0,
     pasSaker: fore.length > 0 && fore.every((p) => p.tMax < t),
-    pasSakerS: fore.length > 0 && fore.every((p) => p.tMaxS < t),
+    pasSakerS: fore.length > 0 && fore.every((p) => p.tMaxS < t - EFTER_MIN * MIN),
   };
 }
 
@@ -482,11 +495,18 @@ function sakerDom(sv) {
   return sv.sMin > RATT_MIN ? 'säkert' : 'osäkert';
 }
 
-/** Säkert: fönster över hela positionsparet när det är mer än 120 s (sMinS/sMaxS, pasSakerS). */
+/**
+ * Säkert: fönster över hela positionsparet när det är mer än 120 s (sMinS/sMaxS,
+ * pasSakerS), och symmetriskt: rätt säkert kräver också att fönstret börjar efter
+ * t − 1 min, annars kan korsningen ha skett tidigare och provet vara "efter passagen".
+ */
 function saker(sv) {
-  return sakerDom({
-    ...sv, sMin: sv.sMinS, sMax: sv.sMaxS, pasSaker: sv.pasSakerS,
-  });
+  if (sv.s === null) {
+    if (!sv.passerad) return 'utan';
+    return sv.pasSakerS ? 'säkert' : 'osäkert';
+  }
+  if (sv.s <= RATT_MIN) return sv.sMaxS <= RATT_MIN && sv.sMinS >= -EFTER_MIN ? 'rätt säkert' : 'rätt osäkert';
+  return sv.sMinS > RATT_MIN ? 'säkert' : 'osäkert';
 }
 
 /** Säkert enligt facit (omgång 13): fönster bara för en korsning märkt som glapp. */
@@ -776,6 +796,7 @@ function analyseraKorning({
           s: sv.s,
           sMin: sv.sMin ?? null,
           sMax: sv.sMax ?? null,
+          sMinS: sv.sMinS ?? null,
           sMaxS: sv.sMaxS ?? null,
           glapp: !!sv.glapp,
           passerad: !!sv.passerad,
@@ -830,9 +851,11 @@ function analyseraKorning({
 }
 
 /**
- * Passager utan löfte: en linjekorsning av målbron (inte märkt som glapp) av en båt som
- * texten kände (i på-väg- eller väntgruppen någon gång de sista 10 min), där texten de
- * sista 2 min före korsningen aldrig visade "strax" eller en siffra för hennes grupp.
+ * Passager utan löfte: en linjekorsning av målbron av en båt som texten kände (i på-väg-
+ * eller väntgruppen någon gång de sista 10 min), där texten de sista 2 min före
+ * korsningen aldrig visade "strax" eller en siffra för hennes grupp. En korsning som facit
+ * märker som glapp (glapp: true) redovisas för sig: dess tid är ett fönster, och "de sista
+ * 2 min" räknas då före fönstrets mitt. Det är där en båt går igenom i en tystnad.
  * @returns {object[]} en post per sådan korsning, med vad texten visade
  */
 function passagerUtanLofte(serie, kors, bro, id, grupp) {
@@ -841,7 +864,7 @@ function passagerUtanLofte(serie, kors, bro, id, grupp) {
   const tA = serie[0].t;
   const tB = serie[serie.length - 1].t;
   for (const c of kors) {
-    if (c.bridge !== bro || c.inferred || c.tS < tA + 10 * MIN || c.tS > tB) continue;
+    if (c.bridge !== bro || c.tS < tA + 10 * MIN || c.tS > tB) continue;
     const kand = serie.some((p) => p.t >= c.tS - 10 * MIN && p.t <= c.tS && (p.g.includes(c.mmsi) || p.w.includes(c.mmsi)));
     if (!kand) continue;
     const sista = serie.filter((p) => p.t >= c.tS - 2 * MIN && p.t <= c.tS);
@@ -855,7 +878,7 @@ function passagerUtanLofte(serie, kors, bro, id, grupp) {
       visade[x] = (visade[x] || 0) + 1;
     }
     ut.push({
-      id, grupp, bro, mmsi: c.mmsi, tKors: c.tS, iso: new Date(Math.round(c.tS)).toISOString(), visade,
+      id, grupp, bro, mmsi: c.mmsi, tKors: c.tS, iso: new Date(Math.round(c.tS)).toISOString(), glapp: c.inferred, visade,
     });
   }
   return ut;
@@ -1193,11 +1216,11 @@ function vantTal(prov, episoder) {
     }
     if (p.s <= 1) {
       c.inom1 += 0.5;
-      if (p.sMaxS <= 1) c.inom1Sakert += 0.5;
+      if (p.sMaxS <= 1 && p.sMinS >= -EFTER_MIN) c.inom1Sakert += 0.5;
     }
     if (p.s <= 3) {
       c.inom3 += 0.5;
-      if (p.sMaxS <= 3) c.inom3Sakert += 0.5;
+      if (p.sMaxS <= 3 && p.sMinS >= -EFTER_MIN) c.inom3Sakert += 0.5;
     } else if (p.s <= 10) c.inom10 += 0.5;
     else c.over10 += 0.5;
   }
@@ -1398,8 +1421,9 @@ function byggRapport(korningar, meta) {
       korningar: G.korningar,
       strax: straxTal(G.strax),
       koncentration: koncentration(G.strax),
-      utanLofte: G.utanLofte.length,
-      utanLofteVisade: G.utanLofte.reduce((a, x) => {
+      utanLofte: G.utanLofte.filter((x) => !x.glapp).length,
+      utanLofteGlapp: G.utanLofte.filter((x) => x.glapp).length,
+      utanLofteVisade: G.utanLofte.filter((x) => !x.glapp).reduce((a, x) => {
         const top = Object.entries(x.visade).sort((m, n) => n[1] - m[1])[0];
         const k = top ? top[0] : 'inga prov';
         a[k] = (a[k] || 0) + 1;
@@ -1508,8 +1532,11 @@ function renderText(rapport, { episodMin = 5 } = {}) {
   L.push(koncentrationTabell(rapport.grupper, gl));
   L.push('');
   L.push('## 2. Per körning');
-  L.push(tabell(['körning', 'grupp', 'min strax', 'rätt', '> 3', 'efter passagen', 'utan', 'väntar (min)', 'ETA okänd ≤ 500 m (min)', 'textbyten', 'växlingar'],
-    rapport.korningar.map((k) => [k.id, gruppNamn(k.grupp), fmt1(k.strax.min), fmt1(k.strax.ratt), fmt1(k.strax.over3), fmt1(k.strax.efter),
+  L.push('Gruppen bestäms per körning: en enda AISHub-position gör körningen till "båda källorna", och ett avbrott i en källa mitt i'
+    + ' körningen syns inte i gruppen, bara i kolumnen AISHub-andel (andelen av körningens positionsrader).');
+  L.push(tabell(['körning', 'grupp', 'AISHub-andel', 'min strax', 'rätt', '> 3', 'efter passagen', 'utan', 'väntar (min)', 'ETA okänd ≤ 500 m (min)', 'textbyten', 'växlingar'],
+    rapport.korningar.map((k) => [k.id, gruppNamn(k.grupp), pct(k.kallrader.aishub, k.kallrader.aishub + k.kallrader.aisstream),
+      fmt1(k.strax.min), fmt1(k.strax.ratt), fmt1(k.strax.over3), fmt1(k.strax.efter),
       fmt1(k.strax.utan), fmt1(k.vant.min), fmt1(k.okandNara.min), k.overgangar,
       Object.values(k.vaxlingar).reduce((a, b) => a + b.alla, 0)])));
   for (const g of gl) {
@@ -1569,7 +1596,8 @@ function renderText(rapport, { episodMin = 5 } = {}) {
     const via = Object.entries(G.vaxlingar.per).sort().map(([x, n]) => `via ${x} ${n}`).join(', ');
     L.push(`textbyten ${G.overgangar}; växlingar ${G.vaxlingar.alla}${via ? ` (${via})` : ''}; väntar → strax → väntar ${G.vaxlingar.vantStraxVant}`);
     const visade = Object.entries(G.utanLofteVisade).sort((a, b) => b[1] - a[1]).map(([x, n]) => `${x} ${n}`).join(', ');
-    L.push(`passager utan "strax" eller siffra de sista 2 min före korsningen: ${G.utanLofte}${visade ? ` (texten visade mest: ${visade})` : ''}`);
+    L.push(`passager utan "strax" eller siffra de sista 2 min före korsningen: ${G.utanLofte}${visade ? ` (texten visade mest: ${visade})` : ''};`
+      + ` dessutom ${G.utanLofteGlapp} korsningar i ett glapp (tiden är ett fönster; räknat före fönstrets mitt)`);
     L.push(`minuter per klausul (båda målbroarna): ${Object.entries(G.tackning).sort((a, b) => b[1] - a[1]).map(([x, n]) => `${x} ${fmt1(n)}`).join('; ')}`);
     L.push('');
     const u = G.uppehall;
@@ -1774,10 +1802,10 @@ function byggJamforelse(par, meta) {
         andrade: [],
         episoder: [],
         bas: {
-          overgangar: 0, vaxlingar: 0, viaOkand: 0, vantStraxVant: 0, passageUnderVant: 0, utanLofte: 0,
+          overgangar: 0, vaxlingar: 0, viaOkand: 0, vantStraxVant: 0, passageUnderVant: 0, utanLofte: 0, utanLofteGlapp: 0,
         },
         variant: {
-          overgangar: 0, vaxlingar: 0, viaOkand: 0, vantStraxVant: 0, passageUnderVant: 0, utanLofte: 0,
+          overgangar: 0, vaxlingar: 0, viaOkand: 0, vantStraxVant: 0, passageUnderVant: 0, utanLofte: 0, utanLofteGlapp: 0,
         },
         utskick: { lika: 0, olika: 0, skillnader: [] },
       };
@@ -1792,7 +1820,8 @@ function byggJamforelse(par, meta) {
       S.vantStraxVant += b.vantStraxVant || 0;
     }
     S.passageUnderVant += K.vantEpisoder.reduce((a, e) => a + e.passageUnder, 0);
-    S.utanLofte += (K.utanLofte || []).length;
+    S.utanLofte += (K.utanLofte || []).filter((x) => !x.glapp).length;
+    S.utanLofteGlapp += (K.utanLofte || []).filter((x) => x.glapp).length;
   };
   for (const p of par) {
     for (const g of [p.bas.kallgrupp.grupp, 'allt']) {
@@ -1869,8 +1898,8 @@ function renderJamforelse(J) {
     }
     L.push('');
     L.push(tabell(['', 'textbyten', 'växlingar strax → X → strax', 'varav via "ETA okänd"', 'väntar → strax → väntar', 'korsade medan hon stod i vänttexten',
-      'passager utan "strax"/siffra sista 2 min'],
-    [['bas', X.bas], ['variant', X.variant]].map(([n, s]) => [n, s.overgangar, s.vaxlingar, s.viaOkand, s.vantStraxVant, s.passageUnderVant, s.utanLofte])));
+      'passager utan "strax"/siffra sista 2 min', 'dito, korsning i glapp (fönster)'],
+    [['bas', X.bas], ['variant', X.variant]].map(([n, s]) => [n, s.overgangar, s.vaxlingar, s.viaOkand, s.vantStraxVant, s.passageUnderVant, s.utanLofte, s.utanLofteGlapp])));
     L.push('');
     L.push(`notiser, öppningsvarningar och målbropassager: ${X.utskick.olika === 0 ? 'lika i alla körningar' : `OLIKA i ${X.utskick.olika} körningar`}`);
     for (const x of X.utskick.skillnader.slice(0, 50)) L.push(`  ${x}`);
@@ -1958,14 +1987,28 @@ function valjJobb(opts) {
   return jobb;
 }
 
-/** Har en sparad uppspelning allt som behövs (också utskicken för jämförelsen)? */
-function kanAteranvandas(jsonFil, spyFil) {
+/** Kodkopians identitet: sökvägen och git-beskrivningen (med ocommittade ändringar). */
+const kodIdentitet = (app) => ({ sokvag: path.resolve(app), beskrivning: kodBeskrivning(app) });
+
+/**
+ * Får en sparad uppspelning återanvändas? Den ska ha allt som behövs (också utskicken för
+ * jämförelsen) och komma från SAMMA kodkopia i samma skick. En uppspelning från en annan
+ * kodkopia vägrar --reuse med ett fel: annars döms en variant med en annans uppspelning.
+ */
+function kanAteranvandas(jsonFil, spyFil, app) {
   if (!fs.existsSync(jsonFil) || !fs.existsSync(spyFil)) return false;
+  let r;
   try {
-    return Array.isArray(JSON.parse(fs.readFileSync(jsonFil, 'utf8')).notifications);
+    r = JSON.parse(fs.readFileSync(jsonFil, 'utf8'));
   } catch (e) {
     return false;
   }
+  const nu = kodIdentitet(app);
+  if (!r.kod || r.kod.sokvag !== nu.sokvag || r.kod.beskrivning !== nu.beskrivning) {
+    throw new Error(`--reuse vägrar: ${jsonFil} spelades upp av ${r.kod ? `${r.kod.sokvag} (${r.kod.beskrivning})` : 'okänd kod'},`
+      + ` inte av ${nu.sokvag} (${nu.beskrivning}). Kör utan --reuse eller med en annan --out.`);
+  }
+  return Array.isArray(r.notifications);
 }
 
 function spelaUpp(jobb, opts, app = opts.app, katalog = 'replay') {
@@ -1973,7 +2016,7 @@ function spelaUpp(jobb, opts, app = opts.app, katalog = 'replay') {
   fs.mkdirSync(dir, { recursive: true });
   const jsonFil = path.join(dir, `${filnamn(jobb.id)}.json`);
   const spyFil = path.join(dir, `${filnamn(jobb.id)}.spy.jsonl`);
-  if (opts.reuse && kanAteranvandas(jsonFil, spyFil)) return Promise.resolve({ jsonFil, spyFil, ateranvand: true });
+  if (opts.reuse && kanAteranvandas(jsonFil, spyFil, app)) return Promise.resolve({ jsonFil, spyFil, ateranvand: true });
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['--require', __filename, path.join(app, 'tests/replay-validation/replayRunner.js'), jobb.jsonl], {
       cwd: app,
@@ -1998,6 +2041,7 @@ function spelaUpp(jobb, opts, app = opts.app, katalog = 'replay') {
         return;
       }
       fs.writeFileSync(jsonFil, JSON.stringify({
+        kod: kodIdentitet(app),
         jsonl: jobb.jsonl,
         sampleCount: r.sampleCount,
         processErrors: r.processErrors,
@@ -2131,6 +2175,8 @@ module.exports = {
   byggJamforelse,
   renderJamforelse,
   koncentration,
+  kanAteranvandas,
+  farskKlass,
   vaxlingar,
   uppehallUrRadata,
   sparPerBat,

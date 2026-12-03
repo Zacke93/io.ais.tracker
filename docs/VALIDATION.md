@@ -1688,7 +1688,8 @@ npm run measure:strax -- --out=<katalog> --app=<kodkopia> --jobs=2 --reuse
 
 Utdata: `strax.txt` och `strax.json` (alla prov, episoder och aggregat) i
 utkatalogen, som standard `<os.tmpdir()>/ais-tracker-strax`, och uppspelningen
-under `replay/` (läses igen med `--reuse`). `--app=<kodkopia>` spelar upp en
+under `replay/` (läses igen med `--reuse`, som vägrar med ett fel när uppspelningen
+kom från en annan kodkopia eller ett annat skick). `--app=<kodkopia>` spelar upp en
 annan kodkopias app. `--jamfor=<kodkopia>` prövar en regel: samma korpusar spelas på
 basen och på varianten, på samma rutnät, och varje ändrad halvminut döms mot
 sanningen (falsk eller sann "strax" bort, ny "strax", ny eller förlorad vänttext,
@@ -1703,12 +1704,20 @@ femminutersregel (A300): samma tal som omgång 13 och inga ändrade notiser.
   målbro; ett prov är 0,5 min. Spelningen är `replay:all`:s, med en spion som
   bara läser varför `_buildGroupPhrase` gav "strax".
 - Sanningen är den tidigaste linjekorsningen av bron i rådatan bland textens
-  båtar på väg mot bron, i positionernas egen tid (fixtid), och i ett glapp
-  fönstrets mitt. Rätt = korsning inom 3 min (också upp till 1 min efter).
-  "Efter passagen" = en båt i gruppen korsade inom 10 min före provet.
-  **Säkert** = hela korsningsfönstret på rätt sida om gränsen, där varje korsning
-  interpolerad över ett positionspar mer än 120 s isär räknas som ett fönster över
-  hela paret (en undre gräns); redovisa alltid säkert för sig. Omgång 13:s säkert
+  båtar på väg mot bron, oavsett riktning (gruppen bär ingen; den oberoende
+  granskningen fann 0 prov med en korsning åt fel håll i fyra korpusar), i
+  positionernas egen tid (fixtid), och i ett glapp fönstrets mitt, också för ett
+  glapp på timmar. Mitten styr därför "rätt" och "för tidigt" där och kan flytta
+  utfallet flera minuter; bara "säkert" står stadigt. Rätt = korsning inom 3 min
+  (också upp till 1 min efter). "Efter passagen" = en båt i gruppen korsade inom
+  10 min före provet. "Utan korsning" räknas som fel i tabellerna men som
+  likgiltig i jämförelsens vinst och förlust.
+  **Säkert** = hela korsningsfönstret inom det dömda intervallet: rätt säkert när
+  fönstret börjar tidigast 1 min före provet och slutar senast 3 min efter; fel
+  säkert när det börjar mer än 3 min efter provet, eller (efter passagen) slutar
+  mer än 1 min före. Varje korsning interpolerad över ett positionspar mer än 120 s
+  isär räknas som ett fönster över hela paret (en undre gräns); paret och 120 s
+  räknas i mottagningstid. Redovisa alltid säkert för sig. Omgång 13:s säkert
   (fönster bara för facitets glapp) står kvar som kolumnen "säkert enligt facit".
 - Föraren är båten vars data driver "strax" (ledaren för en siffra under 3,
   annars närvarobåten); hennes positionsålder delar minuterna i färsk (≤ 90 s),
@@ -1719,14 +1728,19 @@ femminutersregel (A300): samma tal som omgång 13 och inga ändrade notiser.
 - Vänttexten ("väntar vid <målbro>") mäts på samma sätt: korsning inom 1 och 3
   min medan texten står, och episodernas längd. "ETA okänd" räknas när en båt i
   gruppen är inom 500 m från bron. Växling = "strax" → X → "strax" med X högst
-  10 min. Uppehållet inom 300 m före en målbro mäts bara ur rådatan.
+  10 min. "Passager utan löfte" = korsningar där texten de sista 2 min aldrig sa
+  "strax" eller en siffra för båten; korsningar i ett glapp redovisas för sig,
+  eftersom deras tid är ett fönster, och det är där en båt går igenom i en
+  tystnad. Uppehållet inom 300 m före en målbro mäts bara ur rådatan.
 
-**Läs utfallet** per grupp, som skriptet bestämmer ur jsonl-filen (källorna:
-bara AISstream, båda, AISHub ensam; säsongen: april–oktober sommar). Under
-grupptabellen står alltid hur stor del av gruppens felminuter som ligger i den
-största korpusen och gruppens tal utan den: ett tal som vilar på en dag är inget
-medelvärde. November
-kan inte visa felen: de ligger i sommartrafiken. På `849aed5` gav banken och
+**Läs utfallet** per grupp, som skriptet bestämmer per körning ur jsonl-filen
+(källorna: bara AISstream, båda, AISHub ensam; säsongen: april–oktober sommar).
+En enda AISHub-rad gör en körning till "båda källorna", och ett avbrott i en källa
+mitt i ett fältprov syns inte i gruppen; tabellen per körning visar därför
+AISHub-andelen av positionerna. Under grupptabellen står alltid hur stor del av
+gruppens felminuter som ligger i den största korpusen och gruppens tal utan den:
+ett tal som vilar på en dag är inget medelvärde. November kan inte visa felen: de
+ligger i sommartrafiken. På `849aed5` gav banken och
 fältkörningarna k1–k4 exakt omgång 13:s tal (omgång 14, spår M).
 
 ## Buggjägaren — diagnosverktyg, INTE en gate (2026-11-04)
